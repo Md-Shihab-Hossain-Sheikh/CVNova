@@ -118,11 +118,11 @@
                     <div class="footer-col">
                         <h4>Product</h4>
                         <ul>
-                            <li><a href="features.html">Features</a></li>
-                            <li><a href="templates.html">Templates</a></li>
-                            <li><a href="pricing.html">Pricing</a></li>
-                            <li><a href="blog.html">Blog</a></li>
-                            <li><a href="faq.html">FAQ</a></li>
+                            <li><a href="features">Features</a></li>
+                            <li><a href="templates">Templates</a></li>
+                            <li><a href="pricing">Pricing</a></li>
+                            <li><a href="blog">Blog</a></li>
+                            <li><a href="faq">FAQ</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
