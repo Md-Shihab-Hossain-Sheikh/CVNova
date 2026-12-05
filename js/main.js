@@ -128,31 +128,31 @@
                     <div class="footer-col">
                         <h4>Company</h4>
                         <ul>
-                            <li><a href="about.html">About</a></li>
-                            <li><a href="contact.html">Contact</a></li>
-                            <li><a href="career.html">Careers</a></li>
-                            <li><a href="press.html">Press</a></li>
-                            <li><a href="partners.html">Partners</a></li>
+                            <li><a href="about">About</a></li>
+                            <li><a href="contact">Contact</a></li>
+                            <li><a href="career">Careers</a></li>
+                            <li><a href="press">Press</a></li>
+                            <li><a href="partners">Partners</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
                         <h4>Resources</h4>
                         <ul>
-                            <li><a href="resume-guide.html">Resume Guide</a></li>
-                            <li><a href="ats-tips.html">ATS Tips</a></li>
-                            <li><a href="career.html">Career Blog</a></li>
-                            <li><a href="help-center.html">Help Center</a></li>
-                            <li><a href="community.html">Community</a></li>
+                            <li><a href="resume-guide">Resume Guide</a></li>
+                            <li><a href="ats-tips">ATS Tips</a></li>
+                            <li><a href="career.">Career Blog</a></li>
+                            <li><a href="help-center">Help Center</a></li>
+                            <li><a href="community">Community</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
                         <h4>Legal</h4>
                         <ul>
-                            <li><a href="privacy.html">Privacy Policy</a></li>
-                            <li><a href="terms.html">Terms of Service</a></li>
-                            <li><a href="cookies.html">Cookie Policy</a></li>
-                            <li><a href="security.html">Security</a></li>
-                            <li><a href="gdpr.html">GDPR</a></li>
+                            <li><a href="privacy">Privacy Policy</a></li>
+                            <li><a href="terms">Terms of Service</a></li>
+                            <li><a href="cookies">Cookie Policy</a></li>
+                            <li><a href="security">Security</a></li>
+                            <li><a href="gdpr">GDPR</a></li>
                         </ul>
                     </div>
                 </div>
