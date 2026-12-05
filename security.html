@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Security — CVNova</title>
+<meta name="description" content="Learn how CVNova protects your career data with enterprise-grade security, encryption, and strict access controls." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+
+<style>
+    .legal-content {
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--surface);
+        padding: 48px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+    }
+    .legal-content h2 {
+        font-size: 1.5rem;
+        margin-top: 40px;
+        margin-bottom: 16px;
+        color: var(--text-main);
+    }
+    .legal-content h2:first-child { margin-top: 0; }
+    .legal-content p {
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: var(--text-soft);
+        margin-bottom: 16px;
+    }
+    .legal-content ul {
+        margin-bottom: 24px;
+        padding-left: 24px;
+    }
+    .legal-content li {
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: var(--text-soft);
+        margin-bottom: 8px;
+    }
+    .last-updated {
+        display: inline-block;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        background: var(--bg-muted);
+        padding: 6px 14px;
+        border-radius: 999px;
+        margin-bottom: 32px;
+        font-weight: 500;
+    }
+    .legal-content a {
+        color: var(--primary-700);
+        font-weight: 600;
+        text-decoration: underline;
+    }
+    @media (max-width: 768px) {
+        .legal-content { padding: 24px; }
+        .legal-content h2 { font-size: 1.3rem; }
+        .legal-content p, .legal-content li { font-size: 1rem; }
+    }
+</style>
+</head>
+<body>
+
+<section class="page-header">
+    <div class="container text-center">
+        <nav class="breadcrumb" style="justify-content: center;">
+            <a href="index.html">Home</a> <span>›</span> <span>Security</span>
+        </nav>
+        <span class="eyebrow">Legal</span>
+        <h1 class="mt-4">Security & <span class="gradient-text">Privacy</span></h1>
+        <p class="lead">Your career data is deeply personal. We treat it with the highest level of security and respect.</p>
+    </div>
+</section>
+
+<section class="section section-sm">
+    <div class="container">
+        <div class="legal-content" data-animate>
+            <div class="last-updated">Last Updated: October 26, 2024</div>
+
+            <h2>1. Our Security Philosophy</h2>
+            <p>At CVNova, we believe that your resume and personal information are not just data—they are the keys to your future. We are committed to protecting your privacy and securing your information against unauthorized access, alteration, or destruction.</p>
+
+            <h2>2. Data Encryption</h2>
+            <p>We use industry-standard encryption protocols to protect your data:</p>
+            <ul>
+                <li><strong>In Transit:</strong> All data transferred between your browser and our servers is encrypted using TLS (Transport Layer Security).</li>
+                <li><strong>At Rest:</strong> Your resume data and personal information are encrypted while stored on our servers.</li>
+            </ul>
+
+            <h2>3. Infrastructure & Access Controls</h2>
+            <p>CVNova is built on modern, secure cloud infrastructure:</p>
+            <ul>
+                <li><strong>Row-Level Security (RLS):</strong> We use strict database rules that ensure only you can read or write to your own resume data.</li>
+                <li><strong>Gated Admin Access:</strong> Our support and admin team cannot casually browse user data. Access is highly restricted, gated by multi-factor authentication, and fully audited.</li>
+                <li><strong>Secure PDFs:</strong> Download links for your generated PDFs are signed and expire after a short period to prevent unauthorized sharing.</li>
+            </ul>
+
+            <h2>4. Account Deletion</h2>
+            <p>You have complete control over your data. If you choose to delete your account, we will permanently erase your personal information, resumes, and generated PDFs from our active databases. This action is irreversible.</p>
+
+            <h2>5. Third-Party Services</h2>
+            <p>We only use trusted third-party services (like authentication providers and AI processors) that adhere to strict data protection standards. We ensure that our AI providers have zero-retention policies, meaning your data is not used to train their public models.</p>
+
+            <h2>6. Reporting a Vulnerability</h2>
+            <p>If you believe you have found a security vulnerability on CVNova, please contact us immediately at <strong>security@cvnova.app</strong>. We appreciate the responsible disclosure of security issues and will investigate all reports promptly.</p>
+        </div>
+    </div>
+</section>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('security.html');</script>
+</body>
+</html>

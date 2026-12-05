@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Features — CVNova | AI-Powered CV Builder Features</title>
+    <meta name="description" content="Explore CVNova's features: 50+ templates, AI assistant, ATS optimizer, live preview, Bangla support and more." />
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+
+    <style>
+        /* Visuals রিমুভ করার পর ডিজাইন সুন্দর করার জন্য কাস্টম স্টাইল */
+        .feature-detailed {
+            display: flex;
+            flex-direction: column;
+            background: var(--surface, #ffffff);
+            border-radius: 20px;
+            padding: 48px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+            border: 1px solid var(--border, #e2e8f0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-detailed:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.08);
+        }
+        .feature-detailed h2 {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            color: var(--text-main, #0f172a);
+        }
+        .feature-detailed p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: var(--text-soft, #475569);
+            max-width: 800px;
+        }
+        .feature-detailed ul {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 28px;
+            list-style: none;
+            padding-left: 0;
+            width: 100%;
+        }
+        .feature-detailed ul li {
+            position: relative;
+            padding-left: 32px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: var(--text-main, #334155);
+            line-height: 1.5;
+        }
+        .feature-detailed ul li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--primary, #6366f1);
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+        @media (max-width: 768px) {
+            .feature-detailed {
+                padding: 30px 20px;
+            }
+            .feature-detailed h2 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div class="container">
+            <nav class="breadcrumb">
+                <a href="index.html">Home</a> <span>›</span> <span>Features</span>
+            </nav>
+            <span class="eyebrow">Product tour</span>
+            <h1 class="mt-4">Every feature you need, <span class="gradient-text">none you don't</span></h1>
+            <p>CVNova is laser-focused on one thing: helping you build a CV that wins interviews. Here's everything packed into the platform.</p>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <section class="section section-sm" style="background: var(--bg-soft);">
+        <div class="container">
+            
+            <!-- Feature 1: Live CV Builder -->
+            <div class="feature-detailed" data-animate>
+                <div>
+                    <span class="eyebrow">Live CV Builder</span>
+                    <h2 class="mt-4">Edit on the left, preview on the right</h2>
+                    <p>A frictionless 2-pane editor with real-time preview, autosave, undo/redo, and easy drag-and-drop section ordering. Nothing to install — works in any browser.</p>
+                    <ul>
+                        <li>Auto-save every change (debounced)</li>
+                        <li>Undo &amp; redo with keyboard shortcuts</li>
+                        <li>Drag-and-drop section ordering</li>
+                        <li>Manual save &amp; version history</li>
+                        <li>Duplicate, rename, archive resumes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 2: AI Assistant -->
+            <div class="feature-detailed" data-animate>
+                <div>
+                    <span class="eyebrow">AI Assistant</span>
+                    <h2 class="mt-4">Eight specialized assistants, not one generic chatbot</h2>
+                    <p>CVNova uses deliberate, role-specific AI prompts for résumé tasks that actually move the needle — not a generic chatbot that hallucinates facts.</p>
+                    <ul>
+                        <li>AI Summary Writer &amp; Experience Improver</li>
+                        <li>Skills Suggester, Cover Letter, Grammar Fixer</li>
+                        <li>ATS Analyzer &amp; Job Match Scorer</li>
+                        <li>Bangla ↔ English translator</li>
+                        <li>Always preview before accepting — you stay in control</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 3: ATS Analyzer -->
+            <div class="feature-detailed" data-animate>
+                <div>
+                    <span class="eyebrow">ATS Analyzer</span>
+                    <h2 class="mt-4">Beat the bots before recruiters see your CV</h2>
+                    <p>Drop in a job description and CVNova scores your resume against it. You get a transparent, heuristic score plus the exact missing keywords, formatting issues, and skill gaps — no black box.</p>
+                    <ul>
+                        <li>0-100 transparent scoring</li>
+                        <li>Missing keywords list</li>
+                        <li>Readability &amp; section coverage checks</li>
+                        <li>Skill relevance scoring</li>
+                        <li>Actionable improvement suggestions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 4: Bangla + English -->
+            <div class="feature-detailed" data-animate>
+                <div>
+                    <span class="eyebrow">Bangla + English</span>
+                    <h2 class="mt-4">Bilingual support that's truly first-class</h2>
+                    <p>CVNova isn't English-first with a Bangla sticker on top. Our font stack, line breaking, and PDF rendering are all built from the ground up to handle Bengali beautifully.</p>
+                    <ul>
+                        <li>Noto Sans Bengali embedded in PDFs</li>
+                        <li>Auto line-breaking for Bengali conjuncts</li>
+                        <li>One-click Bangla ↔ English translation</li>
+                        <li>Mix-language resumes supported</li>
+                        <li>Editor mirrors language direction preferences</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 5: Print-Ready PDFs -->
+            <div class="feature-detailed" data-animate>
+                <div>
+                    <span class="eyebrow">Print-Ready PDFs</span>
+                    <h2 class="mt-4">Pixel-perfect A4 PDFs — every single time</h2>
+                    <p>Multi-page, A4-sized, embedded fonts, perfect margins. Recruiter-grade output that looks the same on screen, in email, and on paper.</p>
+                    <ul>
+                        <li>A4 page size, configurable margins</li>
+                        <li>Embedded fonts (incl. Bengali)</li>
+                        <li>Multi-page auto-pagination</li>
+                        <li>No cut-off text, ever</li>
+                        <li>Admin-approved download flow</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 6: Privacy & Security -->
+            <div class="feature-detailed" data-animate>
+                <div>
+                    <span class="eyebrow">Privacy &amp; Security</span>
+                    <h2 class="mt-4">Your data is yours. Period.</h2>
+                    <p>Encrypted at rest, never shared, never sold. Account deletion is one click — and we wipe it forever. CVNova treats your career data with the seriousness it deserves.</p>
+                    <ul>
+                        <li>Row-level security on every table</li>
+                        <li>Encrypted storage</li>
+                        <li>One-click account &amp; data deletion</li>
+                        <li>Audit logs for admin actions</li>
+                        <li>Signed URLs with short expiry for PDFs</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="section">
+        <div class="container">
+            <div class="cta-band">
+                <h2>Enough reading. Time to build.</h2>
+                <p>Spin up your free CVNova account and see why people stick with us.</p>
+                <a href="register.html" class="btn btn-primary btn-lg">Get started free →</a>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/main.js"></script>
+    <script src="js/polish.js"></script>
+    <script>CVNova.init('features.html');</script>
+
+    <script type="module">
+        import { getCurrentUser } from './js/auth.js';
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(async () => {
+                const user = await getCurrentUser();
+                if (user) {
+                    document.querySelectorAll('a').forEach(link => {
+                        const href = link.getAttribute('href');
+                        
+                        if (href === 'login.html' || href === '/login.html') {
+                            link.href = 'dashboard.html';
+                            if (link.textContent.trim() === 'Sign in') link.textContent = 'Dashboard';
+                        }
+                        if (href === 'register.html' || href === '/register.html') {
+                            if (link.textContent.trim() === 'Get Started' || link.textContent.trim() === 'Start building free') {
+                                link.href = 'dashboard.html';
+                                link.textContent = 'My Dashboard';
+                            }
+                        }
+                    });
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

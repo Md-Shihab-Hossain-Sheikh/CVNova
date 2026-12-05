@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create Account — CVNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+
+<style>
+    /* Auth Pages Specific Styles (Split Screen) */
+    .auth-split {
+        display: flex;
+        min-height: calc(100vh - 73px); 
+        background: var(--bg-main);
+    }
+
+    /* Left Side - Branding */
+    .auth-left {
+        flex: 1.2;
+        background: var(--grad-cta);
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .auth-left::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 0% 0%, rgba(255,255,255,0.15) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    .auth-left .brand {
+        color: white;
+        position: absolute;
+        top: 40px;
+        left: 60px;
+        z-index: 10;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+    .auth-left .brand-mark {
+        background: rgba(255,255,255,0.2);
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 1rem;
+    }
+    .auth-content {
+        position: relative;
+        z-index: 10;
+        max-width: 480px;
+        margin-top: 40px;
+    }
+    .auth-content h2 {
+        color: white;
+        font-size: 2.5rem;
+        line-height: 1.2;
+        margin-bottom: 20px;
+    }
+    .auth-content p {
+        color: rgba(255,255,255,0.85);
+        font-size: 1.1rem;
+        margin-bottom: 40px;
+    }
+    .auth-features {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 40px;
+    }
+    .auth-features .item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: white;
+        font-weight: 500;
+    }
+    .auth-features .item .icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: grid;
+        place-items: center;
+    }
+    .auth-quote {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 24px;
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+    }
+    .auth-quote p {
+        color: white;
+        font-size: 1rem;
+        font-style: italic;
+        margin-bottom: 12px;
+    }
+    .auth-quote .author {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    .auth-quote .author .av {
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        background: white;
+        color: #6366f1;
+        display: grid;
+        place-items: center;
+    }
+
+    /* Right Side - Form */
+    .auth-right {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        position: relative;
+        z-index: 2;
+        background: var(--bg-main);
+    }
+    .auth-form-box {
+        width: 100%;
+        max-width: 440px;
+    }
+    .auth-form-box h1 {
+        font-size: 2rem;
+        margin-bottom: 8px;
+    }
+    .auth-form-box .sub {
+        color: var(--text-muted);
+        font-size: 1rem;
+        margin-bottom: 32px;
+    }
+    .form-group {
+        margin-bottom: 18px;
+    }
+    .form-group label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--text-main);
+    }
+    
+    /* 🌟 পাসওয়ার্ড ইনপুট এবং অ্যাকশন বাটনগুলোর র‍্যাপার */
+    .password-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    .password-wrapper input {
+        width: 100%;
+        padding: 14px 150px 14px 16px; /* ডানদিকে ৩টি বাটনের জন্য জায়গা */
+        border: 1.5px solid var(--border-strong);
+        border-radius: 12px;
+        background: var(--surface);
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+    .password-wrapper input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-100);
+    }
+    
+    /* বাটনগুলোর কন্টেইনার */
+    .password-actions {
+        position: absolute;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* সাধারণ অ্যাকশন বাটন স্টাইল (Show/Hide & Copy) */
+    .action-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .action-btn:hover {
+        background: var(--bg-muted);
+        color: var(--primary-700);
+    }
+
+    /* Auto-Generate বাটন স্টাইল */
+    .generate-btn {
+        background: var(--primary-50);
+        color: var(--primary-700);
+        border: 1px solid var(--primary-100);
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-right: 4px;
+    }
+    .generate-btn:hover {
+        background: var(--primary-100);
+    }
+    .generate-btn:active {
+        transform: scale(0.95);
+    }
+
+    .form-hint {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+        display: block;
+    }
+    .terms-group {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 20px 0;
+        font-size: 0.9rem;
+        color: var(--text-soft);
+    }
+    .terms-group input {
+        margin-top: 4px;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+    .terms-group a {
+        color: var(--primary-700);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .terms-group a:hover { text-decoration: underline; }
+    
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 24px 0;
+        color: var(--text-faint);
+        font-size: 0.85rem;
+    }
+    .auth-divider::before, .auth-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid var(--border);
+    }
+    .auth-divider::before { margin-right: 16px; }
+    .auth-divider::after { margin-left: 16px; }
+
+    .social-buttons {
+        display: flex;
+        gap: 12px;
+    }
+    .social-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border: 1.5px solid var(--border-strong);
+        border-radius: 12px;
+        background: var(--surface);
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: var(--text-main);
+    }
+    .social-btn:hover {
+        background: var(--bg-muted);
+        border-color: var(--primary-200);
+        transform: translateY(-2px);
+    }
+    .social-btn svg { width: 20px; height: 20px; }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 32px;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+    }
+    .auth-footer a {
+        color: var(--primary-700);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    /* টোস্ট নোটিফিকেশন (কপি হলে যা দেখাবে) */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: #10b981;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        z-index: 9999;
+    }
+    .toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+        .auth-left { display: none; }
+        .auth-right { padding: 24px; }
+        .auth-split { min-height: 100vh; }
+    }
+</style>
+</head>
+<body>
+
+<div class="auth-split">
+    <!-- বাম দিক: ব্র্যান্ডিং ও টেস্টিমোনিয়াল -->
+    <div class="auth-left">
+        <a href="index.html" class="brand">
+            <span class="brand-mark">CV</span> CVNova
+        </a>
+        
+        <div class="auth-content">
+            <h2>Start building your future today.</h2>
+            <p>Join thousands of job-seekers who are creating ATS-friendly, professional resumes in minutes.</p>
+            
+            <div class="auth-features">
+                <div class="item">
+                    <div class="icon">✓</div>
+                    <span>50+ premium, recruiter-tested templates</span>
+                </div>
+                <div class="item">
+                    <div class="icon">✓</div>
+                    <span>Real-time AI assistance & ATS scoring</span>
+                </div>
+                <div class="item">
+                    <div class="icon">✓</div>
+                    <span>Export pixel-perfect A4 PDFs</span>
+                </div>
+            </div>
+
+            <div class="auth-quote">
+                <p>"Took me 27 minutes to put together my entire CV. That's the fastest I've ever done it. The AI tools are a lifesaver."</p>
+                <div class="author">
+                    <div class="av">SS</div>
+                    <div>
+                        Shihab S. <span style="opacity:0.6; font-weight:400; font-size:0.8rem;">— Full Stack Dev</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="color: rgba(255,255,255,0.5); font-size: 0.85rem; position: absolute; bottom: 40px; left: 60px; z-index: 10;">
+            © 2024 CVNova. All rights reserved.
+        </div>
+    </div>
+
+    <!-- ডান দিক: রেজিস্ট্রেশন ফর্ম -->
+    <div class="auth-right">
+        <div class="auth-form-box">
+            <h1>Create your account</h1>
+            <p class="sub">Get started — it takes 30 seconds.</p>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="fullname">Full name</label>
+                    <input type="text" id="fullname" placeholder="e.g. Shihab Hossain" required style="width:100%; padding: 14px 16px; border: 1.5px solid var(--border-strong); border-radius: 12px; background: var(--surface); font-size: 1rem;">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" placeholder="you@email.com" required style="width:100%; padding: 14px 16px; border: 1.5px solid var(--border-strong); border-radius: 12px; background: var(--surface); font-size: 1rem;">
+                </div>
+                
+                <!-- 🌟 পাসওয়ার্ড ফিল্ড -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="At least 8 characters" required>
+                        
+                        <div class="password-actions">
+                            <!-- Auto Generate বাটন -->
+                            <button type="button" class="generate-btn" id="generatePasswordBtn" title="Generate Strong Password">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                                Auto
+                            </button>
+                            
+                            <!-- Show/Hide বাটন -->
+                            <button type="button" class="action-btn" id="togglePasswordBtn" title="Show/Hide Password">
+                                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+
+                            <!-- Copy বাটন -->
+                            <button type="button" class="action-btn" id="copyPasswordBtn" title="Copy Password">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <span class="form-hint">Use 8+ characters with a mix of letters, numbers & symbols.</span>
+                </div>
+
+                <label class="terms-group">
+                    <input type="checkbox" required>
+                    <span>I agree to the <a href="terms.html">Terms of Service</a> & <a href="privacy.html">Privacy Policy</a></span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg btn-beam">
+                    Create free account
+                </button>
+            </form>
+
+            <div class="auth-divider">or sign up with</div>
+
+            <div class="social-buttons">
+                <button type="button" class="social-btn">
+                    <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                    Google
+                </button>
+                <button type="button" class="social-btn">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+                    Apple
+                </button>
+            </div>
+
+            <div class="auth-footer">
+                Already a member? <a href="login.html">Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- টোস্ট নোটিফিকেশন ডিভ -->
+<div id="toast" class="toast">Password copied to clipboard!</div>
+
+<!-- 🌟 পাসওয়ার্ড জেনারেশন এবং কপি করার স্ক্রিপ্ট (Fallback সহ) -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const generateBtn = document.getElementById('generatePasswordBtn');
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+        const copyBtn = document.getElementById('copyPasswordBtn');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const toast = document.getElementById('toast');
+
+        // টোস্ট নোটিফিকেশন দেখানোর ফাংশন
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // 🌟 কপি করার ইউনিভার্সাল ফাংশন (HTTP এবং HTTPS উভয়ের জন্যই কাজ করবে)
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            } else {
+                let textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-999999px";
+                textArea.style.top = "-999999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                return new Promise((res, rej) => {
+                    document.execCommand('copy') ? res() : rej();
+                    textArea.remove();
+                });
+            }
+        }
+
+        // ১. অটো জেনারেট পাসওয়ার্ড
+        if (generateBtn) {
+            generateBtn.addEventListener('click', () => {
+                const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                const lower = "abcdefghijklmnopqrstuvwxyz";
+                const numbers = "0123456789";
+                const symbols = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+                const allChars = upper + lower + numbers + symbols;
+
+                let password = "";
+                password += upper[Math.floor(Math.random() * upper.length)];
+                password += lower[Math.floor(Math.random() * lower.length)];
+                password += numbers[Math.floor(Math.random() * numbers.length)];
+                password += symbols[Math.floor(Math.random() * symbols.length)];
+
+                for (let i = 0; i < 8; i++) {
+                    password += allChars[Math.floor(Math.random() * allChars.length)];
+                }
+
+                password = password.split('').sort(() => 0.5 - Math.random()).join('');
+                passwordInput.value = password;
+
+                // পাসওয়ার্ড দেখানো (টেক্সট মোড)
+                passwordInput.type = 'text';
+                eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+                // 🌟 অটোমেটিক ক্লিপবোর্ডে কপি করা
+                copyToClipboard(password).then(() => {
+                    showToast('Strong password generated & copied!');
+                }).catch(() => {
+                    showToast('Strong password generated!');
+                });
+
+                // ৩ সেকেন্ড পর আবার হাইড হয়ে যাবে
+                setTimeout(() => {
+                    passwordInput.type = 'password';
+                    eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+                }, 3000);
+            });
+        }
+
+        // ২. পাসওয়ার্ড Show/Hide টগল
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+                } else {
+                    passwordInput.type = 'password';
+                    eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+                }
+            });
+        }
+
+        // ৩. ম্যানুয়ালি পাসওয়ার্ড কপি
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                if (passwordInput.value.trim() === "") {
+                    showToast('Please type or generate a password first.');
+                    return;
+                }
+                copyToClipboard(passwordInput.value).then(() => {
+                    showToast('Password copied to clipboard!');
+                }).catch(err => {
+                    showToast('Failed to copy. Please copy manually.');
+                });
+            });
+        }
+    });
+</script>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('register.html');</script>
+
+</body>
+</html>

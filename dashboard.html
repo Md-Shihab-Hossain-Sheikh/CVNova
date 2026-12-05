@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — CVNova</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+    :root { --primary: #6366f1; --bg-main: #f8fafc; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --sidebar-bg: #ffffff; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg-main); display: flex; min-height: 100vh; color: var(--text-main); }
+    
+    /* Sidebar & Layout */
+    .sidebar { width: 260px; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px; position: fixed; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 800; color: var(--text-main); text-decoration: none; margin-bottom: 32px; }
+    .brand-mark { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 8px 12px; border-radius: 8px; font-size: 1rem; }
+    
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-weight: 500; margin-bottom: 4px; width: 100%; background: none; border: none; font-size: 1rem; cursor: pointer; text-align: left; }
+    .nav-item:hover, .nav-item.active { background: #eef2ff; color: var(--primary); }
+    
+    /* Logout Button Style */
+    .logout-btn { color: #ef4444; margin-top: auto; }
+    .logout-btn:hover { background: #fef2f2; color: #ef4444; }
+    
+    .main-content { flex: 1; margin-left: 260px; padding: 32px 40px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .welcome-text h1 { font-size: 1.8rem; font-weight: 800; }
+    .user-profile { display: flex; align-items: center; gap: 12px; background: white; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--border); }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: grid; place-items: center; font-weight: 700; }
+    
+    .loading { font-size: 1.5rem; text-align: center; margin-top: 50px; font-weight: bold; color: var(--primary); }
+</style>
+</head>
+<body>
+
+    <!-- সাইডবার -->
+    <aside class="sidebar">
+        <a href="index.html" class="brand"><span class="brand-mark">CV</span> CVNova</a>
+        <a href="dashboard.html" class="nav-item active">📊 Dashboard</a>
+        <a href="my-resumes.html" class="nav-item">📄 My Resumes</a>
+        
+        <!-- Logout বাটন -->
+        <button id="logoutBtn" class="nav-item logout-btn">🚪 Logout</button>
+    </aside>
+
+    <!-- মেইন কন্টেন্ট -->
+    <main class="main-content" id="mainContent" style="display: none;">
+        <div class="top-bar">
+            <div class="welcome-text">
+                <h1 id="welcomeMsg">Welcome back!</h1>
+                <p>Here is what's happening with your resumes today.</p>
+            </div>
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">U</div>
+                <div>
+                    <div style="font-weight: 600; font-size: 0.9rem;" id="userName">Loading...</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Free Plan</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: white; padding: 40px; border-radius: 16px; border: 1px solid var(--border); text-align: center;">
+            <h2 style="color: var(--primary); margin-bottom: 10px;">ড্যাশবোর্ড সফলভাবে লোড হয়েছে!</h2>
+            <p style="color: var(--text-muted);">এখন তুমি সফলভাবে লগইন করতে পেরেছো।</p>
+        </div>
+    </main>
+
+    <div id="loadingMsg" class="loading">Loading your dashboard... ⏳</div>
+
+    <!-- সুপাবেজ লজিক -->
+    <script type="module">
+        import { checkSession, signOutUser } from './js/auth.js';
+
+        // ১. সেশন চেক
+        checkSession().then((session) => {
+            if (session) {
+                const fullName = session.user.user_metadata.full_name || 'User';
+                const firstName = fullName.split(' ')[0];
+                
+                document.getElementById('welcomeMsg').innerText = `Welcome back, ${fullName}!`;
+                document.getElementById('userName').innerText = fullName;
+                document.getElementById('userAvatar').innerText = firstName.charAt(0).toUpperCase();
+                
+                document.getElementById('loadingMsg').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+            }
+        }).catch(err => {
+            console.error("Session Error:", err);
+            window.location.href = 'login.html';
+        });
+
+        // ২. লগআউট লজিক
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            document.getElementById('loadingMsg').style.display = 'block';
+            document.getElementById('loadingMsg').innerText = 'Logging out...';
+            document.getElementById('mainContent').style.display = 'none';
+            
+            signOutUser(); 
+        });
+    </script>
+</body>
+</html>

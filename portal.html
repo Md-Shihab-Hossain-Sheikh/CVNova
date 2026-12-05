@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CVNova — Phase 1 Site Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+    body { background: var(--bg-soft); min-height: 100vh; }
+    .portal-shell { max-width: 1100px; margin: 0 auto; padding: 56px 24px 96px; }
+    .portal-shell h1 { font-size: 2.2rem; margin-bottom: 8px; }
+    .portal-shell .lead { font-size: 1.05rem; max-width: 680px; margin-bottom: 32px; }
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+    .portal-tile { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; text-decoration: none; color: inherit; }
+    .portal-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary-200); }
+    .portal-tile .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: var(--primary-50); color: var(--primary-700); letter-spacing: 0.06em; }
+    .portal-tile .badge.public { background: #ecfdf5; color: #047857; }
+    .portal-tile .badge.auth { background: var(--violet-100); color: var(--violet-700); }
+    .portal-tile .badge.legal { background: #fef3c7; color: #92400e; }
+    .portal-tile h3 { font-size: 1.05rem; margin: 12px 0 6px; }
+    .portal-tile p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+    .portal-tile .arrow { color: var(--primary-700); font-weight: 600; font-size: 0.85rem; margin-top: 8px; display: inline-block; }
+    .progress { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+    .progress-bar { height: 10px; background: var(--bg-muted); border-radius: 999px; overflow: hidden; }
+    .progress-bar > div { height: 100%; width: 25%; background: var(--grad-1); border-radius: 999px; }
+    .progress-meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.88rem; color: var(--text-muted); }
+    .badge-step { background: var(--grad-1); color: white; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="portal-shell">
+    <span class="badge-step">✓ Phase 1 · Complete</span>
+    <h1 style="margin-top: 14px;">CVNova — Site Build Status</h1>
+    <p class="lead">All <strong>12 pages</strong> served by the dev server, design system live, ready for review. Below is your map of every page rendered for the Phase 1 milestone.</p>
+
+    <div class="progress">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <strong>Overall build progress</strong>
+            <span><strong>Phase 1 of 8</strong> · 25%</span>
+        </div>
+        <div class="progress-bar"><div></div></div>
+        <div class="progress-meta">
+            <span>Foundation &amp; Design</span>
+            <span>Next: Auth &amp; Database</span>
+        </div>
+    </div>
+
+    <div class="portal-grid">
+        <!-- পরিবর্তন: সব href থেকে / সরানো হয়েছে -->
+        <a class="portal-tile" href="index.html">
+            <span class="badge public">Public</span>
+            <h3>Homepage</h3>
+            <p>Hero with mock CV preview, AI features showcase, template gallery, FAQ, pricing preview, CTA.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="features.html">
+            <span class="badge public">Public</span>
+            <h3>Features</h3>
+            <p>6 detailed product features, alternating visual layout, each with visual &amp; bullet list.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="templates.html">
+            <span class="badge public">Public</span>
+            <h3>Templates Gallery</h3>
+            <p>27 templates across 9 categories, filterable tabs, preview/CTA per template.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="pricing.html">
+            <span class="badge public">Public</span>
+            <h3>Pricing</h3>
+            <p>3 plans (Free / Pro / Lifetime), feature comparison table, pricing FAQ.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="about.html">
+            <span class="badge public">Public</span>
+            <h3>About</h3>
+            <p>Origin story, mission, values, team preview, real outcomes stats.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="contact.html">
+            <span class="badge public">Public</span>
+            <h3>Contact</h3>
+            <p>2-column layout, info cards (4 channels), interactive form, social links.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="faq.html">
+            <span class="badge public">Public</span>
+            <h3>FAQ</h3>
+            <p>4 categories of expandable Q&amp;As (General, Templates, AI, ATS/PDFs).</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="blog.html">
+            <span class="badge public">Public</span>
+            <h3>Blog</h3>
+            <p>9 article cards, gradient thumbnails, newsletter capture form.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="login.html">
+            <span class="badge auth">Auth</span>
+            <h3>Sign In</h3>
+            <p>2-pane auth layout, gradient left side with marketing, form right with SSO.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="register.html">
+            <span class="badge auth">Auth</span>
+            <h3>Register</h3>
+            <p>Sign-up flow with name, email, password, ToS checkbox, OAuth buttons.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="privacy.html">
+            <span class="badge legal">Legal</span>
+            <h3>Privacy Policy</h3>
+            <p>9 sectioned, plain-English privacy policy with email contact.</p>
+            <span class="arrow">Visit →</span>
+        </a>
+        <a class="portal-tile" href="404.html">
+            <span class="badge legal">Legal</span>
+            <h3>404 Page</h3>
+            <p>Centered 404 hero with friendly copy &amp; two CTAs (home, templates).</p>
+            <span class="arrow">Visit →</span>
+        </a>
+    </div>
+
+    <div style="margin-top: 48px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px;">
+        <h2 style="font-size: 1.4rem; margin-bottom: 8px;">🧪 Try these interactions</h2>
+        <ul style="margin-left: 20px; color: var(--text-soft); line-height: 1.8;">
+            <li><strong>Theme toggle</strong> — sun/moon icon in the navbar (top-right). Switches between light &amp; dark mode.</li>
+            <li><strong>Mobile drawer</strong> — open at viewport ≤ 960px. Hamburger icon in nav.</li>
+            <li><strong>Template filters</strong> — on templates.html, click category tabs (Modern, Professional, etc.) to filter.</li>
+            <li><strong>FAQ accordion</strong> — click any FAQ question to expand/collapse.</li>
+            <li><strong>Contact form</strong> — submit to see success state on contact.html.</li>
+            <li><strong>Newsletter</strong> — on blog.html, fill email and submit to see confirmation anim.</li>
+        </ul>
+    </div>
+
+    <div style="margin-top: 32px; text-align: center;">
+        <!-- পরিবর্তন: href থেকে / সরানো হয়েছে -->
+        <a href="index.html" class="btn btn-primary btn-lg">Open Homepage →</a>
+    </div>
+</div>
+
+<script src="js/main.js"></script>
+<!-- পরিবর্তন: CVNova.init('/portal.html') থেকে / সরানো হয়েছে -->
+<script>CVNova.init('portal.html');</script>
+
+<!-- নতুন যুক্ত করা স্ক্রিপ্ট: লগইন স্ট্যাটাস চেক -->
+<script type="module">
+    // পরিবর্তন: import পাথে ./ যোগ করা হয়েছে
+    import { getCurrentUser } from './js/auth.js';
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(async () => {
+            const user = await getCurrentUser();
+            if (user) {
+                document.querySelectorAll('a').forEach(link => {
+                    const href = link.getAttribute('href');
+                    
+                    // পরিবর্তন: লিডিং স্ল্যাশ (/) ছাড়া চেক করা হচ্ছে
+                    if (href === 'login.html' || href === '/login.html') {
+                        link.href = 'dashboard.html'; // পরিবর্তন: /dashboard.html থেকে / সরানো হয়েছে
+                        if (link.textContent.trim() === 'Sign in') link.textContent = 'Dashboard';
+                    }
+                    if (href === 'register.html' || href === '/register.html') {
+                        if (link.textContent.trim() === 'Get Started' || link.textContent.trim() === 'Start building free') {
+                            link.href = 'dashboard.html'; // পরিবর্তন: /dashboard.html থেকে / সরানো হয়েছে
+                            link.textContent = 'My Dashboard';
+                        }
+                    }
+                });
+            }
+        }, 100);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Help Center — CVNova</title>
+<meta name="description" content="Need help? Contact CVNova via AI, Facebook, Email, Instagram, or Twitter for instant solutions." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+
+<style>
+    /* হেল্প সেন্টার পেজের কাস্টম স্টাইল */
+    .help-grid {
+        display: grid;
+        /* ৫টি কার্ডের জন্য গ্রিড লেআউট */
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        max-width: 1200px;
+        margin: 0 auto 60px;
+    }
+    
+    .help-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 40px 28px;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+    }
+    .help-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-200);
+    }
+    
+    .help-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 20px;
+        font-size: 1.8rem;
+    }
+    
+    /* প্রতিটি প্ল্যাটফর্মের আইকন কালার */
+    .help-icon.ai { background: var(--primary-50); color: var(--primary-700); }
+    .help-icon.fb { background: #e0f2fe; color: #0284c7; }
+    .help-icon.ig { background: #fce7f3; color: #db2777; }
+    .help-icon.tw { background: #f1f5f9; color: #0f172a; }
+    .help-icon.mail { background: #fee2e2; color: #dc2626; }
+
+    .help-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 12px;
+        color: var(--text-main);
+    }
+    .help-card p {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 24px;
+        flex: 1;
+    }
+    
+    .help-card .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .faq-mini {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+</style>
+</head>
+<body>
+
+<!-- পেজ হেডার -->
+<section class="page-header">
+    <div class="container text-center">
+        <nav class="breadcrumb" style="justify-content: center;">
+            <a href="index.html">Home</a> <span>›</span> <span>Help Center</span>
+        </nav>
+        <span class="eyebrow">Support</span>
+        <h1 class="mt-4">How can we <span class="gradient-text">help you?</span></h1>
+        <p class="lead">We are here 24/7. Choose the best way to reach us below. Whether you need instant AI help, or want to talk to a human on social media, we've got you covered.</p>
+    </div>
+</section>
+
+<!-- মূল কন্টেন্ট সেকশন -->
+<section class="section section-sm">
+    <div class="container">
+        
+        <div class="help-grid">
+            
+            <!-- ১. AI Assistant -->
+            <div class="help-card" data-animate>
+                <div class="help-icon ai">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </div>
+                <h3>24/7 AI Assistant</h3>
+                <p>Looking for an instant answer? Our AI is trained to help you with CV building, ATS scoring, and pricing questions.</p>
+                <a href="dashboard.html" class="btn btn-primary btn-beam">
+                    Chat with AI
+                </a>
+            </div>
+
+            <!-- ২. Facebook Message -->
+            <div class="help-card" data-animate>
+                <div class="help-icon fb">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                </div>
+                <h3>Facebook Support</h3>
+                <p>Send us a direct message on our Facebook page. Usually, we reply to Facebook messages within 1-2 hours.</p>
+                <!-- এখানে আপনার ফেসবুক পেজের লিংক দিন -->
+                <a href="https://www.facebook.com/Shihab20811" target="_blank" class="btn btn-secondary">
+                    Message on Facebook
+                </a>
+            </div>
+
+            <!-- ৩. Instagram Message -->
+            <div class="help-card" data-animate>
+                <div class="help-icon ig">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                </div>
+                <h3>Instagram DM</h3>
+                <p>Slide into our DMs for quick updates or support queries. We try to respond as fast as possible.</p>
+                <!-- এখানে আপনার ইনস্টাগ্রাম প্রোফাইলের লিংক দিন -->
+                <a href="https://instagram.com/YOUR_INSTAGRAM_USERNAME" target="_blank" class="btn btn-secondary">
+                    DM on Instagram
+                </a>
+            </div>
+
+            <!-- ৪. Twitter (X) -->
+            <div class="help-card" data-animate>
+                <div class="help-icon tw">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </div>
+                <h3>Twitter / X Support</h3>
+                <p>Tweet us or send a direct message for fast assistance. Great for quick public questions.</p>
+                <!-- এখানে আপনার টুইটার লিংক দিন -->
+                <a href="https://twitter.com/YOUR_TWITTER_USERNAME" target="_blank" class="btn btn-secondary">
+                    Message on X
+                </a>
+            </div>
+
+            <!-- ৫. Gmail / Email -->
+            <div class="help-card" data-animate>
+                <div class="help-icon mail">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <h3>Email Support</h3>
+                <p>For detailed issues, billing questions, or partnership inquiries, send us an email directly.</p>
+                <!-- এখানে আপনার জিমেইল অ্যাড্রেস দিন -->
+                <a href="mailto:YOUR_GMAIL@gmail.com" class="btn btn-secondary">
+                    Send an Email
+                </a>
+            </div>
+
+        </div>
+
+        <!-- ছোট একটি FAQ সেকশন -->
+        <div class="section-head mt-8">
+            <h2 class="mt-4">Quick <span class="gradient-text">Answers</span></h2>
+            <p class="lead">Before contacting us, check if your question is already answered here.</p>
+        </div>
+        
+        <div class="faq-mini" data-animate>
+            <details class="faq-item" open>
+                <summary class="faq-q">How do I download my resume as a PDF?</summary>
+                <div class="faq-a">Go to your Dashboard, open the resume you want to download, click the "Download" button in the top right corner, and select "PDF".</div>
+            </details>
+            <details class="faq-item">
+                <summary class="faq-q">Can I get a refund if I upgrade to Pro?</summary>
+                <div class="faq-a">Yes, we offer a 7-day money-back guarantee if you are not satisfied with the Pro features. Contact us via email for a refund.</div>
+            </details>
+            <details class="faq-item">
+                <summary class="faq-q">Is my data safe?</summary>
+                <div class="faq-a">Absolutely. Your data is encrypted, never sold, and you can delete your account permanently at any time. Read our <a href="security.html">Security page</a> for more details.</div>
+            </details>
+        </div>
+
+    </div>
+</section>
+
+<!-- ফুটার স্ক্রিপ্ট -->
+<script src="js/main.js"></script>
+<script>CVNova.init('help-center.html');</script>
+
+</body>
+</html>
