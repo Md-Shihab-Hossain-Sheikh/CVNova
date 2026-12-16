@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Builder — CVNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Lora:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Roboto+Slab:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Baloo+Da+2:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/fonts.css" />
+<link rel="stylesheet" href="css/builder.css" />
+<link rel="stylesheet" href="css/cv-archetypes.css" />
+</head>
+<body>
+
+<div class="builder-wrap">
+  <header class="builder-topbar">
+    <div class="btb-left">
+      <a href="templates.html" class="btn btn-ghost btn-sm">← Templates</a>
+      <div class="builder-title-group">
+        <input id="resumeName" class="resume-name-input" placeholder="Untitled Resume" maxlength="60" />
+        <span id="saveStatus" class="save-status"></span>
+      </div>
+      <span id="builderTemplateName" class="builder-tpl-name"></span>
+    </div>
+    <div class="btb-actions">
+      <div class="btb-menu-wrap">
+        <button class="btn btn-ghost btn-sm" id="myResumesBtn">📁 My resumes ▾</button>
+        <div class="resumes-dropdown" id="resumesDropdown">
+          <div class="rd-head">
+            <strong>My resumes</strong>
+            <button class="btn btn-ghost btn-sm" id="newResumeBtn">+ New</button>
+          </div>
+          <div class="rd-list" id="resumesList"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="exportBtn" title="Export current resume as JSON">⤓ Export</button>
+      <button class="btn btn-ghost btn-sm" id="importBtn" title="Import a JSON file">⤒ Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn btn-secondary btn-sm" id="saveBtn" title="Save this resume">💾 Save</button>
+      <button class="btn btn-secondary btn-sm" id="customizeBtn">🎨 Customize</button>
+      <button class="btn btn-secondary btn-sm" id="switchTemplateBtn">Switch template</button>
+      <button class="btn btn-primary btn-sm" id="downloadBtn">Download PDF</button>
+    </div>
+  </header>
+
+  <div class="builder-layout">
+    <aside class="builder-form">
+
+      <details open>
+        <summary>Photo</summary>
+        <div class="photo-upload">
+          <div class="photo-preview" id="photoPreview"></div>
+          <div class="photo-actions">
+            <label class="btn btn-secondary btn-sm" for="photoInput">Upload photo</label>
+            <input type="file" id="photoInput" accept="image/*" hidden>
+            <button type="button" class="btn btn-ghost btn-sm" id="photoRemove">Remove</button>
+            <span class="form-hint">JPG / PNG · max 8 MB · auto-compressed.</span>
+          </div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Personal Info</summary>
+        <label>Full Name<input id="p_fullName"></label>
+        <label>Job Title<input id="p_title"></label>
+        <label>Email<input id="p_email" type="email"></label>
+        <label>Phone<input id="p_phone"></label>
+        <label>Location<input id="p_location"></label>
+        <label>LinkedIn<input id="p_linkedin"></label>
+        <label>GitHub<input id="p_github"></label>
+        <label>Website / Portfolio<input id="p_website"></label>
+      </details>
+
+      <details open>
+        <summary>Sections</summary>
+        <div class="add-section-row">
+          <select id="addSectionSelect"></select>
+          <button type="button" class="btn btn-secondary btn-sm" id="addSectionBtn">+ Add</button>
+        </div>
+        <div id="sectionsForm"></div>
+      </details>
+
+    </aside>
+
+    <main class="builder-preview-wrap">
+      <div class="resume-preview" id="resumePreview"></div>
+    </main>
+  </div>
+</div>
+
+<aside class="design-panel" id="designPanel">
+  <div class="dp-head">
+    <strong>Design &amp; Colors</strong>
+    <div style="display:flex; gap:4px;">
+      <button class="dp-close" id="designUndo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+      <button class="dp-close" id="designRedo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+      <button class="dp-close" id="designClose" aria-label="Close">×</button>
+    </div>
+  </div>
+
+  <div class="dp-body">
+    <div class="dp-section">
+      <div class="dp-label">CV Structure (Archetype)</div>
+      <label class="dp-field" style="margin-bottom:10px;">
+        <select id="dArchetype" style="width:100%;padding:8px;border-radius:8px;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--text-main);font-weight:600;">
+          <option value="sidebar-left">Modern Sidebar (Left)</option>
+          <option value="sidebar-right">Modern Sidebar (Right)</option>
+          <option value="sidebar-dark">Dark Sidebar</option>
+          <option value="sidebar-bars">Sidebar + Skill Bars</option>
+          <option value="timeline">Timeline Layout</option>
+          <option value="banner-bd">BD Banner ("Resume of")</option>
+          <option value="bd-table">BD Table (Job-site)</option>
+          <option value="classic-boxed">Classic Boxed</option>
+          <option value="ats-pure">ATS Pure (No Photo)</option>
+          <option value="ats-table">ATS Table</option>
+          <option value="europass">Europass Strip</option>
+          <option value="banner-split">Dark Banner Split</option>
+          <option value="minimal-teal">Minimal Teal Student</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Quick Layout Override</div>
+      <div class="dp-grid-2" id="layoutGrid">
+        <button class="dp-chip" data-layout="single">Single column</button>
+        <button class="dp-chip" data-layout="sidebar-left">Sidebar left</button>
+        <button class="dp-chip" data-layout="sidebar-right">Sidebar right</button>
+        <button class="dp-chip" data-layout="two-col">Two columns</button>
+      </div>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Color presets</div>
+      <div class="dp-presets" id="presetGrid"></div>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Colors</div>
+      <div id="colorRows"></div>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Typography</div>
+      <label class="dp-field">Font family
+        <select id="dFont"></select>
+      </label>
+      <div id="fontWarning" class="font-warning" style="display:none;">
+        ⚠ Local Bangla font not detected on this device. Place files in <code>fonts/</code> or install them.
+        Fallback: Hind Siliguri.
+      </div>
+      <label class="dp-field">Font size <span id="vFs">14px</span>
+        <input type="range" id="dFs" min="11" max="18" step="0.5">
+      </label>
+      <label class="dp-field">Line height <span id="vLh">1.55</span>
+        <input type="range" id="dLh" min="1.25" max="1.95" step="0.05">
+      </label>
+      <label class="dp-field">Letter spacing <span id="vLs">0em</span>
+        <input type="range" id="dLs" min="0" max="0.06" step="0.005">
+      </label>
+      <label class="dp-field">Heading scale <span id="vHs">1.00</span>
+        <input type="range" id="dHs" min="0.85" max="1.35" step="0.05">
+      </label>
+      <label class="dp-field">Heading case
+        <select id="dCase">
+          <option value="uppercase">UPPERCASE</option>
+          <option value="capitalize">Capitalize</option>
+          <option value="none">As typed</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Spacing</div>
+      <label class="dp-field">Horizontal padding <span id="vPx">44px</span>
+        <input type="range" id="dPx" min="16" max="80" step="2">
+      </label>
+      <label class="dp-field">Vertical padding <span id="vPy">44px</span>
+        <input type="range" id="dPy" min="16" max="80" step="2">
+      </label>
+      <label class="dp-field">Section gap <span id="vGap">22px</span>
+        <input type="range" id="dGap" min="8" max="44" step="1">
+      </label>
+      <label class="dp-field">Item gap <span id="vIg">14px</span>
+        <input type="range" id="dIg" min="4" max="28" step="1">
+      </label>
+      <label class="dp-field">Page width <span id="vPw">820px</span>
+        <input type="range" id="dPw" min="640" max="960" step="10">
+      </label>
+      <label class="dp-field">Page radius <span id="vRad">14px</span>
+        <input type="range" id="dRad" min="0" max="24" step="1">
+      </label>
+      <label class="dp-field">Divider style
+        <select id="dDiv">
+          <option value="line">Line</option>
+          <option value="dashed">Dashed</option>
+          <option value="double">Double</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Photo style</div>
+      <div class="dp-grid-2">
+        <button class="dp-chip" data-photo-show="1">Show</button>
+        <button class="dp-chip" data-photo-show="0">Hide</button>
+      </div>
+      <div class="dp-label" style="margin-top:10px;">Shape</div>
+      <div class="dp-grid-3">
+        <button class="dp-chip" data-photo-shape="circle">Circle</button>
+        <button class="dp-chip" data-photo-shape="rounded">Rounded</button>
+        <button class="dp-chip" data-photo-shape="square">Square</button>
+      </div>
+      <div class="dp-label" style="margin-top:10px;">Size</div>
+      <div class="dp-grid-4">
+        <button class="dp-chip" data-photo-size="sm">S</button>
+        <button class="dp-chip" data-photo-size="md">M</button>
+        <button class="dp-chip" data-photo-size="lg">L</button>
+        <button class="dp-chip" data-photo-size="xl">XL</button>
+      </div>
+      <div class="dp-label" style="margin-top:10px;">Position</div>
+      <div class="dp-grid-3">
+        <button class="dp-chip" data-photo-pos="left">Left</button>
+        <button class="dp-chip" data-photo-pos="center">Center</button>
+        <button class="dp-chip" data-photo-pos="right">Right</button>
+      </div>
+      <div class="dp-grid-3" style="margin-top:10px;">
+        <button class="dp-chip" data-photo-border="1">Border</button>
+        <button class="dp-chip" data-photo-shadow="1">Shadow</button>
+        <button class="dp-chip" data-photo-grayscale="1">B/W</button>
+      </div>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Bulk actions</div>
+      <button class="btn btn-secondary btn-sm btn-block" id="applyAllBtn">Apply this design to all resumes</button>
+      <button class="btn btn-ghost btn-sm btn-block" id="exportAllBtn" style="margin-top:6px;">Export all resumes (backup)</button>
+    </div>
+  </div>
+
+  <div class="dp-foot">
+    <button class="btn btn-ghost btn-sm" id="designReset">Reset</button>
+    <button class="btn btn-secondary btn-sm" id="designRandom">🎲 Surprise</button>
+    <button class="btn btn-primary btn-sm" id="designApply">Done</button>
+  </div>
+</aside>
+
+<div class="modal-overlay" id="switchModal">
+  <div class="modal-panel">
+    <button class="modal-close" data-close>×</button>
+    <h2>Switch template</h2>
+    <p class="muted" style="margin-bottom:16px;">Related designs — your data stays intact.</p>
+    <div class="template-grid" id="switchGrid"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="applyAllModal">
+  <div class="modal-panel" style="max-width:520px;">
+    <button class="modal-close" data-close>×</button>
+    <h2>Apply design to all resumes</h2>
+    <p class="muted" style="margin: 6px 0 16px;">Choose which parts of this design to copy to every saved resume and draft.</p>
+    <div class="apply-all-list">
+      <label><input type="checkbox" data-part="colors" checked> Colors (bg, text, heading, muted, accent, canvas)</label>
+      <label><input type="checkbox" data-part="typography" checked> Typography (font, size, line-height, letter-spacing, heading scale/case)</label>
+      <label><input type="checkbox" data-part="spacing" checked> Spacing (padding, gaps, radius, page width)</label>
+      <label><input type="checkbox" data-part="layout" checked> Layout, archetype &amp; divider</label>
+      <label><input type="checkbox" data-part="photo"> Photo style (shape, size, border…)</label>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:20px;">
+      <button class="btn btn-ghost btn-sm" data-close>Cancel</button>
+      <button class="btn btn-primary btn-sm" id="applyAllConfirm">Apply to all</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script type="module" src="js/builder.js"></script>
+</body>
+</html>

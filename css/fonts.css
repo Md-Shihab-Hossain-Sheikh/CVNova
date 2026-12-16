@@ -1,0 +1,33 @@
+/* Local Bangla fonts — put your TTF/WOFF files in ../fonts/ */
+@font-face {
+  font-family: 'Bijoy Bayanno';
+  src: local('Bijoy Bayanno'), local('BijoyBayanno'),
+       url('../fonts/BijoyBayanno.woff2') format('woff2'),
+       url('../fonts/BijoyBayanno.woff')  format('woff'),
+       url('../fonts/BijoyBayanno.ttf')   format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Kalpurush';
+  src: local('Kalpurush'),
+       url('../fonts/Kalpurush.woff2') format('woff2'),
+       url('../fonts/Kalpurush.woff')  format('woff'),
+       url('../fonts/Kalpurush.ttf')   format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SolaimanLipi';
+  src: local('SolaimanLipi'), local('Solaiman Lipi'),
+       url('../fonts/SolaimanLipi.woff2') format('woff2'),
+       url('../fonts/SolaimanLipi.woff')  format('woff'),
+       url('../fonts/SolaimanLipi.ttf')   format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nikosh';
+  src: local('Nikosh'),
+       url('../fonts/Nikosh.woff2') format('woff2'),
+       url('../fonts/Nikosh.woff')  format('woff'),
+       url('../fonts/Nikosh.ttf')   format('truetype');
+  font-display: swap;
+}

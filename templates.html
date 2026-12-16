@@ -10,286 +10,137 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/styles.css" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+
+<style>
+    /* ============================================================
+       Category grid (View 1) — quality cards
+       ============================================================ */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+    }
+    .category-card {
+        text-align: left;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        cursor: pointer;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-family: inherit;
+        color: inherit;
+    }
+    .category-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-200);
+    }
+    .category-card:active { transform: scale(0.98); }
+    .category-icon {
+        width: 46px; height: 46px;
+        border-radius: 12px;
+        background: var(--primary-50);
+        color: var(--primary-700);
+        display: grid; place-items: center;
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+    }
+    .category-card h3 {
+        font-size: 1.05rem;
+        color: var(--text-main);
+        margin-bottom: 2px;
+    }
+    .category-card p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+    .category-count {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--primary-700);
+        margin-top: 10px;
+    }
+
+    /* ============================================================
+       Template card (View 2 — used inside #templateGrid & #relatedGrid)
+       ============================================================ */
+    .template-cta {
+        display: flex;
+        gap: 6px;
+        padding: 0 12px 12px;
+    }
+    .template-cta .btn { flex: 1; justify-content: center; }
+    .template-card { cursor: zoom-in; }
+
+    @media (max-width: 1024px) {
+        .category-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+        .category-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .category-card { padding: 18px; }
+        .category-card h3 { font-size: 1rem; }
+        .category-card p { font-size: 0.8rem; }
+    }
+    @media (max-width: 480px) {
+        .category-grid { grid-template-columns: 1fr; }
+    }
+</style>
 </head>
 <body>
 
 <section class="page-header">
     <div class="container">
-        <!-- পরিবর্তন: href থেকে / সরানো হয়েছে -->
         <nav class="breadcrumb"><a href="index.html">Home</a> <span>›</span> <span>Templates</span></nav>
-        <span class="eyebrow">52 Designs · 8 categories</span>
+        <span class="eyebrow">50+ Designs · 8 categories</span>
         <h1 class="mt-4">Find the <span class="gradient-text">perfect template</span> for your career</h1>
-        <p>Every template is rendered through one engine, fully customizable, and verified for ATS parsing. Click any template to preview &amp; start editing.</p>
+        <p>Pick a category first, then browse matching designs and start editing in seconds.</p>
     </div>
 </section>
 
 <section class="section section-sm">
     <div class="container">
-        <div class="template-tabs">
-            <button class="template-tab active" data-cat="all">All</button>
-            <button class="template-tab" data-cat="modern">Modern (10)</button>
-            <button class="template-tab" data-cat="professional">Professional (10)</button>
-            <button class="template-tab" data-cat="minimal">Minimal (8)</button>
-            <button class="template-tab" data-cat="creative">Creative (6)</button>
-            <button class="template-tab" data-cat="executive">Executive (5)</button>
-            <button class="template-tab" data-cat="student">Student (5)</button>
-            <button class="template-tab" data-cat="academic">Academic (3)</button>
-            <button class="template-tab" data-cat="ats">ATS-Friendly (5)</button>
+
+        <!-- ============ VIEW 1: QUALITY / CATEGORY CARDS ============ -->
+        <div id="categoryView">
+            <div class="section-head">
+                <span class="eyebrow">Choose your style</span>
+                <h2 class="mt-4">Pick a <span class="gradient-text">quality</span> to start</h2>
+                <p class="lead">50 templates organized into 8 categories. Click a category to see matching designs.</p>
+            </div>
+            <div class="category-grid" id="categoryGrid"></div>
         </div>
 
-        <div class="template-grid" id="templateGrid">
-            <!-- Modern 1 -->
-            <div class="template-card t-modern" data-cat="modern">
-                <div class="template-preview">
-                    <span class="badge">Modern</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                    <div class="ln gradient w-full" style="margin-top:8px"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Aurora</div><div class="cat">Modern · 01</div></div></div>
-                <!-- পরিবর্তন: href থেকে / সরানো হয়েছে -->
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
+        <!-- ============ VIEW 2: TEMPLATES OF THAT CATEGORY ============ -->
+        <div id="templateListView" style="display: none;">
+            <button class="btn btn-ghost btn-sm" id="backToCategories">← All categories</button>
+
+            <div class="section-head mt-4">
+                <span class="eyebrow" id="catEyebrow">Category</span>
+                <h2 class="mt-4" id="catTitle">Modern</h2>
+                <p class="lead" id="catDesc"></p>
             </div>
-            <!-- Modern 2 -->
-            <div class="template-card t-modern" data-cat="modern">
-                <div class="template-preview">
-                    <span class="badge">Modern</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                    <div class="ln gradient w-full" style="margin-top:8px"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Indigo Wave</div><div class="cat">Modern · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
+
+            <div class="template-grid" id="templateGrid"></div>
+
+            <div style="text-align: center; margin-top: 28px;">
+                <button class="btn btn-secondary" id="loadMoreBtn">Load more ↓</button>
             </div>
-            <!-- Modern 3 -->
-            <div class="template-card t-modern" data-cat="modern">
-                <div class="template-preview">
-                    <span class="badge">Modern</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                    <div class="ln gradient w-full" style="margin-top:8px"></div>
+
+            <!-- Related templates from other categories -->
+            <div id="relatedSection" style="margin-top: 56px;">
+                <div class="section-head">
+                    <span class="eyebrow">You may also like</span>
+                    <h2 class="mt-4">Related templates</h2>
                 </div>
-                <div class="template-info"><div><div class="name">Cobalt</div><div class="cat">Modern · 03</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Professional 1 -->
-            <div class="template-card t-pro" data-cat="professional">
-                <div class="template-preview">
-                    <span class="badge">Pro</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                    <div class="ln gradient w-full" style="margin-top:8px"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Lattice Pro</div><div class="cat">Professional · 01</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Professional 2 -->
-            <div class="template-card t-pro" data-cat="professional">
-                <div class="template-preview">
-                    <span class="badge">Pro</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Corporate</div><div class="cat">Professional · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Professional 3 -->
-            <div class="template-card t-pro" data-cat="professional">
-                <div class="template-preview">
-                    <span class="badge">Pro</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Sterling</div><div class="cat">Professional · 03</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Minimal 1 -->
-            <div class="template-card t-minimal" data-cat="minimal">
-                <div class="template-preview">
-                    <span class="badge">Minimal</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                    <div class="ln w-full" style="margin-top:8px"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Whitespace</div><div class="cat">Minimal · 01</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Minimal 2 -->
-            <div class="template-card t-minimal" data-cat="minimal">
-                <div class="template-preview">
-                    <span class="badge">Minimal</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Quill</div><div class="cat">Minimal · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Minimal 3 -->
-            <div class="template-card t-minimal" data-cat="minimal">
-                <div class="template-preview">
-                    <span class="badge">Minimal</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Muse</div><div class="cat">Minimal · 03</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Creative 1 -->
-            <div class="template-card t-creative" data-cat="creative">
-                <div class="template-preview">
-                    <span class="badge">Creative</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                    <div class="ln gradient w-full" style="margin-top:8px"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Sunset Pop</div><div class="cat">Creative · 01</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Creative 2 -->
-            <div class="template-card t-creative" data-cat="creative">
-                <div class="template-preview">
-                    <span class="badge">Creative</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Aurora Pop</div><div class="cat">Creative · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Executive 1 -->
-            <div class="template-card t-exec" data-cat="executive">
-                <div class="template-preview">
-                    <span class="badge">Executive</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Boardroom</div><div class="cat">Executive · 01</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Executive 2 -->
-            <div class="template-card t-exec" data-cat="executive">
-                <div class="template-preview">
-                    <span class="badge">Executive</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Capstone</div><div class="cat">Executive · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Student 1 -->
-            <div class="template-card t-student" data-cat="student">
-                <div class="template-preview">
-                    <span class="badge">Student</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Fresh Grad</div><div class="cat">Student · 01</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Student 2 -->
-            <div class="template-card t-student" data-cat="student">
-                <div class="template-preview">
-                    <span class="badge">Student</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Campus Launch</div><div class="cat">Student · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- Academic 1 -->
-            <div class="template-card t-academic" data-cat="academic">
-                <div class="template-preview">
-                    <span class="badge">Academic</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Scholar</div><div class="cat">Academic · 01</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- ATS 1 -->
-            <div class="template-card t-ats" data-cat="ats">
-                <div class="template-preview">
-                    <span class="badge">ATS</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Pure ATS</div><div class="cat">ATS-Friendly · 01</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- ATS 2 -->
-            <div class="template-card t-ats" data-cat="ats">
-                <div class="template-preview">
-                    <span class="badge">ATS</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Robot-Ready</div><div class="cat">ATS-Friendly · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <!-- More across categories to hit ~20 visible -->
-            <div class="template-card t-modern" data-cat="modern">
-                <div class="template-preview">
-                    <span class="badge">Modern</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Prism</div><div class="cat">Modern · 04</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <div class="template-card t-pro" data-cat="professional">
-                <div class="template-preview">
-                    <span class="badge">Pro</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Stockholm</div><div class="cat">Professional · 04</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <div class="template-card t-minimal" data-cat="minimal">
-                <div class="template-preview">
-                    <span class="badge">Minimal</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Plain Mark</div><div class="cat">Minimal · 04</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <div class="template-card t-creative" data-cat="creative">
-                <div class="template-preview">
-                    <span class="badge">Creative</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Funky Bunch</div><div class="cat">Creative · 03</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <div class="template-card t-student" data-cat="student">
-                <div class="template-preview">
-                    <span class="badge">Student</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln gradient w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Newcomer</div><div class="cat">Student · 03</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <div class="template-card t-academic" data-cat="academic">
-                <div class="template-preview">
-                    <span class="badge">Academic</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Researcher</div><div class="cat">Academic · 02</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
-            </div>
-            <div class="template-card t-ats" data-cat="ats">
-                <div class="template-preview">
-                    <span class="badge">ATS</span>
-                    <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-                    <div class="ln w-full"></div><div class="ln short"></div>
-                </div>
-                <div class="template-info"><div><div class="name">Bullet-Proof</div><div class="cat">ATS-Friendly · 03</div></div></div>
-                <div class="template-cta"><a href="register.html" class="btn btn-secondary">Preview</a><a href="register.html" class="btn btn-primary">Use template</a></div>
+                <div class="template-grid" id="relatedGrid"></div>
             </div>
         </div>
+
     </div>
 </section>
 
@@ -298,7 +149,6 @@
         <div class="cta-band">
             <h2>Don't see your favorite? We're adding more every month.</h2>
             <p>Pick a template today and switch later anytime — your data stays the same.</p>
-            <!-- পরিবর্তন: href থেকে / সরানো হয়েছে -->
             <a href="/register" class="btn btn-primary btn-lg">Start editing →</a>
         </div>
     </div>
@@ -306,49 +156,145 @@
 
 <script src="js/main.js"></script>
 <script src="js/polish.js"></script>
-<script>
-// Upgrade template cards to be modal-clickable
-document.querySelectorAll('#templateGrid .template-card').forEach(card => {
-    card.setAttribute('data-template-card', '');
-    const name = card.querySelector('.name')?.textContent?.trim() || 'Template';
-    const cat = card.querySelector('.cat')?.textContent?.trim() || 'Modern';
-    const cssClasses = card.className.split(' ');
-    const style = cssClasses.find(c => c.startsWith('t-'))?.replace('t-', '') || 'modern';
-    card.dataset.templateName = name;
-    card.dataset.templateCat = cat.split('·')[0].trim();
-    card.dataset.templateStyle = style;
-    card.dataset.templateDesc = [
-        'A premium template designed by the CVNova team. ATS-tested, A4 ready, fully bilingual.',
-        'Clean typography, balanced spacing, recruiter-tested structure. Pairs well with creative and tech roles.',
-        'A timeless design enhanced for modern hiring managers. Includes auto-fit section spacing and generous whitespace.',
-        'Bold accents without losing ATS compatibility. Tested against Workday, Greenhouse, and Lever parsers.'
-    ][Math.floor(Math.random()*4)];
-    card.style.cursor = 'zoom-in';
+
+<script type="module">
+import { TEMPLATES, CATEGORIES } from './js/templates-data.js';
+
+const PAGE_SIZE = 8;
+let currentCat = null;
+let currentPage = 1;
+
+const catGrid     = document.getElementById('categoryGrid');
+const catView     = document.getElementById('categoryView');
+const listView    = document.getElementById('templateListView');
+const grid        = document.getElementById('templateGrid');
+const relatedGrid = document.getElementById('relatedGrid');
+const relatedSec  = document.getElementById('relatedSection');
+const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+// --- Render a single template card ---
+function templateCard(t) {
+  return `
+  <div class="template-card ${t.styleClass}" data-id="${t.id}">
+    <div class="template-preview">
+      <span class="badge">${t.categoryLabel}</span>
+      <div class="ttl">Your Name</div><div class="ttl-emph"></div>
+      <div class="ln gradient w-full"></div><div class="ln short"></div><div class="ln shorter"></div>
+      <div class="ln gradient w-full" style="margin-top:8px"></div>
+    </div>
+    <div class="template-info">
+      <div><div class="name">${t.name}</div><div class="cat">${t.categoryLabel}</div></div>
+    </div>
+    <div class="template-cta">
+      <a href="builder.html?t=${t.id}" class="btn btn-primary btn-sm">Use template</a>
+    </div>
+  </div>`;
+}
+
+// --- VIEW 1: categories ---
+function renderCategories() {
+  catGrid.innerHTML = CATEGORIES.map(c => {
+    const count = TEMPLATES.filter(t => t.category === c.id).length;
+    return `
+      <button class="category-card" data-cat="${c.id}">
+        <div class="category-icon">${c.icon}</div>
+        <h3>${c.label}</h3>
+        <p>${c.desc}</p>
+        <span class="category-count">${count} templates →</span>
+      </button>`;
+  }).join('');
+
+  catGrid.querySelectorAll('.category-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      location.hash = 'cat=' + btn.dataset.cat;
+    });
+  });
+}
+
+// --- VIEW 2: template list for a category ---
+function renderList(catId, page) {
+  const list  = TEMPLATES.filter(t => t.category === catId);
+  const slice = list.slice(0, page * PAGE_SIZE);
+  grid.innerHTML = slice.map(templateCard).join('');
+  loadMoreBtn.style.display = slice.length < list.length ? '' : 'none';
+
+  const cat = CATEGORIES.find(c => c.id === catId);
+  document.getElementById('catEyebrow').textContent = cat.label + ' Templates';
+  document.getElementById('catTitle').textContent   = cat.heading || cat.label;
+  document.getElementById('catDesc').textContent    = cat.longDesc || cat.desc;
+}
+
+// --- Related: templates from OTHER categories sharing the most tags ---
+function renderRelated(catId) {
+  const currentTags = new Set(
+    TEMPLATES.filter(t => t.category === catId).flatMap(t => t.tags)
+  );
+  const related = TEMPLATES
+    .filter(t => t.category !== catId)
+    .map(t => ({ t, score: t.tags.filter(x => currentTags.has(x)).length }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.t.popularity - a.t.popularity)
+    .slice(0, 6)
+    .map(x => x.t);
+
+  if (!related.length) { relatedSec.style.display = 'none'; return; }
+  relatedSec.style.display = '';
+  relatedGrid.innerHTML = related.map(templateCard).join('');
+}
+
+// --- Router ---
+function showList(catId) {
+  currentCat = catId; currentPage = 1;
+  catView.style.display = 'none';
+  listView.style.display = '';
+  renderList(catId, 1);
+  renderRelated(catId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showCategories() {
+  catView.style.display = '';
+  listView.style.display = 'none';
+  currentCat = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function syncFromHash() {
+  const m = location.hash.match(/cat=([\w-]+)/);
+  if (m && CATEGORIES.some(c => c.id === m[1])) showList(m[1]);
+  else showCategories();
+}
+
+// --- Events ---
+loadMoreBtn.addEventListener('click', () => {
+  currentPage++;
+  renderList(currentCat, currentPage);
 });
-// পরিবর্তন: CVNova.init('/templates.html') থেকে / সরানো হয়েছে
+document.getElementById('backToCategories').addEventListener('click', () => {
+  location.hash = '';
+});
+window.addEventListener('hashchange', syncFromHash);
+
+// --- Init ---
+renderCategories();
+syncFromHash();
 CVNova.init('templates.html');
 </script>
 
-<!-- নতুন যুক্ত করা স্ক্রিপ্ট: লগইন স্ট্যাটাস চেক -->
+<!-- Login status check (existing) -->
 <script type="module">
-    // পরিবর্তন: import পাথে ./ যোগ করা হয়েছে
     import { getCurrentUser } from './js/auth.js';
-    
     document.addEventListener('DOMContentLoaded', () => {
         setTimeout(async () => {
             const user = await getCurrentUser();
             if (user) {
                 document.querySelectorAll('a').forEach(link => {
                     const href = link.getAttribute('href');
-                    
-                    // পরিবর্তন: লিডিং স্ল্যাশ (/) ছাড়া চেক করা হচ্ছে
                     if (href === 'login.html' || href === '/login.html') {
-                        link.href = 'dashboard.html'; // পরিবর্তন: /dashboard.html থেকে / সরানো হয়েছে
+                        link.href = 'dashboard.html';
                         if (link.textContent.trim() === 'Sign in') link.textContent = 'Dashboard';
                     }
                     if (href === 'register.html' || href === '/register.html') {
                         if (link.textContent.trim() === 'Get Started' || link.textContent.trim() === 'Start building free') {
-                            link.href = 'dashboard.html'; // পরিবর্তন: /dashboard.html থেকে / সরানো হয়েছে
+                            link.href = 'dashboard.html';
                             link.textContent = 'My Dashboard';
                         }
                     }
@@ -357,5 +303,6 @@ CVNova.init('templates.html');
         }, 100);
     });
 </script>
+
 </body>
 </html>
