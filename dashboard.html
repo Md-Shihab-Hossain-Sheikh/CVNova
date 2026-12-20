@@ -4,99 +4,519 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dashboard — CVNova</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/cv-archetypes.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem('cvnova-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || ((!t || t === 'system') && dark)) document.documentElement.setAttribute('data-theme', 'dark');
+        else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (t === 'system' && !dark) document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+})();
+</script>
 <style>
-    :root { --primary: #6366f1; --bg-main: #f8fafc; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --sidebar-bg: #ffffff; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-    body { background: var(--bg-main); display: flex; min-height: 100vh; color: var(--text-main); }
-    
-    /* Sidebar & Layout */
-    .sidebar { width: 260px; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px; position: fixed; height: 100vh; }
-    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 800; color: var(--text-main); text-decoration: none; margin-bottom: 32px; }
-    .brand-mark { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 8px 12px; border-radius: 8px; font-size: 1rem; }
-    
-    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-weight: 500; margin-bottom: 4px; width: 100%; background: none; border: none; font-size: 1rem; cursor: pointer; text-align: left; }
-    .nav-item:hover, .nav-item.active { background: #eef2ff; color: var(--primary); }
-    
-    /* Logout Button Style */
-    .logout-btn { color: #ef4444; margin-top: auto; }
-    .logout-btn:hover { background: #fef2f2; color: #ef4444; }
-    
-    .main-content { flex: 1; margin-left: 260px; padding: 32px 40px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
-    .welcome-text h1 { font-size: 1.8rem; font-weight: 800; }
-    .user-profile { display: flex; align-items: center; gap: 12px; background: white; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--border); }
-    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: grid; place-items: center; font-weight: 700; }
-    
-    .loading { font-size: 1.5rem; text-align: center; margin-top: 50px; font-weight: bold; color: var(--primary); }
+    body.page-dashboard { background: var(--bg-soft); }
+    .dash-wrap { padding: 22px 26px 40px; max-width: 1180px; margin: 0 auto; }
+    .dash-top {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .dash-hello h1 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+    .dash-hello p { color: var(--text-muted); font-size: 0.9rem; margin-top: 3px; }
+    .dash-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-chip {
+        display: flex; align-items: center; gap: 9px;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 999px; padding: 4px 12px 4px 5px;
+        color: inherit; text-decoration: none;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .user-chip:hover { border-color: var(--primary-200); background: var(--primary-50); }
+    [data-theme="dark"] .user-chip:hover { background: rgba(99, 102, 241, 0.14); border-color: rgba(129, 140, 248, 0.4); }
+    .user-chip .avatar {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--grad-1); color: #fff; display: grid; place-items: center;
+        font-weight: 700; font-size: 0.8rem; flex: none;
+        overflow: hidden;
+    }
+    .user-chip .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .user-chip .u-name { font-size: 0.82rem; font-weight: 600; line-height: 1.2; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-chip .u-mail { font-size: 0.7rem; color: var(--text-muted); line-height: 1.2; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dash-top .theme-toggle { border: 1px solid var(--border); background: var(--surface); width: 38px; height: 38px; }
+    .dash-logout { color: var(--rose-500); border-color: var(--border); background: var(--surface); }
+    .dash-logout:hover { background: rgba(239, 68, 68, 0.1); border-color: var(--rose-500); }
+
+    /* Quick actions */
+    .dash-quick {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: linear-gradient(120deg, #6366f1 0%, #8b5cf6 60%, #a855f7 100%);
+        color: #fff; border-radius: 16px; padding: 16px 20px; margin-bottom: 16px;
+        box-shadow: var(--shadow-md);
+    }
+    .dash-quick .q-text { flex: 1; min-width: 190px; }
+    .dash-quick h2 { color: #fff; font-size: 1.1rem; }
+    .dash-quick p { color: rgba(255, 255, 255, 0.86); font-size: 0.85rem; margin-top: 2px; }
+    .dash-quick .btn-primary, [data-theme="dark"] .dash-quick .btn-primary { background: #fff !important; color: #4338ca !important; box-shadow: none; }
+    .dash-quick .btn-primary:hover, [data-theme="dark"] .dash-quick .btn-primary:hover { background: #eef2ff !important; color: #3730a3 !important; }
+    .dash-quick .btn-ghost-light {
+        background: rgba(255, 255, 255, 0.16) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    }
+    .dash-quick .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.28) !important; }
+
+    /* Stats */
+    .dash-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    }
+    .stat-ic {
+        width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+        background: var(--primary-50); color: var(--primary-700); flex: none;
+    }
+    .stat-card .s-val { font-size: 1.3rem; font-weight: 800; line-height: 1.15; color: var(--text-main); }
+    .stat-card .s-lab { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* Resumes */
+    .dash-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .dash-sec-head h2 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .count-pill {
+        font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+        background: var(--primary-50); color: var(--primary-700);
+    }
+    .dash-search {
+        display: flex; align-items: center; gap: 7px;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 10px; padding: 0 10px; min-height: 38px;
+    }
+    .dash-search input { border: none !important; outline: none; background: transparent !important; min-height: 0 !important; padding: 6px 2px !important; font-size: 0.86rem; width: 190px; color: var(--text-main); box-shadow: none !important; }
+    .dash-search svg { color: var(--text-faint); flex: none; }
+
+    .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .res-card {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+        overflow: hidden; display: flex; flex-direction: column;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .res-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary-200); }
+    .res-thumb-link { display: block; position: relative; }
+    .res-thumb { border-bottom: 1px solid var(--border); background: #eef2f7; }
+    .res-thumb.res-thumb-empty { aspect-ratio: 3 / 4; display: grid; place-items: center; color: var(--text-faint); font-size: 0.78rem; text-align: center; padding: 10px; }
+    .res-body { padding: 12px 13px 13px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .res-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .res-title { font-size: 0.94rem; font-weight: 700; line-height: 1.3; color: var(--text-main); overflow-wrap: anywhere; }
+    .res-tpl {
+        flex: none; font-size: 0.66rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+        background: var(--primary-50); color: var(--primary-700); margin-top: 2px;
+    }
+    .res-meta { font-size: 0.76rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .res-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-faint); }
+    .res-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+    .res-actions .btn { padding: 6px 10px; font-size: 0.78rem; min-height: 0; }
+    .res-actions .btn-icon { padding: 6px 9px; color: var(--text-muted); border: 1px solid var(--border); background: transparent; }
+    .res-actions .btn-icon:hover { color: var(--primary-700); border-color: var(--primary-200); background: var(--primary-50); }
+    .res-actions .btn-del:hover { color: #ef4444; border-color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
+
+    /* See more (resume grid) */
+    .res-more-wrap { display: flex; justify-content: center; margin-top: 16px; }
+    .res-more-wrap[hidden] { display: none; }
+    .res-more-wrap .btn { min-height: 0; padding: 8px 16px; font-size: 0.84rem; }
+
+    /* Empty state */
+    .dash-empty {
+        text-align: center; padding: 44px 22px; border: 2px dashed var(--border);
+        border-radius: 16px; background: var(--surface); display: none;
+    }
+    .dash-empty.show { display: block; }
+    .dash-empty .em-ic {
+        width: 58px; height: 58px; border-radius: 16px; margin: 0 auto 12px;
+        display: grid; place-items: center; background: var(--primary-50); color: var(--primary-700);
+    }
+    .dash-empty h3 { font-size: 1.08rem; margin-bottom: 5px; }
+    .dash-empty p { color: var(--text-muted); font-size: 0.9rem; max-width: 380px; margin: 0 auto 16px; }
+
+    /* Loading */
+    .dash-loading {
+        position: fixed; inset: 0; z-index: 300; display: grid; place-items: center;
+        background: var(--bg-soft); color: var(--text-muted); font-size: 0.92rem; gap: 10px;
+    }
+    .dash-loading.hide { display: none; }
+    .dash-spinner {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 3px solid var(--border); border-top-color: var(--primary);
+        animation: dashSpin 0.8s linear infinite; margin: 0 auto 10px;
+    }
+    @keyframes dashSpin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .dash-toast {
+        position: fixed; right: 18px; bottom: 18px; z-index: 320;
+        background: #0f172a; color: #fff; font-size: 0.84rem; font-weight: 500;
+        padding: 10px 16px; border-radius: 10px; box-shadow: var(--shadow-lg);
+        opacity: 0; transform: translateY(10px); pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .dash-toast.show { opacity: 1; transform: translateY(0); }
+    .dash-toast.error { background: #b91c1c; }
+
+    [data-theme="dark"] .user-chip .u-name,
+    [data-theme="dark"] .stat-card .s-val { color: var(--text-main); }
+    [data-theme="dark"] .res-tpl, [data-theme="dark"] .count-pill { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
+    [data-theme="dark"] .stat-ic, [data-theme="dark"] .dash-empty .em-ic { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
+    [data-theme="dark"] .res-thumb { background: #0b1220; }
+    [data-theme="dark"] .res-actions .btn-icon:hover { color: #c7d2fe; background: rgba(99, 102, 241, 0.16); border-color: rgba(129, 140, 248, 0.4); }
+
+    @media (max-width: 760px) {
+        .dash-wrap { padding: 16px 14px 30px; }
+        .dash-stats { grid-template-columns: 1fr; }
+        .dash-sec-head h2 { width: 100%; }
+        .dash-search { flex: 1 1 100%; }
+        .dash-search input { width: 100%; }
+        .dash-sec-head > div { flex: 1 1 100%; }
+        .user-chip .u-mail { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .res-card, .dash-toast { transition: none; }
+        .dash-spinner { animation: none; }
+    }
 </style>
 </head>
-<body>
+<body class="page-app page-dashboard">
 
-    <!-- সাইডবার -->
-    <aside class="sidebar">
-        <a href="/index" class="brand"><span class="brand-mark">CV</span> CVNova</a>
-        <a href="/dashboard" class="nav-item active">📊 Dashboard</a>
-        <a href="/my-resumes" class="nav-item">📄 My Resumes</a>
-        
-        <!-- Logout বাটন -->
-        <button id="logoutBtn" class="nav-item logout-btn">🚪 Logout</button>
-    </aside>
+<main class="dash-wrap" id="dashMain">
 
-    <!-- মেইন কন্টেন্ট -->
-    <main class="main-content" id="mainContent" style="display: none;">
-        <div class="top-bar">
-            <div class="welcome-text">
-                <h1 id="welcomeMsg">Welcome back!</h1>
-                <p>Here is what's happening with your resumes today.</p>
-            </div>
-            <div class="user-profile">
+    <div class="dash-top">
+        <div class="dash-hello">
+            <h1 id="welcomeMsg">Welcome back!</h1>
+            <p>Manage your saved resumes, continue editing, or start a new one.</p>
+        </div>
+        <div class="dash-top-right">
+            <button class="theme-toggle" id="dashThemeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-moon" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <a class="user-chip" href="profile" title="Open your profile">
                 <div class="avatar" id="userAvatar">U</div>
                 <div>
-                    <div style="font-weight: 600; font-size: 0.9rem;" id="userName">Loading...</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">Free Plan</div>
+                    <div class="u-name" id="userName">Loading…</div>
+                    <div class="u-mail" id="userEmail"></div>
                 </div>
+            </a>
+            <a class="btn btn-secondary btn-sm" href="settings">Settings</a>
+            <button class="btn btn-secondary btn-sm dash-logout" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <section class="dash-quick">
+        <div class="q-text">
+            <h2>Start a new resume</h2>
+            <p>Pick a template, fill your details and download a ready A4 PDF.</p>
+        </div>
+        <a href="templates" class="btn btn-primary btn-sm" id="newResumeBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New resume
+        </a>
+        <a href="builder" class="btn btn-ghost-light btn-sm">Open builder</a>
+    </section>
+
+    <section class="dash-stats" aria-label="Resume stats">
+        <div class="stat-card">
+            <div class="stat-ic">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+                <div class="s-val" id="statCount">0</div>
+                <div class="s-lab">Saved resumes</div>
             </div>
         </div>
-        
-        <div style="background: white; padding: 40px; border-radius: 16px; border: 1px solid var(--border); text-align: center;">
-            <h2 style="color: var(--primary); margin-bottom: 10px;">ড্যাশবোর্ড সফলভাবে লোড হয়েছে!</h2>
-            <p style="color: var(--text-muted);">এখন তুমি সফলভাবে লগইন করতে পেরেছো।</p>
+        <div class="stat-card">
+            <div class="stat-ic">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <div>
+                <div class="s-val" id="statTemplates">0</div>
+                <div class="s-lab">Templates in use</div>
+            </div>
         </div>
-    </main>
+        <div class="stat-card">
+            <div class="stat-ic">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            </div>
+            <div>
+                <div class="s-val" id="statUpdated" style="font-size:0.95rem;">—</div>
+                <div class="s-lab">Last updated</div>
+            </div>
+        </div>
+    </section>
 
-    <div id="loadingMsg" class="loading">Loading your dashboard... ⏳</div>
+    <section aria-labelledby="savedHeading">
+        <div class="dash-sec-head">
+            <h2 id="savedHeading">Saved resumes <span class="count-pill" id="resCount">0</span></h2>
+            <div class="dash-search" id="searchBox" style="display:none;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="resSearch" placeholder="Search resumes…" aria-label="Search saved resumes" />
+            </div>
+        </div>
 
-    <!-- সুপাবেজ লজিক -->
-    <script type="module">
-        import { checkSession, signOutUser } from './js/auth.js';
+        <div class="res-grid" id="resumesGrid"></div>
+        <div class="res-more-wrap" id="resMoreWrap" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="resMoreBtn">See more resumes</button>
+        </div>
 
-        // ১. সেশন চেক
-        checkSession().then((session) => {
-            if (session) {
-                const fullName = session.user.user_metadata.full_name || 'User';
-                const firstName = fullName.split(' ')[0];
-                
-                document.getElementById('welcomeMsg').innerText = `Welcome back, ${fullName}!`;
-                document.getElementById('userName').innerText = fullName;
-                document.getElementById('userAvatar').innerText = firstName.charAt(0).toUpperCase();
-                
-                document.getElementById('loadingMsg').style.display = 'none';
-                document.getElementById('mainContent').style.display = 'block';
+        <div class="dash-empty" id="emptyState">
+            <div class="em-ic">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <h3 id="emptyTitle">No saved resumes yet</h3>
+            <p id="emptyText">Pick a template and start building. Your saved resumes appear here with a live preview.</p>
+            <a href="templates" class="btn btn-primary">New resume</a>
+        </div>
+    </section>
+</main>
+
+<div class="dash-toast" id="dashToast" role="status" aria-live="polite"></div>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('dashboard');</script>
+<script type="module">
+    import { checkSession, getCachedUser, signOutUser, loadProfile, loadAvatar } from './js/auth.js';
+    import { TEMPLATES } from './js/templates-data.js';
+    import { listResumes, deleteResume, duplicateResume, exportResume, downloadJSON } from './js/storage.js';
+    import { renderResumeThumb, fitAllThumbs } from './js/template-preview.js';
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    let allResumes = [];
+    let query = '';
+    const DASH_PAGE = 6;
+    let visibleCount = DASH_PAGE;
+
+    function formatDate(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function timeAgo(ts) {
+        if (!ts) return '';
+        const diff = Date.now() - ts;
+        const min = Math.floor(diff / 60000);
+        if (min < 1) return 'just now';
+        if (min < 60) return min + ' min ago';
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + ' hr ago';
+        const day = Math.floor(hr / 24);
+        if (day < 30) return day + ' day' + (day > 1 ? 's' : '') + ' ago';
+        return formatDate(ts);
+    }
+
+    let toastTimer = null;
+    function toast(msg, type = '') {
+        const el = $('dashToast');
+        el.textContent = msg;
+        el.className = 'dash-toast show' + (type === 'error' ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function updateStats() {
+        $('statCount').textContent = allResumes.length;
+        $('resCount').textContent = allResumes.length;
+        const tpls = new Set(allResumes.map(r => r.templateId).filter(Boolean));
+        $('statTemplates').textContent = tpls.size;
+        const latest = allResumes.reduce((m, r) => Math.max(m, r.updatedAt || r.createdAt || 0), 0);
+        $('statUpdated').textContent = latest ? timeAgo(latest) : '—';
+        $('statUpdated').title = latest ? formatDate(latest) : '';
+    }
+
+    function resumeCard(r) {
+        const tpl = TEMPLATES.find(t => t.id === r.templateId);
+        const tplName = tpl ? tpl.name : (r.templateId || 'Template');
+        const catLabel = tpl ? tpl.categoryLabel : (r.category || '');
+        const name = r.name || 'Untitled resume';
+        const when = r.updatedAt || r.createdAt;
+        return `
+        <article class="res-card" data-id="${esc(r.id)}">
+            <a class="res-thumb-link" href="builder?r=${encodeURIComponent(r.id)}" aria-label="Open ${esc(name)}">
+                <div class="tpl-thumb res-thumb" data-resume-id="${esc(r.id)}"></div>
+            </a>
+            <div class="res-body">
+                <div class="res-title-row">
+                    <div class="res-title">${esc(name)}</div>
+                    <span class="res-tpl">${esc(tplName)}</span>
+                </div>
+                <div class="res-meta">
+                    ${catLabel ? `<span>${esc(catLabel)}</span><span class="res-dot"></span>` : ''}
+                    <span title="${esc(when ? new Date(when).toLocaleString() : '')}">Updated ${esc(timeAgo(when))}</span>
+                </div>
+                <div class="res-actions">
+                    <a class="btn btn-primary btn-sm" href="builder?r=${encodeURIComponent(r.id)}">Open</a>
+                    <button type="button" class="btn btn-secondary btn-sm" data-act="duplicate">Duplicate</button>
+                    <button type="button" class="btn btn-icon btn-sm" data-act="export" title="Export JSON" aria-label="Export JSON">⤓</button>
+                    <button type="button" class="btn btn-icon btn-sm btn-del" data-act="delete" title="Delete" aria-label="Delete">🗑</button>
+                </div>
+            </div>
+        </article>`;
+    }
+
+    function renderResumes() {
+        allResumes = listResumes();
+        updateStats();
+
+        const q = query.trim().toLowerCase();
+        const list = q
+            ? allResumes.filter(r => (r.name || '').toLowerCase().includes(q) || (r.templateId || '').toLowerCase().includes(q))
+            : allResumes;
+
+        const grid = $('resumesGrid');
+        const empty = $('emptyState');
+        $('searchBox').style.display = allResumes.length ? 'flex' : 'none';
+
+        if (!list.length) {
+            grid.innerHTML = '';
+            empty.classList.add('show');
+            if (q && allResumes.length) {
+                $('emptyTitle').textContent = 'No matching resumes';
+                $('emptyText').textContent = 'Try another name or clear the search to see all saved resumes.';
+                empty.querySelector('a').style.display = 'none';
+            } else {
+                $('emptyTitle').textContent = 'No saved resumes yet';
+                $('emptyText').textContent = 'Pick a template and start building. Your saved resumes appear here with a live preview.';
+                empty.querySelector('a').style.display = '';
             }
-        }).catch(err => {
-            console.error("Session Error:", err);
-            window.location.href = 'login.html';
+            return;
+        }
+        empty.classList.remove('show');
+        const shown = list.slice(0, visibleCount);
+        grid.innerHTML = shown.map(resumeCard).join('');
+        const moreWrap = $('resMoreWrap');
+        if (moreWrap) {
+            moreWrap.hidden = list.length <= DASH_PAGE;
+            if (!moreWrap.hidden) {
+                const rest = list.length - shown.length;
+                $('resMoreBtn').textContent = rest > 0
+                    ? `See more resumes (${rest} more) ↓`
+                    : 'Show less ↑';
+            }
+        }
+        grid.querySelectorAll('.res-thumb[data-resume-id]').forEach(el => {
+            const rec = allResumes.find(r => r.id === el.dataset.resumeId);
+            const ok = rec && rec.data ? renderResumeThumb(el, rec) : null;
+            if (!ok) {
+                el.classList.add('res-thumb-empty');
+                el.textContent = 'Preview not available';
+            }
         });
+        requestAnimationFrame(() => fitAllThumbs(grid));
+    }
 
-        // ২. লগআউট লজিক
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            document.getElementById('loadingMsg').style.display = 'block';
-            document.getElementById('loadingMsg').innerText = 'Logging out...';
-            document.getElementById('mainContent').style.display = 'none';
-            
-            signOutUser(); 
-        });
-    </script>
+    // Search
+    $('resSearch').addEventListener('input', (e) => {
+        query = e.target.value;
+        visibleCount = DASH_PAGE;
+        renderResumes();
+    });
+
+    // See more / show less
+    $('resMoreBtn').addEventListener('click', () => {
+        const q = query.trim().toLowerCase();
+        const list = q
+            ? allResumes.filter(r => (r.name || '').toLowerCase().includes(q) || (r.templateId || '').toLowerCase().includes(q))
+            : allResumes;
+        if (visibleCount < list.length) visibleCount += DASH_PAGE;
+        else visibleCount = DASH_PAGE;
+        renderResumes();
+    });
+
+    // Card actions
+    $('resumesGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        e.preventDefault();
+        const card = btn.closest('.res-card');
+        if (!card) return;
+        const id = card.dataset.id;
+        const act = btn.dataset.act;
+
+        if (act === 'duplicate') {
+            const copy = duplicateResume(id);
+            if (copy) { renderResumes(); toast('Resume duplicated'); }
+            return;
+        }
+        if (act === 'export') {
+            const payload = exportResume(id);
+            if (!payload) return;
+            const name = (payload.resume.name || 'resume').replace(/[^\w\-]+/g, '_');
+            downloadJSON(payload, name + '.cvnova.json');
+            toast('Exported as JSON');
+            return;
+        }
+        if (act === 'delete') {
+            const rec = allResumes.find(r => r.id === id);
+            if (!confirm(`Delete "${rec?.name || 'this resume'}" permanently?`)) return;
+            deleteResume(id);
+            renderResumes();
+            toast('Resume deleted');
+        }
+    });
+
+    // Logout — clears only the login session (drafts, resumes, theme stay)
+    $('logoutBtn').addEventListener('click', async () => {
+        $('logoutBtn').disabled = true;
+        $('logoutBtn').textContent = 'Logging out…';
+        await signOutUser();
+    });
+
+    // Boot: show immediately from cache, then confirm with Supabase
+    function paintFor(user) {
+        const profile = loadProfile(user);
+        const fullName = profile.fullName || (user.email || 'User').split('@')[0];
+        const parts = fullName.trim().split(/\s+/);
+        const firstName = parts[0] || 'User';
+        const initials = ((parts[0] || 'U')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+
+        $('welcomeMsg').textContent = `Welcome back, ${firstName}!`;
+        document.querySelector('.dash-hello p').textContent = profile.headline
+            ? `${profile.headline} — manage your saved resumes, continue editing, or start a new one.`
+            : 'Manage your saved resumes, continue editing, or start a new one.';
+        $('userName').textContent = fullName;
+        $('userEmail').textContent = user.email || '';
+        const avatar = loadAvatar(user);
+        if (avatar) $('userAvatar').innerHTML = `<img src="${avatar}" alt="" />`;
+        else $('userAvatar').textContent = initials;
+
+        renderResumes();
+    }
+
+    let rendered = false;
+    const cached = getCachedUser();
+    if (cached) { paintFor(cached); rendered = true; }
+
+    (async () => {
+        try {
+            const session = await checkSession();
+            if (!session) return;
+            paintFor(session.user);
+            rendered = true;
+        } catch (err) {
+            console.error('Session error:', err);
+            if (!rendered) window.location.href = 'login';
+        }
+    })();
+
+    // Keep list in sync when resumes change in another tab
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'cvnova-resumes') {
+            query = $('resSearch').value;
+            renderResumes();
+        }
+    });
+</script>
 </body>
 </html>

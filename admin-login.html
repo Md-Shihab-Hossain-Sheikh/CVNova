@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin sign in — CVNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/auth.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+
+<div class="auth-split">
+    <div class="auth-left">
+        <a href="./" class="brand">
+            <span class="brand-mark">CV</span> CVNova
+        </a>
+
+        <div class="auth-content">
+            <h2>Admin panel</h2>
+            <p>Sign in with the site admin account to approve CV download requests and manage user access.</p>
+
+            <div class="auth-features">
+                <div class="item">
+                    <div class="icon">✓</div>
+                    <span>Accept or reject CV download requests</span>
+                </div>
+                <div class="item">
+                    <div class="icon">✓</div>
+                    <span>Block a user with an auto-unblock time</span>
+                </div>
+                <div class="item">
+                    <div class="icon">✓</div>
+                    <span>Restrict downloads without blocking the editor</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="color: rgba(255,255,255,0.5); font-size: 0.85rem; position: absolute; bottom: 40px; left: 60px; z-index: 10;">
+            © 2024 CVNova. All rights reserved.
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-form-box">
+            <h1>Admin sign in</h1>
+            <p class="sub">Use the admin email and password. Other accounts cannot open the admin panel.</p>
+
+            <div class="auth-msg" id="adminLoginMsg" role="alert" aria-live="polite"></div>
+
+            <form id="adminLoginForm" novalidate>
+                <div class="form-group">
+                    <label for="email">Admin email</label>
+                    <input type="email" id="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg btn-beam" id="adminLoginBtn">
+                    Open admin panel
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <button type="button" class="btn btn-ghost btn-sm" id="switchAdminBtn" hidden>Sign out of this account</button>
+                <div style="margin-top: 10px;">
+                    Not an admin? <a href="login">Go to the normal sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('admin-login');</script>
+
+<script type="module">
+import { supabase } from './js/supabaseClient.js';
+import { signInUser, authErrorMessage } from './js/auth.js';
+
+const form = document.getElementById('adminLoginForm');
+const msg  = document.getElementById('adminLoginMsg');
+const btn  = document.getElementById('adminLoginBtn');
+const switchBtn = document.getElementById('switchAdminBtn');
+const BTN_TEXT = btn.textContent.trim();
+
+function setMsg(text, type) {
+    msg.textContent = text || '';
+    msg.className = 'auth-msg' + (text ? ' show ' + (type || 'info') : '');
+}
+function setLoading(on, label) {
+    btn.disabled = on;
+    btn.classList.toggle('is-loading', on);
+    btn.textContent = on ? label : BTN_TEXT;
+}
+
+// True only for an admin account. Throws if the check itself fails.
+async function isAdmin() {
+    const { data, error } = await supabase.rpc('get_my_access');
+    if (error) throw error;
+    return !!(data && data.is_admin);
+}
+
+// Already signed in? An admin goes straight to the panel.
+(async () => {
+    try {
+        const { data } = await supabase.auth.getSession();
+        const session = data && data.session;
+        if (!session || !session.user) return;
+        if (await isAdmin()) { window.location.replace('admin'); return; }
+        setMsg('You are signed in as ' + (session.user.email || 'another account') +
+            '. That is not an admin account. Sign out below, then use the admin email.', 'error');
+        switchBtn.hidden = false;
+    } catch (e) {}
+})();
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    setMsg('');
+
+    if (!email || !password) {
+        setMsg('Please enter the admin email and password.', 'error');
+        return;
+    }
+
+    setLoading(true, 'Signing in');
+    try {
+        const { error } = await signInUser(email, password);
+        if (error) {
+            setLoading(false);
+            setMsg(authErrorMessage(error.message), 'error');
+            return;
+        }
+
+        let admin = false;
+        let checkError = '';
+        try { admin = await isAdmin(); } catch (err) { checkError = (err && err.message) || 'Unknown error'; }
+
+        if (!admin) {
+            try { await supabase.auth.signOut(); } catch (e2) {}
+            setLoading(false);
+            setMsg(checkError
+                ? 'Signed in, but the admin check failed: ' + checkError
+                : 'This account is not an admin. Use the admin email and password.', 'error');
+            return;
+        }
+
+        setLoading(false);
+        window.location.replace('admin');
+    } catch (err) {
+        setLoading(false);
+        setMsg(authErrorMessage(err && err.message), 'error');
+    }
+});
+
+switchBtn.addEventListener('click', async () => {
+    try { await supabase.auth.signOut(); } catch (e) {}
+    window.location.reload();
+});
+</script>
+
+</body>
+</html>

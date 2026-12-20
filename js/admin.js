@@ -1,0 +1,496 @@
+// js/admin.js
+// CVNova — Admin panel: user access (block / unblock / restrict with auto
+// unblock time) and CV download request approval.
+
+import { supabase } from './supabaseClient.js';
+import {
+  getMyAccess, adminListUsers, adminListRequests, adminSetStatus, adminDecideRequest,
+  formatDateTime, formatRemaining
+} from './access.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+let me = null;
+let users = [];
+let requests = [];
+let reqFilter = 'pending';
+let userQuery = '';
+let loading = false;
+let refreshTimer = null;
+let blockTarget = null;
+let modalOpen = false;
+let toastTimer = null;
+
+function toast(msg, type = '') {
+  const el = $('adminToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'admin-toast show' + (type === 'error' ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function showNotice(text, type = 'warn') {
+  const el = $('adminNotice');
+  if (!el) return;
+  el.hidden = !text;
+  el.textContent = text || '';
+  el.className = 'admin-notice' + (text ? ' show ' + type : '');
+}
+
+function showLocked(title, text) {
+  $('adminContent').hidden = true;
+  $('adminLocked').hidden = false;
+  $('adminLockedTitle').textContent = title;
+  $('adminLockedText').textContent = text;
+  if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+}
+
+function adminError(err) {
+  const m = String((err && (err.message || err.details || err.hint)) || '');
+  if (/admin only|42501/i.test(m)) return 'Admin access is required.';
+  if (/future/i.test(m)) return 'Unblock time must be in the future.';
+  if (/already decided/i.test(m)) return 'This request was already decided.';
+  if (/could not find the function|schema cache|does not exist|PGRST202/i.test(m)) {
+    return 'Admin database is not set up. Run supabase/admin-panel.sql in Supabase SQL Editor.';
+  }
+  if (/network|fetch|failed to fetch/i.test(m)) return 'Network problem. Check your connection and try again.';
+  return m || 'Something went wrong. Please try again.';
+}
+
+function timeAgo(iso) {
+  const t = new Date(iso).getTime();
+  if (!isFinite(t)) return '';
+  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  if (s < 60) return 'just now';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + ' min ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' hr ago';
+  const d = Math.floor(h / 24);
+  if (d < 30) return d + ' day' + (d === 1 ? '' : 's') + ' ago';
+  return formatDateTime(iso);
+}
+
+function pill(kind, label) {
+  return `<span class="pill ${esc(kind)}">${esc(label)}</span>`;
+}
+
+/* ---------------- Requests ---------------- */
+
+function statusPill(status) {
+  if (status === 'pending') return pill('pending', 'Pending');
+  if (status === 'approved') return pill('approved', 'Approved');
+  if (status === 'rejected') return pill('rejected', 'Rejected');
+  return pill('active', status || '—');
+}
+
+function renderRequests() {
+  const host = $('reqList');
+  if (!host) return;
+  const list = requests.filter((r) => reqFilter === 'all' || r.status === reqFilter);
+  const pendingCount = requests.filter((r) => r.status === 'pending').length;
+  const badge = $('reqTabBadge');
+  badge.textContent = pendingCount;
+  badge.hidden = pendingCount === 0;
+
+  if (!list.length) {
+    const emptyMap = {
+      pending: 'No pending download requests right now.',
+      approved: 'No approved requests yet.',
+      rejected: 'No rejected requests yet.',
+      all: 'No download requests yet.'
+    };
+    host.innerHTML = `<div class="admin-empty">${emptyMap[reqFilter] || 'Nothing here yet.'}</div>`;
+    return;
+  }
+
+  host.innerHTML = list.map((r) => {
+    const who = r.email || 'Unknown user';
+    const nameBit = r.user_name ? ` (${r.user_name})` : '';
+    const meta = [
+      who + nameBit,
+      r.template_name ? 'Template: ' + r.template_name : '',
+      'Requested ' + timeAgo(r.created_at)
+    ].filter(Boolean).join(' · ');
+    const payBits = [];
+    if (r.amount != null && r.amount !== '') payBits.push('Amount: ৳' + esc(r.amount));
+    if (r.bkash_trx) payBits.push('bKash TrxID: ' + esc(r.bkash_trx));
+    if (r.bkash_from) payBits.push('From: ' + esc(r.bkash_from));
+    const payLine = payBits.length
+      ? `<div class="ar-pay">${payBits.join(' · ')} — check bKash before you accept.</div>`
+      : '';
+
+    let actions = '';
+    if (r.status === 'pending') {
+      actions = `<button type="button" class="btn btn-primary btn-sm" data-req-act="approved" data-id="${esc(r.id)}">Accept</button>
+        <button type="button" class="btn btn-secondary btn-sm admin-reject" data-req-act="rejected" data-id="${esc(r.id)}">Reject</button>`;
+    } else {
+      const bits = [];
+      if (r.status === 'approved') bits.push(r.used_at ? 'Downloaded ' + formatDateTime(r.used_at) : 'Not downloaded yet');
+      if (r.decided_at) bits.push((r.status === 'approved' ? 'Accepted ' : 'Rejected ') + formatDateTime(r.decided_at));
+      if (r.decided_by) bits.push('by ' + r.decided_by);
+      actions = `<div class="admin-decision">${esc(bits.join(' · '))}</div>`;
+    }
+
+    return `<div class="admin-row" data-req-id="${esc(r.id)}">
+      <div class="ar-main">
+        <div class="ar-title">${esc(r.resume_name || 'Resume')} ${statusPill(r.status)}</div>
+        <div class="ar-meta">${esc(meta)}</div>
+        ${payLine}
+        ${r.admin_note ? `<div class="ar-note">Admin note: ${esc(r.admin_note)}</div>` : ''}
+      </div>
+      <div class="ar-actions">${actions}</div>
+    </div>`;
+  }).join('');
+}
+
+$('reqList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-req-act]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const decision = btn.dataset.reqAct;
+  let note = null;
+  if (decision === 'rejected') {
+    note = window.prompt('Reason for rejecting this download (optional):', '');
+    if (note === null) return;
+  }
+  const row = btn.closest('.admin-row');
+  const oldLabel = btn.textContent;
+  if (row) row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  btn.textContent = decision === 'approved' ? 'Accepting…' : 'Rejecting…';
+  try {
+    await adminDecideRequest(id, decision, note);
+    toast(decision === 'approved'
+      ? 'Approved. The user can download the PDF now.'
+      : 'Request rejected.');
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(adminError(err), 'error');
+    if (row && row.isConnected) {
+      row.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      btn.textContent = oldLabel;
+    }
+    if (/already decided/i.test(String((err && err.message) || ''))) await loadAll({ silent: true });
+  }
+});
+
+$('reqFilters').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-filter]');
+  if (!btn) return;
+  reqFilter = btn.dataset.filter;
+  $('reqFilters').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+  renderRequests();
+});
+
+/* ---------------- Users ---------------- */
+
+function userStatus(u) {
+  return (u && u.status) || 'active';
+}
+
+function userStatusPill(u) {
+  const st = userStatus(u);
+  if (st === 'blocked') {
+    return pill('blocked', u.blocked_until ? 'Blocked' : 'Blocked · manual');
+  }
+  if (st === 'restricted') return pill('restricted', 'Restricted');
+  return pill('active', 'Active');
+}
+
+function userMeta(u) {
+  const bits = [];
+  if (u.full_name && u.email) bits.push(u.email);
+  if (u.joined_at) bits.push('Joined ' + formatDateTime(u.joined_at));
+  if (u.last_sign_in_at) bits.push('Last sign in ' + timeAgo(u.last_sign_in_at));
+  if (userStatus(u) === 'blocked') {
+    if (u.blocked_until) {
+      bits.push('Auto-unblocks ' + formatDateTime(u.blocked_until) + ' (' + formatRemaining(u.blocked_until) + ')');
+    } else {
+      bits.push('No end time — unblocks only when you click Unblock');
+    }
+  } else if (userStatus(u) === 'restricted') {
+    bits.push('Download disabled');
+  }
+  return bits.join(' · ');
+}
+
+function userActions(u) {
+  if (me && u.user_id === (me.id || me.user_id)) {
+    return '<span class="admin-you">This is you</span>';
+  }
+  const st = userStatus(u);
+  const id = esc(u.user_id);
+  const buttons = [];
+  if (st !== 'active') {
+    buttons.push(`<button type="button" class="btn btn-primary btn-sm" data-user-act="active" data-id="${id}">${st === 'blocked' ? 'Unblock' : 'Unrestrict'}</button>`);
+  }
+  if (st !== 'restricted') {
+    buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-user-act="restricted" data-id="${id}">Restrict</button>`);
+  }
+  buttons.push(`<button type="button" class="btn btn-secondary btn-sm admin-block-btn" data-user-act="block" data-id="${id}">${st === 'blocked' ? 'Change time' : 'Block…'}</button>`);
+  return buttons.join('');
+}
+
+function renderUsers() {
+  const host = $('userList');
+  if (!host) return;
+  const q = userQuery.trim().toLowerCase();
+  const list = q
+    ? users.filter((u) => (u.email || '').toLowerCase().includes(q) || (u.full_name || '').toLowerCase().includes(q))
+    : users;
+
+  $('userTabBadge').textContent = users.length;
+
+  if (!users.length) {
+    host.innerHTML = '<div class="admin-empty">No users found yet.</div>';
+    return;
+  }
+  if (!list.length) {
+    host.innerHTML = `<div class="admin-empty">No user matches “${esc(userQuery.trim())}”.</div>`;
+    return;
+  }
+
+  host.innerHTML = list.map((u) => {
+    const title = u.full_name || u.email || 'User';
+    const meta = userMeta(u);
+    const reason = u.reason && userStatus(u) !== 'active'
+      ? `<div class="ar-note">Reason: ${esc(u.reason)}</div>` : '';
+    return `<div class="admin-row" data-user-id="${esc(u.user_id)}">
+      <div class="ar-main">
+        <div class="ar-title">${esc(title)} ${userStatusPill(u)}</div>
+        <div class="ar-meta">${esc(meta)}</div>
+        ${reason}
+      </div>
+      <div class="ar-actions">${userActions(u)}</div>
+    </div>`;
+  }).join('');
+}
+
+$('userList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-user-act]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.userAct;
+  const user = users.find((u) => u.user_id === id);
+  if (!user) return;
+
+  if (act === 'block') {
+    openBlockModal(user);
+    return;
+  }
+
+  let status = act;
+  let reason = null;
+  if (status === 'active') {
+    const label = userStatus(user) === 'blocked' ? 'Unblock' : 'Remove restriction from';
+    if (!window.confirm(`${label} ${user.email || 'this user'}?`)) return;
+  } else if (status === 'restricted') {
+    reason = 'Restricted by admin';
+  }
+
+  const row = btn.closest('.admin-row');
+  const oldLabel = btn.textContent;
+  if (row) row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  btn.textContent = status === 'active' ? 'Updating…' : 'Restricting…';
+  try {
+    await adminSetStatus(id, status, null, reason);
+    if (status === 'active') toast('User is active again.');
+    else toast('User restricted. CV download is disabled.');
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(adminError(err), 'error');
+    if (row && row.isConnected) {
+      row.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      btn.textContent = oldLabel;
+    }
+  }
+});
+
+$('userSearch').addEventListener('input', (e) => {
+  userQuery = e.target.value;
+  renderUsers();
+});
+
+/* ---------------- Block modal ---------------- */
+
+$('blockDuration').addEventListener('change', (e) => {
+  const custom = e.target.value === 'custom';
+  $('blockCustomWrap').hidden = !custom;
+  if (custom && !$('blockUntil').value) {
+    const d = new Date(Date.now() + 24 * 3600 * 1000);
+    d.setSeconds(0, 0);
+    const pad = (n) => String(n).padStart(2, '0');
+    $('blockUntil').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+});
+
+function openBlockModal(user) {
+  blockTarget = user;
+  modalOpen = true;
+  const st = userStatus(user);
+  $('blockModalTitle').textContent = st === 'blocked' ? 'Change block' : 'Block user';
+  $('blockTarget').textContent = (user.full_name ? user.full_name + ' — ' : '') + (user.email || 'User');
+  $('blockDuration').value = '86400';
+  $('blockCustomWrap').hidden = true;
+  $('blockUntil').value = '';
+  $('blockReason').value = user.reason || '';
+  $('blockErr').textContent = '';
+  const btn = $('blockConfirm');
+  btn.disabled = false;
+  btn.textContent = st === 'blocked' ? 'Update block' : 'Block user';
+  $('blockModal').hidden = false;
+  setTimeout(() => $('blockDuration').focus(), 30);
+}
+
+function closeBlockModal() {
+  modalOpen = false;
+  blockTarget = null;
+  $('blockModal').hidden = true;
+}
+
+$('blockCancel').addEventListener('click', closeBlockModal);
+$('blockModal').addEventListener('click', (e) => {
+  if (e.target === $('blockModal')) closeBlockModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalOpen) closeBlockModal();
+});
+
+$('blockConfirm').addEventListener('click', async () => {
+  if (!blockTarget) return;
+  const errEl = $('blockErr');
+  errEl.textContent = '';
+  const choice = $('blockDuration').value;
+  let untilIso = null;
+
+  if (choice === 'custom') {
+    const v = $('blockUntil').value;
+    if (!v) { errEl.textContent = 'Pick the date and time when the block should lift.'; return; }
+    const d = new Date(v);
+    if (isNaN(d.getTime())) { errEl.textContent = 'Enter a valid date and time.'; return; }
+    if (d.getTime() <= Date.now() + 5000) { errEl.textContent = 'Unblock time must be in the future.'; return; }
+    untilIso = d.toISOString();
+  } else if (choice !== 'forever') {
+    const secs = Number(choice) || 0;
+    untilIso = new Date(Date.now() + secs * 1000).toISOString();
+  }
+
+  const reason = $('blockReason').value.trim();
+  const btn = $('blockConfirm');
+  btn.disabled = true;
+  btn.textContent = 'Blocking…';
+  try {
+    await adminSetStatus(blockTarget.user_id, 'blocked', untilIso, reason || null);
+    closeBlockModal();
+    toast(untilIso ? 'User blocked. The block will lift automatically at the set time.' : 'User blocked until you unblock them.');
+    await loadAll({ silent: true });
+  } catch (err) {
+    errEl.textContent = adminError(err);
+    btn.disabled = false;
+    btn.textContent = 'Block user';
+  }
+});
+
+/* ---------------- Tabs / refresh / boot ---------------- */
+
+function setTab(tab) {
+  const isReq = tab !== 'users';
+  $('tabBtnRequests').classList.toggle('active', isReq);
+  $('tabBtnUsers').classList.toggle('active', !isReq);
+  $('tabBtnRequests').setAttribute('aria-selected', String(isReq));
+  $('tabBtnUsers').setAttribute('aria-selected', String(!isReq));
+  $('tabRequests').hidden = !isReq;
+  $('tabUsers').hidden = isReq;
+}
+
+$('tabBtnRequests').addEventListener('click', () => setTab('requests'));
+$('tabBtnUsers').addEventListener('click', () => setTab('users'));
+
+function renderAll() {
+  const active = users.filter((u) => userStatus(u) === 'active').length;
+  const restricted = users.filter((u) => userStatus(u) === 'restricted').length;
+  const blocked = users.filter((u) => userStatus(u) === 'blocked').length;
+  const pending = requests.filter((r) => r.status === 'pending').length;
+  $('statTotal').textContent = users.length;
+  $('statActive').textContent = active;
+  $('statRestricted').textContent = restricted;
+  $('statBlocked').textContent = blocked;
+  $('statPending').textContent = pending;
+  renderRequests();
+  renderUsers();
+}
+
+async function loadAll({ silent = false } = {}) {
+  if (loading) return;
+  loading = true;
+  const btn = $('adminRefreshBtn');
+  if (!silent && btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
+  try {
+    const [u, r] = await Promise.all([adminListUsers(), adminListRequests('')]);
+    users = u;
+    requests = r;
+    renderAll();
+    if (!silent) showNotice('');
+  } catch (err) {
+    const msg = adminError(err);
+    if (/admin access is required/i.test(msg)) {
+      showLocked('Admins only', 'This page is for the site admin. Your account does not have admin access.');
+    } else if (!silent) {
+      showNotice('Could not load admin data. ' + msg, 'warn');
+    }
+  } finally {
+    loading = false;
+    if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
+  }
+}
+
+$('adminRefreshBtn').addEventListener('click', () => loadAll({ silent: false }));
+
+async function boot() {
+  let session = null;
+  try {
+    const res = await supabase.auth.getSession();
+    session = res && res.data && res.data.session;
+  } catch (e) {}
+  if (!session || !session.user) {
+    window.location.href = 'admin-login';
+    return;
+  }
+  me = session.user;
+
+  let access = null;
+  try {
+    access = await getMyAccess({ force: true });
+  } catch (e) {}
+
+  if (access && access.not_setup) {
+    showLocked(
+      'Admin database is not set up yet',
+      'Open Supabase Dashboard → SQL Editor, run supabase/admin-panel.sql (replace the placeholder admin email with your CVNova login email), then reload this page.'
+    );
+    return;
+  }
+
+  if (!access || !access.is_admin) {
+    showLocked(
+      'Admins only',
+      'This page is for the site admin. Signed in as ' + ((access && access.email) || me.email || 'this account') +
+      '. To make this account an admin, add its email to the admin_users table in Supabase (see supabase/admin-panel.sql).'
+    );
+    return;
+  }
+
+  $('adminLocked').hidden = true;
+  $('adminContent').hidden = false;
+  await loadAll();
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => {
+    if (!document.hidden && !modalOpen && !blockTarget) loadAll({ silent: true });
+  }, 12000);
+}
+
+boot();

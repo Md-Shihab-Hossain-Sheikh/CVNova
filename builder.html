@@ -11,13 +11,25 @@
 <link rel="stylesheet" href="css/fonts.css" />
 <link rel="stylesheet" href="css/builder.css" />
 <link rel="stylesheet" href="css/cv-archetypes.css" />
+<link rel="stylesheet" href="css/access.css" />
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('cvnova-theme');
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (t === 'dark' || ((!t || t === 'system') && dark)) document.documentElement.setAttribute('data-theme', 'dark');
+    else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    else if (t === 'system' && !dark) document.documentElement.setAttribute('data-theme', 'light');
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 
 <div class="builder-wrap">
   <header class="builder-topbar">
     <div class="btb-left">
-      <a href="templates.html" class="btn btn-ghost btn-sm">← Templates</a>
+      <a href="templates" class="btn btn-ghost btn-sm">← Templates</a>
       <div class="builder-title-group">
         <input id="resumeName" class="resume-name-input" placeholder="Untitled Resume" maxlength="60" />
         <span id="saveStatus" class="save-status"></span>
@@ -25,6 +37,10 @@
       <span id="builderTemplateName" class="builder-tpl-name"></span>
     </div>
     <div class="btb-actions">
+      <button class="theme-toggle" id="builderThemeToggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-moon" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
       <div class="btb-menu-wrap">
         <button class="btn btn-ghost btn-sm" id="myResumesBtn">📁 My resumes ▾</button>
         <div class="resumes-dropdown" id="resumesDropdown">
@@ -39,48 +55,76 @@
       <button class="btn btn-ghost btn-sm" id="importBtn" title="Import a JSON file">⤒ Import</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <button class="btn btn-secondary btn-sm" id="saveBtn" title="Save this resume">💾 Save</button>
-      <button class="btn btn-secondary btn-sm" id="customizeBtn">🎨 Customize</button>
+      <button class="btn btn-secondary btn-sm" id="customizeBtn">🎨 Style &amp; colors</button>
       <button class="btn btn-secondary btn-sm" id="switchTemplateBtn">Switch template</button>
       <button class="btn btn-primary btn-sm" id="downloadBtn">Download PDF</button>
     </div>
   </header>
 
+  <div class="company-banner" id="companyBanner" hidden></div>
+
   <div class="builder-layout">
     <aside class="builder-form">
 
-      <details open>
-        <summary>Photo</summary>
+      <section class="bcheck" id="builderChecklist" aria-label="Resume checklist">
+        <div class="bcheck-head">
+          <strong>Resume checklist</strong>
+          <span class="bcheck-pct" id="bcheckPct">0%</span>
+        </div>
+        <div class="bcheck-bar"><span id="bcheckBar"></span></div>
+        <ul class="bcheck-list" id="bcheckList"></ul>
+        <p class="bcheck-tip">Example text is pre-filled so you can see the design. Replace it with your own details. Everything saves automatically.</p>
+        <button type="button" class="btn btn-ghost btn-sm bcheck-blank" id="startBlankBtn">Start from scratch (clear example text)</button>
+      </section>
+
+      <details open class="form-step">
+        <summary><span class="step-num">1</span><span class="step-name">Personal details</span><span class="step-tag req">Required</span></summary>
+        <div class="prefill-row">
+          <button type="button" class="btn btn-primary btn-sm" id="prefillProfileBtn">👤 Auto-fill from my profile</button>
+          <span class="form-hint">Copies your name, contact, links, key skills and starter summary.</span>
+        </div>
+        <label>Full Name<input id="p_fullName" placeholder="e.g. Shihab Hossain"></label>
+        <label>Job Title<input id="p_title" placeholder="e.g. Full Stack Developer"></label>
+        <label>Email<input id="p_email" type="email" placeholder="you@email.com"></label>
+        <label>Location<input id="p_location" placeholder="e.g. Dhaka, Bangladesh"></label>
+        <label>LinkedIn<input id="p_linkedin" placeholder="linkedin.com/in/username"></label>
+        <label>GitHub<input id="p_github" placeholder="github.com/username"></label>
+        <label>Website / Portfolio<input id="p_website" placeholder="yourportfolio.com"></label>
+      </details>
+
+      <details open class="form-step">
+        <summary><span class="step-num">2</span><span class="step-name">Photo</span><span class="step-tag">Optional</span></summary>
         <div class="photo-upload">
           <div class="photo-preview" id="photoPreview"></div>
           <div class="photo-actions">
             <label class="btn btn-secondary btn-sm" for="photoInput">Upload photo</label>
             <input type="file" id="photoInput" accept="image/*" hidden>
             <button type="button" class="btn btn-ghost btn-sm" id="photoRemove">Remove</button>
-            <span class="form-hint">JPG / PNG · max 8 MB · auto-compressed.</span>
+            <span class="form-hint">JPG / PNG · max 8 MB · auto-compressed. Tip: your profile photo is added for you.</span>
           </div>
         </div>
       </details>
 
-      <details open>
-        <summary>Personal Info</summary>
-        <label>Full Name<input id="p_fullName"></label>
-        <label>Job Title<input id="p_title"></label>
-        <label>Email<input id="p_email" type="email"></label>
-        <label>Phone<input id="p_phone"></label>
-        <label>Location<input id="p_location"></label>
-        <label>LinkedIn<input id="p_linkedin"></label>
-        <label>GitHub<input id="p_github"></label>
-        <label>Website / Portfolio<input id="p_website"></label>
-      </details>
-
-      <details open>
-        <summary>Sections</summary>
+      <details open class="form-step">
+        <summary><span class="step-num">3</span><span class="step-name">Experience, education &amp; skills</span></summary>
+        <p class="step-hint">Edit the example text or add your own sections. Use the ↑ ↓ buttons to change the order.</p>
         <div class="add-section-row">
           <select id="addSectionSelect"></select>
           <button type="button" class="btn btn-secondary btn-sm" id="addSectionBtn">+ Add</button>
         </div>
         <div id="sectionsForm"></div>
       </details>
+
+      <section class="finish-card">
+        <strong>Ready to send?</strong>
+        <p>Check the live preview, pick a style you like, then download your A4 PDF.</p>
+        <p class="finish-price" id="finishPrice"></p>
+        <div class="finish-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="finishStyleBtn">🎨 Change style</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="finishPreviewBtn">👁 See preview</button>
+          <button type="button" class="btn btn-primary btn-sm" id="finishDownloadBtn">⬇ Download PDF</button>
+        </div>
+      </section>
 
     </aside>
 
@@ -90,9 +134,11 @@
   </div>
 </div>
 
+<button type="button" class="mobile-view-toggle" id="mobileViewToggle" aria-label="Switch between edit and live preview">👁 Live preview</button>
+
 <aside class="design-panel" id="designPanel">
   <div class="dp-head">
-    <strong>Design &amp; Colors</strong>
+    <strong>Style &amp; Colors</strong>
     <div style="display:flex; gap:4px;">
       <button class="dp-close" id="designUndo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
       <button class="dp-close" id="designRedo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
@@ -101,6 +147,19 @@
   </div>
 
   <div class="dp-body">
+    <div class="dp-section dp-quick">
+      <div class="dp-label">Quick styles — one-click makeover</div>
+      <div class="dp-look-grid" id="quickLookGrid"></div>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-label">Color palettes</div>
+      <div class="dp-presets" id="presetGrid"></div>
+    </div>
+
+    <details class="dp-more">
+      <summary>More style options — custom colors, font, spacing, layout</summary>
+
     <div class="dp-section">
       <div class="dp-label">CV Structure (Archetype)</div>
       <label class="dp-field" style="margin-bottom:10px;">
@@ -130,11 +189,6 @@
         <button class="dp-chip" data-layout="sidebar-right">Sidebar right</button>
         <button class="dp-chip" data-layout="two-col">Two columns</button>
       </div>
-    </div>
-
-    <div class="dp-section">
-      <div class="dp-label">Color presets</div>
-      <div class="dp-presets" id="presetGrid"></div>
     </div>
 
     <div class="dp-section">
@@ -239,6 +293,7 @@
       <button class="btn btn-secondary btn-sm btn-block" id="applyAllBtn">Apply this design to all resumes</button>
       <button class="btn btn-ghost btn-sm btn-block" id="exportAllBtn" style="margin-top:6px;">Export all resumes (backup)</button>
     </div>
+    </details>
   </div>
 
   <div class="dp-foot">
@@ -249,10 +304,10 @@
 </aside>
 
 <div class="modal-overlay" id="switchModal">
-  <div class="modal-panel">
+  <div class="modal-panel switch-panel">
     <button class="modal-close" data-close>×</button>
     <h2>Switch template</h2>
-    <p class="muted" style="margin-bottom:16px;">Related designs — your data stays intact.</p>
+    <p class="muted" style="margin-bottom:16px;">Related designs for “<span id="switchCurrentName"></span>”. Click one to apply it — your data stays intact.</p>
     <div class="template-grid" id="switchGrid"></div>
   </div>
 </div>

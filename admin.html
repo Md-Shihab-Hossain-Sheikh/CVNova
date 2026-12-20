@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin panel — CVNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/account.css" />
+<link rel="stylesheet" href="css/access.css" />
+<link rel="stylesheet" href="css/admin.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem('cvnova-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || ((!t || t === 'system') && dark)) document.documentElement.setAttribute('data-theme', 'dark');
+        else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (t === 'system' && !dark) document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+})();
+</script>
+</head>
+<body class="page-app page-admin">
+
+<main class="app-wrap admin-wrap" id="appMain">
+
+    <div class="app-head">
+        <div>
+            <h1>Admin panel</h1>
+            <p>Approve CV download requests and manage user access.</p>
+        </div>
+        <div class="app-head-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="adminRefreshBtn">↻ Refresh</button>
+            <a href="dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="admin-notice" id="adminNotice" role="alert" hidden></div>
+
+    <!-- Locked / not allowed -->
+    <section class="app-card admin-locked-card" id="adminLocked" hidden>
+        <div class="al-ico" aria-hidden="true">🛡️</div>
+        <h2 id="adminLockedTitle">Admins only</h2>
+        <p id="adminLockedText"></p>
+        <div class="al-actions">
+            <a href="dashboard" class="btn btn-primary btn-sm">Back to dashboard</a>
+        </div>
+    </section>
+
+    <div id="adminContent" hidden>
+        <div class="admin-stats" aria-label="Overview">
+            <div class="admin-stat">
+                <div class="as-num" id="statTotal">0</div>
+                <div class="as-label">Users</div>
+            </div>
+            <div class="admin-stat ok">
+                <div class="as-num" id="statActive">0</div>
+                <div class="as-label">Active</div>
+            </div>
+            <div class="admin-stat warn">
+                <div class="as-num" id="statRestricted">0</div>
+                <div class="as-label">Restricted</div>
+            </div>
+            <div class="admin-stat danger">
+                <div class="as-num" id="statBlocked">0</div>
+                <div class="as-label">Blocked</div>
+            </div>
+            <div class="admin-stat pending">
+                <div class="as-num" id="statPending">0</div>
+                <div class="as-label">Pending requests</div>
+            </div>
+        </div>
+
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+            <button type="button" class="admin-tab active" id="tabBtnRequests" data-tab="requests" role="tab" aria-selected="true" aria-controls="tabRequests">
+                📥 Download requests <span class="admin-badge" id="reqTabBadge" hidden>0</span>
+            </button>
+            <button type="button" class="admin-tab" id="tabBtnUsers" data-tab="users" role="tab" aria-selected="false" aria-controls="tabUsers">
+                👥 Users <span class="admin-badge muted" id="userTabBadge">0</span>
+            </button>
+        </div>
+
+        <!-- Requests -->
+        <section class="app-card admin-panel-card" id="tabRequests" role="tabpanel" aria-labelledby="tabBtnRequests">
+            <div class="admin-toolbar">
+                <h2>Download requests</h2>
+                <div class="admin-filters" id="reqFilters" role="group" aria-label="Filter requests">
+                    <button type="button" data-filter="pending" class="active">Pending</button>
+                    <button type="button" data-filter="approved">Approved</button>
+                    <button type="button" data-filter="rejected">Rejected</button>
+                    <button type="button" data-filter="all">All</button>
+                </div>
+            </div>
+            <p class="admin-help">When a user clicks <strong>Download PDF</strong>, the request appears here. Accept to let the user download. Reject to block that download.</p>
+            <div class="admin-list" id="reqList" aria-live="polite"></div>
+        </section>
+
+        <!-- Users -->
+        <section class="app-card admin-panel-card" id="tabUsers" role="tabpanel" aria-labelledby="tabBtnUsers" hidden>
+            <div class="admin-toolbar">
+                <h2>Users</h2>
+                <input type="search" id="userSearch" placeholder="Search by name or email" aria-label="Search users" autocomplete="off" />
+            </div>
+            <p class="admin-help"><strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal.</p>
+            <div class="admin-list" id="userList" aria-live="polite"></div>
+        </section>
+    </div>
+</main>
+
+<!-- Block dialog -->
+<div class="admin-modal" id="blockModal" hidden>
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="blockModalTitle">
+        <h3 id="blockModalTitle">Block user</h3>
+        <p id="blockTarget"></p>
+        <label>Block duration
+            <select id="blockDuration">
+                <option value="3600">1 hour</option>
+                <option value="21600">6 hours</option>
+                <option value="86400" selected>24 hours</option>
+                <option value="259200">3 days</option>
+                <option value="604800">7 days</option>
+                <option value="custom">Custom date &amp; time</option>
+                <option value="forever">Until I unblock manually</option>
+            </select>
+        </label>
+        <label id="blockCustomWrap" hidden>Auto-unblock at
+            <input type="datetime-local" id="blockUntil" />
+        </label>
+        <label>Reason (optional, shown to the user)
+            <input type="text" id="blockReason" maxlength="200" placeholder="e.g. Misuse of downloads" />
+        </label>
+        <div class="admin-modal-err" id="blockErr" role="alert"></div>
+        <div class="admin-modal-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="blockCancel">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm admin-danger" id="blockConfirm">Block user</button>
+        </div>
+    </div>
+</div>
+
+<div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('admin');</script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

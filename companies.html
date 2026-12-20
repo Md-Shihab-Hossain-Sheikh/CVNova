@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Companies — CVNova | Make a CV for any company in Bangladesh</title>
+<meta name="description" content="Pick a company from the list of Bangladesh companies and make a CV tuned for it — role, summary, skills and matching templates. Search by company name, industry or city." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+
+<section class="page-header">
+    <div class="container">
+        <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Companies</span></nav>
+        <span class="eyebrow">Companies of Bangladesh · CV ready</span>
+        <h1 class="mt-4">Make a CV for your <span class="gradient-text">target company</span></h1>
+        <p>Choose a company and CVNova prepares a company-ready CV: a suggested role, a matching summary and skills, plus recommended templates. Search by name, industry or city.</p>
+    </div>
+</section>
+
+<section class="section section-sm">
+    <div class="container">
+        <div class="tpl-searchbar" role="search">
+            <span class="tpl-search-ico" aria-hidden="true">🔍</span>
+            <input type="search" id="companySearch" placeholder="Search company, industry or city — e.g. Grameenphone, bank, Chattogram" aria-label="Search companies by name, industry or city" autocomplete="off" spellcheck="false" />
+            <button type="button" class="tpl-search-clear" id="companySearchClear" hidden aria-label="Clear search">×</button>
+        </div>
+        <div class="tpl-filters" id="companyFilters" role="group" aria-label="Filter companies by sector"></div>
+        <p class="tpl-count" id="companyCount"></p>
+        <div class="company-grid" id="companyGrid"></div>
+        <div class="tpl-empty" id="companyEmpty" hidden>
+            <strong>No company matches.</strong>
+            <p>Try a shorter name like “bank”, “pharma” or “Dhaka”, or clear the filters.</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="companyResetAll">Clear search &amp; filters</button>
+        </div>
+    </div>
+</section>
+
+<script src="js/main.js"></script>
+<script src="js/polish.js"></script>
+
+<script type="module">
+import { COMPANY_SECTOR_LIST, searchCompanies, sectorForCompany, normalizeText } from './js/companies-data.js';
+import { createWindowedGrid } from './js/windowed-grid.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const gridEl    = document.getElementById('companyGrid');
+const filtersEl = document.getElementById('companyFilters');
+const countEl   = document.getElementById('companyCount');
+const emptyEl   = document.getElementById('companyEmpty');
+const searchEl  = document.getElementById('companySearch');
+const clearEl   = document.getElementById('companySearchClear');
+
+let sector = 'all';
+let query = '';
+let searchTimer = null;
+
+function initials(name) {
+  return String(name).split(/\s+/)
+    .filter(w => /^[A-Za-z0-9]/.test(w) && w.toLowerCase() !== 'the')
+    .slice(0, 2)
+    .map(w => w[0].toUpperCase())
+    .join('') || 'BD';
+}
+
+function companyCard(c) {
+  return `
+  <article class="company-card">
+    <div class="cc-head">
+      <span class="cc-logo" aria-hidden="true">${esc(initials(c.name))}</span>
+      <div>
+        <h3>${esc(c.name)}</h3>
+        <p>${esc(c.sectorLabel)} · ${esc(c.hq)}</p>
+      </div>
+    </div>
+    <p class="cc-focus">${esc(c.focus)}</p>
+    <div class="cc-meta">
+      ${c.founded ? `<span>Est. ${esc(c.founded)}</span>` : ''}
+      <span>${esc(c.ownership)}</span>
+      ${c.active ? '' : '<span class="cc-defunct">Defunct</span>'}
+    </div>
+    <div class="cc-cta">
+      <a class="btn btn-primary btn-sm" href="builder?company=${encodeURIComponent(c.id)}">Make CV for ${esc(c.name)}</a>
+      <a class="btn btn-secondary btn-sm" href="templates?company=${encodeURIComponent(c.id)}">Templates</a>
+    </div>
+  </article>`;
+}
+
+function companySkeleton(c) {
+  return `
+  <article class="company-card company-skeleton" aria-hidden="true">
+    <div class="cc-head">
+      <span class="cc-logo"></span>
+      <div><h3>${esc(c.name)}</h3><p>${esc(c.sectorLabel)} · ${esc(c.hq)}</p></div>
+    </div>
+    <p class="cc-focus">${esc(c.focus)}</p>
+    <div class="cc-meta"><span>&nbsp;</span><span>&nbsp;</span></div>
+    <div class="cc-cta"><span class="btn btn-secondary btn-sm">&nbsp;</span><span class="btn btn-secondary btn-sm">&nbsp;</span></div>
+  </article>`;
+}
+
+const grid = createWindowedGrid(gridEl, {
+  renderItem: companyCard,
+  placeholderItem: companySkeleton
+});
+
+function renderFilters() {
+  const total = searchCompanies('', { sector: 'all' }).length;
+  filtersEl.innerHTML =
+    `<button type="button" class="tpl-filter${sector === 'all' ? ' active' : ''}" data-sector="all">All <span>${total}</span></button>` +
+    COMPANY_SECTOR_LIST.map(s => `<button type="button" class="tpl-filter${sector === s.id ? ' active' : ''}" data-sector="${esc(s.id)}">${esc(s.label)} <span>${s.count}</span></button>`).join('');
+}
+
+function renderAll() {
+  const list = searchCompanies(query, { sector });
+  const label = sector === 'all' ? 'all sectors' : (COMPANY_SECTOR_LIST.find(s => s.id === sector)?.label || sector);
+  const q = query.trim();
+  countEl.textContent = list.length
+    ? `${list.length} ${list.length === 1 ? 'company' : 'companies'} · ${label}${q ? ` · search “${q}”` : ''} · cards load as they scroll into view`
+    : `No company found · ${label}${q ? ` · search “${q}”` : ''}`;
+  emptyEl.hidden = !!list.length;
+  gridEl.hidden = !list.length;
+  grid.setItems(list);
+}
+
+function clearSearchBox() {
+  query = '';
+  searchEl.value = '';
+  clearEl.hidden = true;
+}
+
+filtersEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-sector]');
+  if (!btn) return;
+  sector = btn.dataset.sector;
+  renderFilters();
+  renderAll();
+});
+
+searchEl.addEventListener('input', () => {
+  query = searchEl.value;
+  clearEl.hidden = !query;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderAll, 120);
+});
+
+searchEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { clearSearchBox(); renderAll(); }
+});
+
+clearEl.addEventListener('click', () => {
+  clearSearchBox();
+  renderAll();
+  searchEl.focus();
+});
+
+document.getElementById('companyResetAll').addEventListener('click', () => {
+  sector = 'all';
+  clearSearchBox();
+  renderFilters();
+  renderAll();
+});
+
+renderFilters();
+renderAll();
+CVNova.init('companies');
+</script>
+
+</body>
+</html>

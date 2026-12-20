@@ -1,98 +1,434 @@
 // =================================================
-// CVNova — Main JS (theme, drawer, animations, tabs)
+// CVNova — Main JS (sidebar shell, auth sync, theme, animations)
 // =================================================
 (function () {
     'use strict';
 
+    // Auth module URL, resolved from this script (clean URLs like /profile make
+    // a bare './js/auth.js' dynamic import resolve under /js/js/ in some browsers).
+    const MAIN_SRC = (document.currentScript && document.currentScript.src) || '';
+    const AUTH_URL = MAIN_SRC
+        ? new URL('./auth.js', MAIN_SRC).href
+        : new URL('js/auth.js', window.location.href).href;
+    const ACCESS_URL = MAIN_SRC
+        ? new URL('./access.js', MAIN_SRC).href
+        : new URL('js/access.js', window.location.href).href;
+
+    // -------- Inject the sidebar stylesheet once --------
+    if (!document.querySelector('link[data-sidebar-css]')) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'css/sidebar.css';
+        link.setAttribute('data-sidebar-css', '');
+        document.head.appendChild(link);
+    }
+    // -------- Inject the access banner / dialog stylesheet once --------
+    if (!document.querySelector('link[data-access-css]')) {
+        const alink = document.createElement('link');
+        alink.rel = 'stylesheet';
+        alink.href = 'css/access.css';
+        alink.setAttribute('data-access-css', '');
+        document.head.appendChild(alink);
+    }
+
     // -------- Theme toggle (with localStorage) --------
     const root = document.documentElement;
     const stored = localStorage.getItem('cvnova-theme');
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (stored) {
-        root.setAttribute('data-theme', stored);
-    } else if (prefersDark) {
-        root.setAttribute('data-theme', 'dark');
+    const prefersDark = () => !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const resolveTheme = (v) => (v === 'light' || v === 'dark') ? v : (prefersDark() ? 'dark' : 'light');
+    root.setAttribute('data-theme', resolveTheme(stored));
+    // Follow the device theme when the user chose "System" (or never chose).
+    if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSystemChange = () => {
+            const cur = localStorage.getItem('cvnova-theme');
+            if (cur !== 'light' && cur !== 'dark') {
+                root.setAttribute('data-theme', resolveTheme(cur));
+                applyThemeIcons();
+            }
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
     }
 
-    // -------- Nav links (এখানে FAQ এবং Blog যুক্ত করা হয়েছে) --------
-    const NAV_LINKS = [
-        { href: 'index.html', label: 'Home' },
-        { href: 'features.html', label: 'Features' },
-        { href: 'templates.html', label: 'Templates' },
-        { href: 'pricing.html', label: 'Pricing' },
-        { href: 'about.html', label: 'About' },
-        { href: 'contact.html', label: 'Contact' },
-        { href: 'faq.html', label: 'FAQ' },
-        { href: 'blog.html', label: 'Blog' }
-        
+    // -------- Sidebar links --------
+    // Guests see the site pages. Signed-in users see only their workspace and
+    // account settings, never the marketing / legal pages.
+    const AUTH_GROUPS = [
+        {
+            label: 'Workspace',
+            links: [
+                { href: 'dashboard', page: 'dashboard', label: 'Dashboard', icon: '📊' },
+                { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
+                { href: 'companies', page: 'companies', label: 'Companies', icon: '🏢' },
+                { href: 'builder', page: 'builder', label: 'Resume Builder', icon: '✏️' }
+            ]
+        },
+        {
+            label: 'Account',
+            links: [
+                { href: 'profile', page: 'profile', label: 'Profile', icon: '👤' },
+                { href: 'settings#account', page: 'settings', hash: '#account', defaultHash: true, label: 'Account settings', icon: '⚙️' },
+                { href: 'settings#appearance', page: 'settings', hash: '#appearance', label: 'Appearance', icon: '🌗' },
+                { href: 'settings#security', page: 'settings', hash: '#security', label: 'Security', icon: '🔐' },
+                { href: 'settings#data', page: 'settings', hash: '#data', label: 'Data & backup', icon: '💾' }
+            ]
+        }
     ];
 
-    // -------- Build navbar + drawer --------
-    function buildNav(activePath) {
-        const nav = document.createElement('header');
-        nav.className = 'nav';
+    const NAV_GROUPS = [
+        {
+            label: 'Workspace',
+            links: [
+                { href: './', page: 'index', label: 'Home', icon: '🏠' },
+                { href: 'dashboard', page: 'dashboard', label: 'Dashboard', icon: '📊', authOnly: true },
+                { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
+                { href: 'companies', page: 'companies', label: 'Companies', icon: '🏢' },
+                { href: 'builder', page: 'builder', label: 'Builder', icon: '✏️' },
+                { href: 'profile', page: 'profile', label: 'Profile', icon: '👤', authOnly: true },
+                { href: 'settings', page: 'settings', label: 'Settings', icon: '⚙️', authOnly: true }
+            ]
+        },
+        {
+            label: 'Learn',
+            links: [
+                { href: 'resume-guide', page: 'resume-guide', label: 'Resume Guide', icon: '📘' },
+                { href: 'ats-tips', page: 'ats-tips', label: 'ATS Tips', icon: '🤖' },
+                { href: 'cover-letter', page: 'cover-letter', label: 'Cover Letter', icon: '✉️' },
+                { href: 'design', page: 'design', label: 'CV Design Guide', icon: '🎨' },
+                { href: 'guide', page: 'guide', label: 'Bangla CV Guide', icon: '🇧🇩' },
+                { href: 'blog', page: 'blog', label: 'Blog', icon: '📰' }
+            ]
+        },
+        {
+            label: 'Help & Company',
+            links: [
+                { href: 'faq', page: 'faq', label: 'FAQ', icon: '❓' },
+                { href: 'contact', page: 'contact', label: 'Contact', icon: '📞' },
+                { href: 'about', page: 'about', label: 'About', icon: 'ℹ️' },
+                { href: 'pricing', page: 'pricing', label: 'Pricing', icon: '💳' }
+            ]
+        },
+        {
+            label: 'Legal',
+            links: [
+                { href: 'privacy', page: 'privacy', label: 'Privacy Policy', icon: '🔒' },
+                { href: 'terms', page: 'terms', label: 'Terms of Service', icon: '📜' },
+                { href: 'cookies', page: 'cookies', label: 'Cookie Policy', icon: '🍪' },
+                { href: 'security', page: 'security', label: 'Security', icon: '🛡️' },
+                { href: 'gdpr', page: 'gdpr', label: 'GDPR', icon: '🇪🇺' }
+            ]
+        }
+    ];
 
-        // বর্তমান পেজের নাম বের করা (যেমন: 'faq.html')
-        let currentPage = activePath || window.location.pathname;
-        currentPage = currentPage.substring(currentPage.lastIndexOf('/') + 1);
-        if (currentPage === '' || currentPage === 'super-cv-builder') currentPage = 'index.html';
+    const THEME_ICONS = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-moon" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    `;
 
-        // অটোমেটিক Active ক্লাস জেনারেট করা
-        const links = NAV_LINKS.map(l => {
-            const active = currentPage === l.href;
-            return `<li><a href="${l.href}" class="${active ? 'active' : ''}">${l.label}</a></li>`;
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    let currentPage = 'index';
+    let currentUser = null;
+    let accessState = null;
+    let accessTimer = null;
+    let accessUnblockTimer = null;
+    let accessBound = false;
+
+    function normalizePath(p) {
+        let clean = (p || window.location.pathname).replace(/^\/+|\/+$/g, '');
+        clean = clean.substring(clean.lastIndexOf('/') + 1).replace(/\.html$/, '');
+        if (clean === '' || clean === 'index' || clean === 'super-cv-builder') clean = 'index';
+        return clean;
+    }
+
+    // -------- Read the cached Supabase user (no network) --------
+    function readCachedUser() {
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('sb-') && k.includes('-auth-token')) {
+                    const raw = localStorage.getItem(k);
+                    const data = JSON.parse(raw);
+                    const u = data && (data.user || (data.currentSession && data.currentSession.user));
+                    if (u && u.email) return u;
+                }
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function userDisplayName(user) {
+        const meta = (user && user.user_metadata) || {};
+        return meta.full_name || meta.name || (user && user.email ? user.email.split('@')[0] : 'User');
+    }
+
+    // -------- Sidebar nav links --------
+    function renderNavLinks() {
+        const nav = document.getElementById('sbNav');
+        if (!nav) return;
+        const signedIn = !!currentUser;
+        const hash = window.location.hash || '';
+        const adminGroups = signedIn && accessState && accessState.is_admin ? [{
+            label: 'Admin',
+            links: [{ href: 'admin', page: 'admin', label: 'Admin panel', icon: '🛡️', badge: accessState.pending_requests || 0 }]
+        }] : [];
+        const source = signedIn ? AUTH_GROUPS.concat(adminGroups) : NAV_GROUPS;
+        const groups = source.map(g => {
+            const links = g.links
+                .filter(l => signedIn || !l.authOnly)
+                .map(l => {
+                    let active;
+                    if (l.hash) active = currentPage === l.page && (hash === l.hash || (l.defaultHash && !hash));
+                    else active = currentPage === l.page && !(signedIn && currentPage === 'settings');
+                    const badge = l.badge ? `<span class="sb-count">${Number(l.badge) > 99 ? '99+' : l.badge}</span>` : '';
+                    return `<a href="${l.href}" class="sb-link${active ? ' active' : ''}"${active ? ' aria-current="page"' : ''}><span class="ico" aria-hidden="true">${l.icon}</span><span>${l.label}</span>${badge}</a>`;
+                }).join('');
+            return links ? `<div class="sb-group"><div class="sb-label">${g.label}</div>${links}</div>` : '';
         }).join('');
+        nav.innerHTML = groups;
+    }
 
-        nav.innerHTML = `
-            <div class="container nav-inner">
-                <a href="index.html" class="brand">
+    // -------- Sidebar foot: auth-aware (Sign in / Get Started ↔ user card) --------
+    function renderSidebarFoot() {
+        const foot = document.getElementById('sbFoot');
+        if (!foot) return;
+        const isAppPage = document.body.classList.contains('page-app');
+
+        if (currentUser) {
+            const name = userDisplayName(currentUser);
+            const email = currentUser.email || '';
+            const initial = (name.trim().charAt(0) || 'U').toUpperCase();
+            let avatar = '';
+            try { avatar = localStorage.getItem('cvnova-avatar-' + (currentUser.id || 'guest')) || ''; } catch (e) {}
+            foot.innerHTML = `
+                <div class="sb-foot-row">
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">${THEME_ICONS}</button>
+                    <span class="sb-ver">v1.0</span>
+                </div>
+                <a class="sb-user" href="profile" title="Open your profile">
+                    <span class="sb-avatar" aria-hidden="true">${avatar ? `<img src="${esc(avatar)}" alt="" />` : esc(initial)}</span>
+                    <span class="sb-user-meta">
+                        <span class="sb-user-name">${esc(name)}</span>
+                        <span class="sb-user-mail">${esc(email)}</span>
+                    </span>
+                </a>
+                <div class="sb-user-actions">
+                    <a href="settings" class="btn btn-secondary btn-sm">Settings</a>
+                    <button type="button" class="btn btn-secondary btn-sm sb-logout" id="sbLogout">Logout</button>
+                </div>
+            `;
+            const logoutBtn = foot.querySelector('#sbLogout');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async () => {
+                    logoutBtn.disabled = true;
+                    logoutBtn.textContent = 'Logging out…';
+                    try {
+                        const { signOutUser } = await import(AUTH_URL);
+                        await signOutUser();
+                    } catch (e) {
+                        window.location.href = './';
+                    }
+                });
+            }
+        } else {
+            foot.innerHTML = `
+                <div class="sb-foot-row">
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">${THEME_ICONS}</button>
+                    <span class="sb-ver">v1.0</span>
+                </div>
+                <div class="sb-auth-guest"${isAppPage ? ' hidden' : ''}>
+                    <a href="login" class="btn btn-secondary btn-sm btn-block">Sign in</a>
+                    <a href="register" class="btn btn-primary btn-sm btn-block">Get Started</a>
+                </div>
+            `;
+        }
+        applyThemeIcons();
+        bindThemeToggle();
+    }
+
+    // -------- Marketing CTAs follow the login state --------
+    function syncCtas() {
+        const signedIn = !!currentUser;
+        document.querySelectorAll('a[href="register"], a[href="/register"], a[href="login"], a[href="/login"]').forEach(link => {
+            if (link.closest('#appSidebar')) return;
+            const text = link.textContent.trim();
+            if (link.getAttribute('href').replace('/', '') === 'register') {
+                link.dataset.guestHref = 'register';
+                link.dataset.guestLabel = text;
+                if (signedIn && /start building free|get started/i.test(text)) {
+                    link.href = 'dashboard';
+                    link.textContent = 'Open dashboard';
+                } else if (!signedIn && link.dataset.guestHref) {
+                    link.href = 'register';
+                    link.textContent = link.dataset.guestLabel;
+                }
+            }
+        });
+    }
+
+    // -------- Access state (blocked / restricted / admin) --------
+    function remainingText(iso) {
+        const ms = new Date(iso).getTime() - Date.now();
+        if (!isFinite(ms) || ms <= 0) return 'less than a minute left';
+        const mins = Math.ceil(ms / 60000);
+        const d = Math.floor(mins / 1440);
+        const h = Math.floor((mins % 1440) / 60);
+        const m = mins % 60;
+        const parts = [];
+        if (d) parts.push(d + 'd');
+        if (h) parts.push(h + 'h');
+        if (m && !d) parts.push(m + 'm');
+        if (!parts.length) parts.push('1m');
+        return parts.join(' ') + ' left';
+    }
+
+    function renderAccessBanner() {
+        let el = document.getElementById('cvnovaAccessBanner');
+        const a = accessState;
+        if (!currentUser || !a || a.not_setup || !a.status || a.status === 'active') {
+            if (el) el.remove();
+            return;
+        }
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'cvnovaAccessBanner';
+            el.className = 'access-banner';
+            el.setAttribute('role', 'status');
+            document.body.appendChild(el);
+        }
+        el.className = 'access-banner ' + a.status;
+        const parts = [];
+        if (a.status === 'blocked') {
+            parts.push('<strong>Your account is blocked.</strong> Resume editing and downloads are disabled.');
+            if (a.blocked_until) {
+                const until = new Date(a.blocked_until).toLocaleString('en-GB', {
+                    day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'
+                });
+                parts.push(`<span>Unblocks automatically on ${esc(until)} (${esc(remainingText(a.blocked_until))}).</span>`);
+            } else {
+                parts.push('<span>Contact the admin to unblock your account.</span>');
+            }
+        } else {
+            parts.push('<strong>Your account is restricted.</strong> Resume download is disabled. You can still edit your resumes.');
+        }
+        if (a.reason) parts.push(`<span class="access-banner-reason">Reason: ${esc(a.reason)}</span>`);
+        el.innerHTML = `<div class="access-banner-inner"><span class="access-banner-ico" aria-hidden="true">${a.status === 'blocked' ? '⛔' : '🚫'}</span><div class="access-banner-text">${parts.join(' ')}</div></div>`;
+    }
+
+    function applyAccess(access) {
+        accessState = access || null;
+        renderNavLinks();
+        renderAccessBanner();
+        if (accessUnblockTimer) { clearTimeout(accessUnblockTimer); accessUnblockTimer = null; }
+        if (access && access.status === 'blocked' && access.blocked_until) {
+            const ms = new Date(access.blocked_until).getTime() - Date.now();
+            if (ms > 0 && ms < 2147000000) {
+                accessUnblockTimer = setTimeout(refreshAccess, ms + 1200);
+            }
+        }
+    }
+
+    async function refreshAccess() {
+        if (!currentUser) return;
+        try {
+            const mod = await import(ACCESS_URL);
+            const access = await mod.getMyAccess({ force: true });
+            if (currentUser) applyAccess(access);
+        } catch (e) {}
+    }
+
+    function startAccessWatch(user) {
+        if (!user) {
+            accessState = null;
+            if (accessTimer) { clearInterval(accessTimer); accessTimer = null; }
+            if (accessUnblockTimer) { clearTimeout(accessUnblockTimer); accessUnblockTimer = null; }
+            renderNavLinks();
+            renderAccessBanner();
+            return;
+        }
+        if (accessState && accessState.user_id && user.id && accessState.user_id !== user.id) {
+            accessState = null;
+            renderNavLinks();
+            renderAccessBanner();
+        }
+        if (!accessBound) {
+            accessBound = true;
+            window.addEventListener('cvnova:access', (e) => {
+                if (currentUser) applyAccess(e.detail);
+            });
+        }
+        import(ACCESS_URL)
+            .then(({ getMyAccess }) => getMyAccess())
+            .then(access => { if (currentUser) applyAccess(access); })
+            .catch(() => {});
+        if (accessTimer) clearInterval(accessTimer);
+        accessTimer = setInterval(() => {
+            if (currentUser && !document.hidden) refreshAccess();
+        }, 30000);
+    }
+
+    // -------- Apply auth state to the nav, foot and CTAs --------
+    function applyAuthState(user) {
+        // Signed-in users do not need the sign-in / register forms.
+        if (user && (currentPage === 'login' || currentPage === 'register')) {
+            window.location.replace('dashboard');
+            return;
+        }
+        currentUser = user || null;
+        renderNavLinks();
+        renderSidebarFoot();
+        syncCtas();
+        startAccessWatch(currentUser);
+        if (!currentUser) renderAccessBanner();
+    }
+
+    // -------- Build sidebar + mobile topbar + backdrop --------
+    function buildNav(activePath) {
+        currentPage = normalizePath(activePath);
+
+        const aside = document.createElement('aside');
+        aside.className = 'app-sidebar';
+        aside.id = 'appSidebar';
+        aside.setAttribute('aria-label', 'Main navigation');
+        aside.innerHTML = `
+            <div class="sb-head">
+                <a href="./" class="brand">
                     <span class="brand-mark">CV</span>
                     <span>CVNova</span>
                 </a>
-                <ul class="nav-links">
-                    ${links}
-                </ul>
-                <div class="nav-actions">
-                    <button class="theme-toggle" aria-label="Toggle theme" id="themeToggle">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-moon" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                    </button>
-                    <a href="login.html" class="btn btn-ghost btn-sm">Sign in</a>
-                    <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
-                    <button class="nav-toggle" id="navToggle" aria-label="Open menu">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                    </button>
-                </div>
+                <button class="sb-close" id="sbClose" aria-label="Close menu">×</button>
             </div>
+            <nav class="sb-nav" id="sbNav"></nav>
+            <div class="sb-foot" id="sbFoot"></div>
         `;
-        document.body.insertBefore(nav, document.body.firstChild);
+        document.body.insertBefore(aside, document.body.firstChild);
 
-        // মোবাইল ড্রয়ার মেনু
-        const drawer = document.createElement('div');
-        drawer.className = 'drawer';
-        drawer.id = 'drawer';
-        drawer.innerHTML = `
-            <div class="drawer-backdrop" data-close></div>
-            <div class="drawer-panel">
-                <div class="drawer-header">
-                    <a href="index.html" class="brand" style="text-decoration:none">
-                        <span class="brand-mark">CV</span><span>CVNova</span>
-                    </a>
-                    <button class="theme-toggle" id="themeToggleDrawer" aria-label="Toggle theme">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-moon" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                    </button>
-                </div>
-                <ul class="drawer-links">
-                    ${links}
-                </ul>
-                <div class="drawer-actions">
-                    <a href="login.html" class="btn btn-secondary btn-block">Sign in</a>
-                    <a href="register.html" class="btn btn-primary btn-block">Get Started Free</a>
-                </div>
-            </div>
+        const backdrop = document.createElement('div');
+        backdrop.className = 'sb-backdrop';
+        backdrop.id = 'sbBackdrop';
+        document.body.appendChild(backdrop);
+
+        const topbar = document.createElement('header');
+        topbar.className = 'app-topbar';
+        topbar.innerHTML = `
+            <button class="sb-toggle" id="sbToggle" aria-label="Open menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <a href="./" class="brand"><span class="brand-mark">CV</span><span>CVNova</span></a>
+            <button class="theme-toggle" id="themeToggleTop" aria-label="Toggle theme">${THEME_ICONS}</button>
         `;
-        document.body.appendChild(drawer);
+        document.body.appendChild(topbar);
+
+        document.body.classList.add('has-sidebar');
+
+        // Render immediately from cache, then confirm with Supabase.
+        applyAuthState(readCachedUser());
+        bindDrawer();
+
+        import(AUTH_URL)
+            .then(({ getCurrentUser }) => getCurrentUser())
+            .then(user => applyAuthState(user || null))
+            .catch(() => { /* offline: keep cached state */ });
     }
 
     // -------- Build footer --------
@@ -107,57 +443,48 @@
                             <span class="brand-mark">CV</span>
                             <span>CVNova</span>
                         </div>
-                        <p>The premium AI-powered CV builder for job-seekers who want professional, ATS-friendly resumes in minutes — not hours.</p>
-                        <div class="socials" style="margin-top: 16px;">
-                            <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.18a8.16 8.16 0 0 0 4.77 1.52V6.34a4.78 4.78 0 0 1-1.84-.65z"/></svg></a>
-                            <a href="#" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.42v1.56h.05c.48-.9 1.65-1.85 3.4-1.85 3.63 0 4.31 2.39 4.31 5.5v6.24zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
-                            <a href="#" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49l-.01-1.72c-2.78.62-3.37-1.36-3.37-1.36-.46-1.18-1.12-1.5-1.12-1.5-.91-.64.07-.62.07-.62 1.01.07 1.54 1.06 1.54 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.74-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05.8-.23 1.65-.34 2.5-.34s1.7.12 2.5.34c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.71 1.03 1.62 1.03 2.74 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9l-.01 2.82c0 .27.18.59.69.49C19.13 20.62 22 16.78 22 12.25 22 6.58 17.52 2 12 2z"/></svg></a>
-                            <a href="#" aria-label="YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.13-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.37.55A3.02 3.02 0 0 0 .5 6.2 31.7 31.7 0 0 0 0 12a31.7 31.7 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.13 2.15C4.5 20.5 12 20.5 12 20.5s7.5 0 9.37-.55a3.02 3.02 0 0 0 2.13-2.14A31.7 31.7 0 0 0 24 12a31.7 31.7 0 0 0-.5-5.8zM9.6 15.6V8.4l6.27 3.6L9.6 15.6z"/></svg></a>
-                        </div>
+                        <p>The AI-powered CV builder for job-seekers who want professional, ATS-friendly resumes in minutes — not hours.</p>
                     </div>
                     <div class="footer-col">
                         <h4>Product</h4>
                         <ul>
-                            <li><a href="features.html">Features</a></li>
-                            <li><a href="templates.html">Templates</a></li>
-                            <li><a href="pricing.html">Pricing</a></li>
-                            <li><a href="blog.html">Blog</a></li>
-                            <li><a href="faq.html">FAQ</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-col">
-                        <h4>Company</h4>
-                        <ul>
-                            <li><a href="about.html">About</a></li>
-                            <li><a href="contact.html">Contact</a></li>
-                            <li><a href="career.html">Careers</a></li>
-                            <li><a href="press.html">Press</a></li>
-                            <li><a href="partners.html">Partners</a></li>
+                            <li><a href="features">Features</a></li>
+                            <li><a href="templates">Templates</a></li>
+                            <li><a href="companies">Companies</a></li>
+                            <li><a href="pricing">Pricing</a></li>
+                            <li><a href="faq">FAQ</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
                         <h4>Resources</h4>
                         <ul>
-                            <li><a href="resume-guide.html">Resume Guide</a></li>
-                            <li><a href="ats-tips.html">ATS Tips</a></li>
-                            <li><a href="career.html">Career Blog</a></li>
-                            <li><a href="help-center.html">Help Center</a></li>
-                            <li><a href="community.html">Community</a></li>
+                            <li><a href="resume-guide">Resume Guide</a></li>
+                            <li><a href="ats-tips">ATS Tips</a></li>
+                            <li><a href="cover-letter">Cover Letter</a></li>
+                            <li><a href="guide">Bangla CV Guide</a></li>
+                            <li><a href="blog">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="about">About</a></li>
+                            <li><a href="contact">Contact</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
                         <h4>Legal</h4>
                         <ul>
-                            <li><a href="privacy.html">Privacy Policy</a></li>
-                            <li><a href="terms.html">Terms of Service</a></li>
-                            <li><a href="cookies.html">Cookie Policy</a></li>
-                            <li><a href="security.html">Security</a></li>
-                            <li><a href="gdpr.html">GDPR</a></li>
+                            <li><a href="privacy">Privacy Policy</a></li>
+                            <li><a href="terms">Terms of Service</a></li>
+                            <li><a href="cookies">Cookie Policy</a></li>
+                            <li><a href="security">Security</a></li>
+                            <li><a href="gdpr">GDPR</a></li>
                         </ul>
                     </div>
                 </div>
                 <div class="footer-bottom">
-                    <span>© <span id="year"></span> CVNova. All rights reserved. Built with AI for job-seekers worldwide.</span>
+                    <span>© <span id="year"></span> CVNova. All rights reserved.</span>
                     <span>v1.0 · Made for your career success</span>
                 </div>
             </div>
@@ -176,26 +503,39 @@
     applyThemeIcons();
 
     function bindThemeToggle() {
-        document.querySelectorAll('#themeToggle, #themeToggleDrawer').forEach(btn => {
+        document.querySelectorAll('#themeToggle, #themeToggleTop, #dashThemeToggle, #settingsThemeToggle').forEach(btn => {
+            if (btn.dataset.themeBound) return;
+            btn.dataset.themeBound = '1';
             btn.addEventListener('click', () => {
                 const cur = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
                 root.setAttribute('data-theme', cur);
                 localStorage.setItem('cvnova-theme', cur);
                 applyThemeIcons();
+                window.dispatchEvent(new CustomEvent('cvnova:theme', { detail: cur }));
             });
         });
     }
 
-    // -------- Drawer --------
+    // -------- Sidebar drawer (mobile) --------
     function bindDrawer() {
-        const toggle = document.getElementById('navToggle');
-        const drawer = document.getElementById('drawer');
-        if (!toggle || !drawer) return;
-        toggle.addEventListener('click', () => drawer.classList.add('open'));
-        drawer.addEventListener('click', (e) => {
-            if (e.target.closest('[data-close]')) drawer.classList.remove('open');
-        });
-        drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('open')));
+        const sidebar = document.getElementById('appSidebar');
+        const toggle = document.getElementById('sbToggle');
+        const closeBtn = document.getElementById('sbClose');
+        const backdrop = document.getElementById('sbBackdrop');
+        if (!sidebar) return;
+        const open = () => {
+            sidebar.classList.add('open');
+            if (backdrop) backdrop.classList.add('open');
+        };
+        const close = () => {
+            sidebar.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('open');
+        };
+        if (toggle) toggle.addEventListener('click', open);
+        if (closeBtn) closeBtn.addEventListener('click', close);
+        if (backdrop) backdrop.addEventListener('click', close);
+        sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     }
 
     // -------- Scroll animations --------
@@ -287,7 +627,7 @@
     }
 
     // -------- Show More / Less --------
-    window.toggleSection = function(targetId, btn) {
+    window.toggleSection = function (targetId, btn) {
         const content = document.getElementById(targetId);
         if (!content) return;
         if (content.style.display === 'none') {
@@ -299,23 +639,27 @@
         }
     };
 
+    // Profile page asks the shell to refresh the name and avatar.
+    window.addEventListener('cvnova:profile-updated', () => {
+        applyAuthState(currentUser);
+    });
+    window.addEventListener('cvnova:auth-changed', (e) => {
+        applyAuthState((e.detail && e.detail.user) || null);
+    });
+    window.addEventListener('cvnova:theme', applyThemeIcons);
+    window.addEventListener('hashchange', renderNavLinks);
+
     // -------- Public init --------
     window.CVNova = {
         init(activePath) {
-            let cleanPath = activePath || window.location.pathname;
-            cleanPath = cleanPath.replace(/^\/|\/$/g, '');
-            if (cleanPath === '' || cleanPath === 'super-cv-builder') cleanPath = 'index.html';
-
-            buildNav(cleanPath);
+            buildNav(activePath);
             buildFooter();
             bindThemeToggle();
-            bindDrawer();
             bindAnimate();
             bindContactForm();
             bindTemplateTabs();
             bindNewsletter();
 
-            // 🌟 অটোমেটিক সব 'btn-primary' বাটনে 'btn-beam' ক্লাসটি যোগ করা হবে
             document.querySelectorAll('.btn-primary').forEach(btn => {
                 btn.classList.add('btn-beam');
             });

@@ -234,6 +234,57 @@ export const CATEGORY_DEFAULTS = {
 };
 
 /* ============================================================
+   4b. QUICK LOOKS — one-click makeovers shown at the top of the panel
+   ============================================================ */
+export const QUICK_LOOKS = [
+  {
+    id: 'modern-indigo', name: 'Modern Indigo', swatches: ['#ffffff', '#6366f1', '#0f172a'],
+    colors: { bg: '#ffffff', text: '#1e293b', heading: '#0f172a', muted: '#64748b', accent: '#6366f1', canvas: '#eef2f7' },
+    font: 'inter', headingCase: 'uppercase', layout: 'sidebar-left', divider: 'line', archetype: 'sidebar-left'
+  },
+  {
+    id: 'minimal-slate', name: 'Minimal Slate', swatches: ['#f8fafc', '#334155', '#0f172a'],
+    colors: { bg: '#f8fafc', text: '#334155', heading: '#0f172a', muted: '#64748b', accent: '#334155', canvas: '#e2e8f0' },
+    font: 'dmsans', headingCase: 'none', layout: 'single', divider: 'none', archetype: 'ats-pure',
+    photo: { shape: 'square', size: 'sm' }
+  },
+  {
+    id: 'classic-navy', name: 'Classic Navy', swatches: ['#ffffff', '#1d4ed8', '#0f172a'],
+    colors: { bg: '#ffffff', text: '#1e293b', heading: '#0f172a', muted: '#64748b', accent: '#1d4ed8', canvas: '#e8eef7' },
+    font: 'playfair', headingCase: 'capitalize', layout: 'single', divider: 'double', archetype: 'classic-boxed'
+  },
+  {
+    id: 'ats-plain', name: 'ATS Plain', swatches: ['#ffffff', '#111827', '#000000'],
+    colors: { bg: '#ffffff', text: '#111827', heading: '#000000', muted: '#525252', accent: '#111827', canvas: '#f1f5f9' },
+    font: 'sourcesans', headingCase: 'uppercase', layout: 'single', divider: 'line', archetype: 'ats-pure',
+    photo: { show: false }
+  },
+  {
+    id: 'creative-sunset', name: 'Creative Sunset', swatches: ['#fff7ed', '#db2777', '#431407'],
+    colors: { bg: '#fffbf5', text: '#7c2d12', heading: '#431407', muted: '#c2410c', accent: '#db2777', canvas: '#fde68a' },
+    font: 'poppins', headingCase: 'uppercase', layout: 'sidebar-left', divider: 'line', archetype: 'banner-split',
+    photo: { shape: 'rounded', size: 'lg', shadow: true }
+  },
+  {
+    id: 'executive-amber', name: 'Executive Amber', swatches: ['#fffdf7', '#92400e', '#1c1917'],
+    colors: { bg: '#fffdf7', text: '#44403c', heading: '#1c1917', muted: '#78716c', accent: '#92400e', canvas: '#efe6d8' },
+    font: 'librebaskerville', headingCase: 'uppercase', layout: 'single', divider: 'double', archetype: 'banner-bd'
+  },
+  {
+    id: 'student-teal', name: 'Student Teal', swatches: ['#f0fdfa', '#0d9488', '#042f2e'],
+    colors: { bg: '#f0fdfa', text: '#134e4a', heading: '#042f2e', muted: '#115e59', accent: '#0d9488', canvas: '#ccfbf1' },
+    font: 'outfit', headingCase: 'capitalize', layout: 'sidebar-right', divider: 'line', archetype: 'minimal-teal',
+    photo: { size: 'md' }
+  },
+  {
+    id: 'dark-sidebar', name: 'Dark Sidebar', swatches: ['#ffffff', '#7c3aed', '#0f172a'],
+    colors: { bg: '#ffffff', text: '#1e293b', heading: '#0f172a', muted: '#64748b', accent: '#7c3aed', canvas: '#e2e8f0' },
+    font: 'plusjakarta', headingCase: 'uppercase', layout: 'sidebar-left', divider: 'line', archetype: 'sidebar-dark',
+    photo: { size: 'lg' }
+  }
+];
+
+/* ============================================================
    5. FACTORY — returns a fresh, deep-cloned default design
    ============================================================ */
 export function defaultDesignFor(category = 'modern') {

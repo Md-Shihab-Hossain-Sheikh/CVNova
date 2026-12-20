@@ -45,6 +45,12 @@ export function saveResume(resume) {
 export function deleteResume(id) {
   _setAll(_getAll().filter(r => r.id !== id));
 }
+export function clearAllResumes() {
+  localStorage.removeItem(K.RESUMES);
+}
+export function countResumes() {
+  return _getAll().length;
+}
 export function duplicateResume(id) {
   const r = getResume(id); if (!r) return null;
   const copy = {
@@ -58,12 +64,15 @@ export function duplicateResume(id) {
   return copy;
 }
 
-/* ---------- draft helpers (current single draft) ---------- */
-export function loadDraftData() {
-  return safeParse(localStorage.getItem(K.DRAFT_DATA), null);
+/* ---------- draft helpers (one draft per template, optional scope) ---------- */
+function draftKey(scope) {
+  return scope ? K.DRAFT_DATA + ':' + scope : K.DRAFT_DATA;
 }
-export function saveDraftData(data) {
-  localStorage.setItem(K.DRAFT_DATA, JSON.stringify(data));
+export function loadDraftData(scope) {
+  return safeParse(localStorage.getItem(draftKey(scope)), null);
+}
+export function saveDraftData(data, scope) {
+  localStorage.setItem(draftKey(scope), JSON.stringify(data));
 }
 export function loadDesign(templateId) {
   return safeParse(localStorage.getItem(K.DESIGN_PREFIX + templateId), null);

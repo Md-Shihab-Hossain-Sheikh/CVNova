@@ -15,10 +15,10 @@
 
 <section class="page-header">
     <div class="container">
-        <nav class="breadcrumb"><a href="/index">Home</a> <span>›</span> <span>FAQ</span></nav>
+        <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>FAQ</span></nav>
         <span class="eyebrow">Help center</span>
         <h1 class="mt-4">Frequently asked <span class="gradient-text">questions</span></h1>
-        <p>Quick answers to the most common questions. Can't find what you're looking for? <a href="contact.html" style="color: var(--primary-700); font-weight: 600;">Contact us</a>.</p>
+        <p>Quick answers to the most common questions. Can't find what you're looking for? <a href="contact" style="color: var(--primary-700); font-weight: 600;">Contact us</a>.</p>
     </div>
 </section>
 
@@ -62,7 +62,7 @@
         <div class="faq">
             <details class="faq-item" open>
                 <summary class="faq-q">How many templates does CVNova have?</summary>
-                <div class="faq-a">52 templates across 8 categories: Modern (10), Professional (10), Minimal (8), Creative (6), Executive (5), Student (5), Academic (3), and ATS-Friendly (5).</div>
+                <div class="faq-a">100 unique templates across 8 categories: Modern (16), Professional (14), Minimal (12), Creative (12), Executive (10), Student (12), Academic (10), and ATS-Friendly (14). Each template has its own layout, color palette and font.</div>
             </details>
             <details class="faq-item">
                 <summary class="faq-q">Can I switch templates after I start writing?</summary>
@@ -70,7 +70,7 @@
             </details>
             <details class="faq-item">
                 <summary class="faq-q">Are the templates ATS-friendly?</summary>
-                <div class="faq-a">All 52 templates are tested against common ATS parsers. Templates in the dedicated "ATS-Friendly" category use simpler layouts to maximize compatibility.</div>
+                <div class="faq-a">All 100 templates use clean, readable structures. Templates in the dedicated "ATS-Friendly" category use simpler layouts to maximize compatibility with common ATS parsers.</div>
             </details>
             <details class="faq-item">
                 <summary class="faq-q">Can I customize colors and fonts?</summary>
@@ -143,39 +143,14 @@
         <div class="cta-band">
             <h2>Still have questions?</h2>
             <p>Our team replies to every message — usually within a day.</p>
-            <a href="/contact" class="btn btn-primary btn-lg">Contact us →</a>
+            <a href="contact" class="btn btn-primary btn-lg">Contact us →</a>
         </div>
     </div>
 </section>
 
 <script src="js/main.js"></script>
 <script src="js/polish.js"></script>
-<script>CVNova.init('faq.html');</script>
+<script>CVNova.init('faq');</script>
 
-<script type="module">
-    import { getCurrentUser } from './js/auth.js';
-    
-    document.addEventListener('DOMContentLoaded', () => {
-        setTimeout(async () => {
-            const user = await getCurrentUser();
-            if (user) {
-                document.querySelectorAll('a').forEach(link => {
-                    const href = link.getAttribute('href');
-                    
-                    if (href === 'login.html' || href === '/login.html') {
-                        link.href = 'dashboard.html';
-                        if (link.textContent.trim() === 'Sign in') link.textContent = 'Dashboard';
-                    }
-                    if (href === 'register.html' || href === '/register.html') {
-                        if (link.textContent.trim() === 'Get Started' || link.textContent.trim() === 'Start building free') {
-                            link.href = 'dashboard.html';
-                            link.textContent = 'My Dashboard';
-                        }
-                    }
-                });
-            }
-        }, 100);
-    });
-</script>
 </body>
 </html>

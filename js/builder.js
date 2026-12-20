@@ -1,6 +1,7 @@
 // js/builder.js
-import { TEMPLATES } from './templates-data.js';
-import { DESIGN_PRESETS, FONT_OPTIONS, FONT_STACKS, defaultDesignFor } from './design-presets.js';
+import { TEMPLATES, designForTemplate, relatedTemplates } from './templates-data.js';
+import { findCompany, recommendedTemplatesForCompany, sectorForCompany, applyCompanyToState } from './companies-data.js';
+import { DESIGN_PRESETS, QUICK_LOOKS, FONT_OPTIONS, FONT_STACKS } from './design-presets.js';
 import {
   listResumes, getResume, saveResume, deleteResume, duplicateResume,
   loadDraftData, saveDraftData, loadDesign as loadDesignFromDraft, saveDesign as saveDesignToDraft,
@@ -8,6 +9,13 @@ import {
 } from './storage.js';
 import { anyLocalBanglaAvailable } from './font-check.js';
 import { renderArchetype } from './renderers.js';
+import { hydrateTemplateThumbs } from './template-preview.js';
+import { exportResumePdf } from './pdf-export.js';
+import { seedStateFor, readCachedProfile, applyProfileToState, profileStarterSummary, cleanSkills } from './sample-data.js';
+import { loadAvatar, getCachedUser } from './auth.js';
+import { getMyAccess } from './access.js';
+import { gatedDownload } from './download-gate.js';
+import { quote, taka, SERVICE_CHARGE } from './pricing.js';
 
 /* ============================================================
    0. PARAMS + BOOT
@@ -15,14 +23,50 @@ import { renderArchetype } from './renderers.js';
 const params = new URLSearchParams(location.search);
 const resumeParam = params.get('r');
 const initialResume = resumeParam ? getResume(resumeParam) : null;
+let companyDef = findCompany(params.get('company'));
 
-const templateId = initialResume?.templateId || params.get('t') || TEMPLATES[0].id;
-const template   = TEMPLATES.find(t => t.id === templateId) || TEMPLATES[0];
+let template = TEMPLATES.find(t => t.id === (initialResume?.templateId || params.get('t')))
+  || (companyDef && recommendedTemplatesForCompany(companyDef)[0])
+  || TEMPLATES[0];
 
 let currentResumeId = initialResume?.id || null;
-let pendingName     = initialResume?.name || '';
+let pendingName     = initialResume?.name || (companyDef && !initialResume ? 'CV for ' + companyDef.name : '');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============================================================
+   0b. THEME (same key + attribute as the rest of the site)
+   ============================================================ */
+const rootEl = document.documentElement;
+function applyThemeIcons() {
+  const isDark = rootEl.getAttribute('data-theme') === 'dark';
+  const btn = document.getElementById('builderThemeToggle');
+  if (!btn) return;
+  const sun = btn.querySelector('.ic-sun');
+  const moon = btn.querySelector('.ic-moon');
+  if (sun) sun.style.display = isDark ? 'none' : '';
+  if (moon) moon.style.display = isDark ? '' : 'none';
+}
+function setTheme(theme) {
+  rootEl.setAttribute('data-theme', theme);
+  try { localStorage.setItem('cvnova-theme', theme); } catch (e) {}
+  applyThemeIcons();
+}
+const themeToggleBtn = document.getElementById('builderThemeToggle');
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    setTheme(rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === 'cvnova-theme') {
+    const v = e.newValue;
+    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    rootEl.setAttribute('data-theme', v === 'light' || v === 'dark' ? v : (dark ? 'dark' : 'light'));
+    applyThemeIcons();
+  }
+});
+applyThemeIcons();
 
 /* ============================================================
    1. SECTION DEFINITIONS
@@ -74,7 +118,7 @@ function defaultState() {
   return {
     personal: {
       fullName:'Your Name', title:'Your Job Title',
-      email:'you@email.com', phone:'+880 1XXX',
+      email:'example@email.com', phone:'',
       location:'City, Country', linkedin:'linkedin.com/in/you',
       github:'github.com/you', website:'', photo:null
     },
@@ -128,15 +172,38 @@ function migrate(old) {
 let state, design;
 
 if (initialResume) {
-  state  = migrate(initialResume.data);
-  design = { ...defaultDesignFor(template.category), ...initialResume.design };
-  design.photo = { ...defaultDesignFor(template.category).photo, ...(initialResume.design?.photo || {}) };
+  state = migrate(initialResume.data);
+  const base = designForTemplate(template);
+  design = { ...base, ...(initialResume.design || {}), photo: { ...base.photo, ...(initialResume.design?.photo || {}) } };
+  if (!design.archetype) design.archetype = initialResume.archetype || template.archetype;
 } else {
-  state  = migrate(loadDraftData());
-  design = loadDesignFromDraft(template.id) || defaultDesignFor(template.category);
-  design.photo = { ...defaultDesignFor(template.category).photo, ...(design.photo || {}) };
+  // New resume: reuse the draft for this template, else load the sample CV shown
+  // in the template preview, with the saved profile (name, email, phone…) on top.
+  let draftData = loadDraftData(template.id);
+  if (!draftData && !params.get('t')) draftData = loadDraftData();
+  const profile = readCachedProfile();
+  // A company-targeted CV starts fresh unless the draft is already for that company.
+  const draftCompanyId = draftData && draftData.targetCompany ? draftData.targetCompany.id : '';
+  if (companyDef && draftCompanyId !== companyDef.id) draftData = null;
+  state = draftData ? migrate(draftData) : seedStateFor(template, profile);
+  if (!draftData && companyDef) applyCompanyToState(state, companyDef, profile);
+  if (!draftData) {
+    // Use the profile photo as the default resume photo when available.
+    const u = getCachedUser();
+    const avatar = u ? loadAvatar(u) : '';
+    if (avatar && !state.personal.photo) state.personal.photo = avatar;
+  }
+  const base = designForTemplate(template);
+  const savedDesign = loadDesignFromDraft(template.id);
+  design = savedDesign
+    ? { ...base, ...savedDesign, photo: { ...base.photo, ...(savedDesign.photo || {}) } }
+    : base;
+  if (!design.archetype) design.archetype = template.archetype || 'sidebar-left';
 }
-if (!design.archetype) design.archetype = initialResume?.archetype || template.archetype || 'sidebar-left';
+
+if (!companyDef && state.targetCompany && state.targetCompany.id) {
+  companyDef = findCompany(state.targetCompany.id) || null;
+}
 
 /* ============================================================
    4. SAVE (debounced) + STATUS
@@ -161,7 +228,7 @@ function markSaved() {
 }
 function flushSave() {
   if (!dirty) return;
-  saveDraftData(state);
+  saveDraftData(state, template.id);
   saveDesignToDraft(template.id, design);
   if (currentResumeId) {
     const rec = getResume(currentResumeId);
@@ -247,15 +314,145 @@ function updateHistoryButtons() {
 /* ============================================================
    7. PERSONAL INFO FORM
    ============================================================ */
-['fullName','title','email','phone','location','linkedin','github','website'].forEach(k => {
+const PERSONAL_KEYS = ['fullName','title','email','phone','location','linkedin','github','website'];
+function syncPersonalInputs() {
+  PERSONAL_KEYS.forEach(k => {
+    const el = document.getElementById('p_' + k);
+    if (el) el.value = state.personal[k] || '';
+  });
+}
+syncPersonalInputs();
+PERSONAL_KEYS.forEach(k => {
   const el = document.getElementById('p_' + k);
   if (!el) return;
-  el.value = state.personal[k] || '';
   el.addEventListener('input', () => {
     state.personal[k] = el.value;
     renderPreview(); scheduleSave();
   });
 });
+
+const prefillProfileBtn = document.getElementById('prefillProfileBtn');
+if (prefillProfileBtn) {
+  prefillProfileBtn.addEventListener('click', () => {
+    const profile = readCachedProfile();
+    if (!profile) { toast('Sign in and save your profile first.', 'info'); return; }
+    const beforeSkills = (state.sections.find(s => s.type === 'skills') || {}).content || '';
+    const beforeSummary = (state.sections.find(s => s.type === 'summary') || {}).content || '';
+    const filled = applyProfileToState(state, profile, { onlyEmptySections: true });
+    if (!filled) { toast('Your profile is empty. Add details on the Profile page.', 'info'); return; }
+    const u = getCachedUser();
+    const avatar = u ? loadAvatar(u) : '';
+    if (avatar && !state.personal.photo) state.personal.photo = avatar;
+    // Tell the user when existing text was kept on purpose.
+    const afterSkills = (state.sections.find(s => s.type === 'skills') || {}).content || '';
+    const afterSummary = (state.sections.find(s => s.type === 'summary') || {}).content || '';
+    const kept = [];
+    const targetSkills = cleanSkills(profile.skills);
+    const targetSummary = profileStarterSummary(profile);
+    if (targetSkills && beforeSkills.trim() && afterSkills === beforeSkills && cleanSkills(beforeSkills) !== targetSkills) kept.push('skills');
+    if (targetSummary && beforeSummary.trim() && afterSummary === beforeSummary && beforeSummary.trim() !== targetSummary) kept.push('summary');
+    syncPersonalInputs();
+    renderSectionsForm();
+    renderPreview(); scheduleSave();
+    toast(kept.length ? 'Profile details filled ✓ Your own ' + kept.join(' and ') + ' text was kept.' : 'Filled from your profile ✓', 'success');
+  });
+}
+
+/* ============================================================
+   7b. EASY-GUIDE CHECKLIST + BLANK START
+   ============================================================ */
+function checklistItems() {
+  const p = state.personal || {};
+  const nonEmpty = v => String(v || '').trim().length > 0;
+  const hasSection = (type, check) => state.sections.some(s => s.type === type && s.visible && check(s));
+  return [
+    { id: 'personal', label: 'Name and email', ok: nonEmpty(p.fullName) && nonEmpty(p.email), target: 'personal' },
+    { id: 'summary', label: 'Professional summary', ok: hasSection('summary', s => nonEmpty(s.content)), target: 'summary' },
+    { id: 'experience', label: 'Work experience', ok: hasSection('experience', s => (s.items || []).some(it => nonEmpty(it.role) || nonEmpty(it.company))), target: 'experience' },
+    { id: 'education', label: 'Education', ok: hasSection('education', s => (s.items || []).some(it => nonEmpty(it.degree) || nonEmpty(it.school))), target: 'education' },
+    { id: 'skills', label: 'Skills', ok: hasSection('skills', s => nonEmpty(s.content)), target: 'skills' },
+    { id: 'photo', label: 'Photo (optional)', ok: !!p.photo, target: 'photo', optional: true }
+  ];
+}
+function updateChecklist() {
+  const list = document.getElementById('bcheckList');
+  if (!list) return;
+  const items = checklistItems();
+  const req = items.filter(i => !i.optional);
+  const done = req.filter(i => i.ok).length;
+  const pct = req.length ? Math.round((done / req.length) * 100) : 0;
+  const pctEl = document.getElementById('bcheckPct');
+  const bar = document.getElementById('bcheckBar');
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (bar) bar.style.width = pct + '%';
+  list.innerHTML = items.map(i => `<li class="bcheck-item${i.ok ? ' done' : ''}">
+      <button type="button" data-goto="${i.target}"><span class="bcheck-mark">${i.ok ? '✓' : '○'}</span>${esc(i.label)}</button>
+    </li>`).join('');
+}
+const checklistEl = document.getElementById('builderChecklist');
+if (checklistEl) {
+  checklistEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-goto]');
+    if (!btn) return;
+    const key = btn.dataset.goto;
+    const openDetail = (el) => { const det = el && el.closest('details'); if (det) det.open = true; };
+    if (key === 'personal') {
+      const el = document.getElementById('p_fullName');
+      openDetail(el);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+      return;
+    }
+    if (key === 'photo') {
+      const el = document.getElementById('photoInput');
+      if (!el) return;
+      openDetail(el);
+      const det = el.closest('details');
+      if (det) det.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const card = document.querySelector(`.sec-card[data-type="${key}"]`);
+    if (!card) { toast('Add that section from the list below.', 'info'); return; }
+    openDetail(card);
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('flash');
+    setTimeout(() => card.classList.remove('flash'), 1200);
+  });
+}
+function blankState() {
+  const blank = {
+    personal: { fullName: '', title: '', email: '', phone: '', location: '', linkedin: '', github: '', website: '', photo: state.personal.photo || null },
+    sections: [
+      { id: 'summary', type: 'summary', title: 'Professional Summary', visible: true, column: 'main', content: '' },
+      { id: 'experience', type: 'experience', title: 'Work Experience', visible: true, column: 'main', items: [{ role: '', company: '', location: '', dates: '', bullets: '' }] },
+      { id: 'education', type: 'education', title: 'Education', visible: true, column: 'main', items: [{ degree: '', school: '', location: '', dates: '', details: '' }] },
+      { id: 'skills', type: 'skills', title: 'Skills', visible: true, column: 'sidebar', content: '' }
+    ]
+  };
+  const profile = readCachedProfile();
+  if (profile) applyProfileToState(blank, profile);
+  const u = getCachedUser();
+  const avatar = u ? loadAvatar(u) : '';
+  if (avatar && !blank.personal.photo) blank.personal.photo = avatar;
+  return blank;
+}
+const startBlankBtn = document.getElementById('startBlankBtn');
+if (startBlankBtn) {
+  startBlankBtn.addEventListener('click', () => {
+    if (!confirm('Clear the example text and start with empty sections? Your profile details (name, contact, skills) will be filled in.')) return;
+    state = blankState();
+    syncPersonalInputs();
+    renderSectionsForm();
+    renderPreview();
+    scheduleSave();
+    toast('Started from scratch — fill in your details', 'success');
+  });
+}
+const finishStyleBtn = document.getElementById('finishStyleBtn');
+if (finishStyleBtn) finishStyleBtn.addEventListener('click', () => document.getElementById('customizeBtn')?.click());
+const finishPreviewBtn = document.getElementById('finishPreviewBtn');
+if (finishPreviewBtn) finishPreviewBtn.addEventListener('click', () => document.querySelector('.builder-preview-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+const finishDownloadBtn = document.getElementById('finishDownloadBtn');
+if (finishDownloadBtn) finishDownloadBtn.addEventListener('click', () => document.getElementById('downloadBtn')?.click());
 
 /* ============================================================
    8. PHOTO UPLOAD
@@ -529,6 +726,16 @@ function renderPreview() {
   if (!host) return;
   host.innerHTML = renderArchetype(design.archetype || template.archetype, state, design, template);
   applyDesign();
+  updateChecklist();
+  updatePriceNote();
+}
+
+/* Live price note: template price + ৳5 service charge = total payable by bKash. */
+function updatePriceNote() {
+  const el = document.getElementById('finishPrice');
+  if (!el) return;
+  const q = quote(template, design);
+  el.innerHTML = `Design ${taka(q.price)} + service charge ${taka(q.service)} = <strong>${taka(q.total)}</strong>. Pay by bKash before download.`;
 }
 
 /* ============================================================
@@ -612,6 +819,35 @@ function applyPreset(id) {
   design.muted = p.muted; design.accent = p.accent; design.canvas = p.canvas;
   design.preset = id;
   pushHistory(); syncDesignUI(); renderPreview(); scheduleSave();
+}
+function renderQuickLooks() {
+  const grid = document.getElementById('quickLookGrid'); if (!grid) return;
+  grid.innerHTML = QUICK_LOOKS.map(l => `
+    <button type="button" class="dp-look" data-look="${l.id}" title="${l.name}">
+      <span class="dp-look-swatches">${l.swatches.map(c => `<span style="background:${c}"></span>`).join('')}</span>
+      <span class="dp-look-name">${l.name}</span>
+    </button>`).join('');
+  grid.querySelectorAll('.dp-look').forEach(b => {
+    b.addEventListener('click', () => applyQuickLook(b.dataset.look));
+  });
+  updateQuickLookActive();
+}
+function applyQuickLook(id) {
+  const l = QUICK_LOOKS.find(x => x.id === id); if (!l) return;
+  Object.assign(design, l.colors, {
+    font: l.font, headingCase: l.headingCase, layout: l.layout,
+    divider: l.divider, archetype: l.archetype, preset: 'custom'
+  });
+  if (l.photo) design.photo = { ...design.photo, ...l.photo };
+  pushHistory(); syncDesignUI(); renderPreview(); scheduleSave();
+  toast(l.name + ' style applied ✓', 'success');
+}
+function updateQuickLookActive() {
+  const cur = QUICK_LOOKS.find(l =>
+    l.colors.accent === design.accent && l.colors.bg === design.bg &&
+    l.font === design.font && l.archetype === design.archetype);
+  document.querySelectorAll('.dp-look').forEach(b =>
+    b.classList.toggle('active', !!cur && b.dataset.look === cur.id));
 }
 function renderColorRows() {
   const host = document.getElementById('colorRows'); if (!host) return;
@@ -816,11 +1052,10 @@ function syncDesignUI() {
     if (el) el.value = design[s.key];
     if (val) val.textContent = s.fmt(design[s.key]);
   });
-  updatePresetActive(); updateLayoutUI(); updatePhotoUI();
+  updatePresetActive(); updateLayoutUI(); updatePhotoUI(); updateQuickLookActive();
 }
 function resetDesign() {
-  design = defaultDesignFor(template.category);
-  design.archetype = template.archetype || 'sidebar-left';
+  design = designForTemplate(template);
   pushHistory(); syncDesignUI(); renderPreview(); scheduleSave();
 }
 function surpriseDesign() {
@@ -947,7 +1182,7 @@ document.addEventListener('click', (e) => {
 });
 if (newResumeBtn) {
   newResumeBtn.addEventListener('click', () => {
-    location.href = 'templates.html';
+    location.href = 'templates';
   });
 }
 if (resumesList) {
@@ -985,7 +1220,7 @@ if (resumesList) {
         return;
       }
     }
-    location.href = 'builder.html?r=' + encodeURIComponent(id);
+    location.href = 'builder?r=' + encodeURIComponent(id);
   });
 }
 
@@ -1038,7 +1273,7 @@ if (importFile) {
       const res = importJSON(obj);
       if (obj.kind === 'cvnova-resume' && obj.resume) {
         toast('Resume imported ✓', 'success');
-        setTimeout(() => { location.href = 'builder.html?r=' + encodeURIComponent(obj.resume.id); }, 500);
+        setTimeout(() => { location.href = 'builder?r=' + encodeURIComponent(obj.resume.id); }, 500);
       } else {
         toast(`Imported ${res.added + res.replaced} resumes ✓`, 'success');
         setTimeout(() => location.reload(), 500);
@@ -1106,28 +1341,235 @@ if (applyAllConfirm) {
 /* ============================================================
    17. PDF + SWITCH TEMPLATE
    ============================================================ */
+/* ---- Access state: blocked users cannot use the builder; restricted users cannot download ---- */
+let builderAccessTimer = null;
+let builderAccessPoll = null;
+
+function scheduleBuilderAccessCheck(access) {
+  if (builderAccessTimer) { clearTimeout(builderAccessTimer); builderAccessTimer = null; }
+  if (builderAccessPoll) { clearInterval(builderAccessPoll); builderAccessPoll = null; }
+  if (!access || access.unavailable || access.not_setup || !access.authenticated) return;
+  builderAccessPoll = setInterval(() => {
+    if (!document.hidden) refreshBuilderAccess();
+  }, 25000);
+  if (access.status === 'blocked' && access.blocked_until) {
+    const ms = new Date(access.blocked_until).getTime() - Date.now();
+    if (ms > 0 && ms < 2147000000) builderAccessTimer = setTimeout(refreshBuilderAccess, ms + 1200);
+  }
+}
+
+function applyBuilderAccess(access) {
+  let banner = document.getElementById('builderAccessBanner');
+  let overlay = document.getElementById('builderBlockedOverlay');
+  const status = access && access.status;
+
+  if (!access || access.unavailable || access.not_setup) {
+    if (banner) banner.remove();
+    if (overlay) overlay.remove();
+    scheduleBuilderAccessCheck(null);
+    return;
+  }
+
+  if (status === 'blocked') {
+    if (banner) banner.remove();
+    if (overlay) overlay.remove();
+    overlay = document.createElement('div');
+    overlay.id = 'builderBlockedOverlay';
+    overlay.className = 'builder-blocked-overlay';
+    const untilTxt = access.blocked_until
+      ? new Date(access.blocked_until).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+      : '';
+    const untilLine = access.blocked_until
+      ? `Resume editing and downloads are disabled until <strong>${esc(untilTxt)}</strong>. The block lifts automatically at that time.`
+      : 'Resume editing and downloads are disabled. Contact the admin to unblock your account.';
+    overlay.innerHTML = `<div class="builder-blocked-card" role="alertdialog" aria-modal="true" aria-labelledby="builderBlockedTitle">
+      <div class="bb-ico" aria-hidden="true">⛔</div>
+      <h2 id="builderBlockedTitle">Your account is blocked</h2>
+      <p>${untilLine}</p>
+      ${access.reason ? `<p class="bb-reason">Reason: ${esc(access.reason)}</p>` : ''}
+      <p class="bb-hint">This page checks your status automatically. You can also check again.</p>
+      <div class="bb-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="builderAccessRecheck">Check again</button>
+        <a class="btn btn-secondary btn-sm" href="dashboard">Go to dashboard</a>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    const recheck = overlay.querySelector('#builderAccessRecheck');
+    if (recheck) {
+      recheck.addEventListener('click', () => {
+        recheck.disabled = true;
+        recheck.textContent = 'Checking…';
+        refreshBuilderAccess();
+      });
+    }
+  } else if (status === 'restricted') {
+    if (overlay) overlay.remove();
+    if (banner) banner.remove();
+    banner = document.createElement('div');
+    banner.id = 'builderAccessBanner';
+    banner.className = 'access-banner restricted builder-access-banner';
+    banner.setAttribute('role', 'status');
+    banner.innerHTML = `<div class="access-banner-inner"><span class="access-banner-ico" aria-hidden="true">🚫</span><div class="access-banner-text"><strong>Your account is restricted.</strong> Resume download is disabled. You can still edit your resume.${access.reason ? ` <span class="access-banner-reason">Reason: ${esc(access.reason)}</span>` : ''}</div></div>`;
+    document.body.appendChild(banner);
+  } else {
+    if (banner) banner.remove();
+    if (overlay) overlay.remove();
+  }
+
+  scheduleBuilderAccessCheck(access);
+}
+
+async function refreshBuilderAccess() {
+  try {
+    const access = await getMyAccess({ force: true });
+    applyBuilderAccess(access);
+  } catch (e) {}
+}
+refreshBuilderAccess();
+
 document.getElementById('downloadBtn').addEventListener('click', () => {
   flushSave();
-  window.print();
+  const payload = {
+    data: state, design, templateId: template.id,
+    archetype: design.archetype || template.archetype,
+    name: pendingName || (template.name + ' resume')
+  };
+  const nameInput = document.getElementById('resumeName');
+  const resumeName = pendingName || (nameInput && nameInput.value.trim()) ||
+    ((state.personal && state.personal.fullName) ? state.personal.fullName + ' - Resume' : 'Resume');
+  gatedDownload({
+    resumeName,
+    templateName: template.name,
+    templateId: template.id,
+    design: {
+      archetype: design.archetype || template.archetype,
+      font: design.font || '',
+      photoShow: !!(design.photo && design.photo.show),
+      extraSections: 0
+    },
+    quote: quote(template, design),
+    onApproved: () => {
+      toast('Approved — opening A4 PDF…', 'success');
+      exportResumePdf(payload);
+    }
+  });
 });
 
-const switchModal = document.getElementById('switchModal');
-document.getElementById('switchTemplateBtn').addEventListener('click', () => {
-  const tTags = new Set(template.tags);
-  const related = TEMPLATES
-    .filter(t => t.id !== template.id)
-    .map(t => ({ t, score: t.tags.filter(x => tTags.has(x)).length + (t.category === template.category ? 2 : 0) }))
-    .sort((a,b) => b.score - a.score).slice(0, 8).map(x => x.t);
-  document.getElementById('switchGrid').innerHTML = related.map(t => `
-    <a class="template-card ${t.styleClass}" href="builder.html?t=${t.id}">
-      <div class="template-preview">
-        <span class="badge">${t.categoryLabel}</span>
-        <div class="ttl">Your Name</div><div class="ttl-emph"></div>
-        <div class="ln gradient w-full"></div><div class="ln short"></div>
+/* ---------- Mobile edit / live preview toggle ---------- */
+const mobileViewToggle = document.getElementById('mobileViewToggle');
+if (mobileViewToggle) {
+  mobileViewToggle.addEventListener('click', () => {
+    const wrap = document.querySelector('.builder-wrap');
+    const on = wrap.classList.toggle('preview-mode');
+    mobileViewToggle.textContent = on ? '✎ Edit CV' : '👁 Live preview';
+    if (on) {
+      const pv = document.querySelector('.builder-preview-wrap');
+      if (pv) pv.scrollIntoView({ block: 'start' });
+    } else {
+      const form = document.querySelector('.builder-form');
+      if (form) form.scrollIntoView({ block: 'start' });
+    }
+  });
+}
+
+/* ---------- Target company banner ---------- */
+const companyBanner = document.getElementById('companyBanner');
+
+function renderCompanyBanner() {
+  if (!companyBanner) return;
+  if (!companyDef) { companyBanner.hidden = true; companyBanner.innerHTML = ''; return; }
+  const g = sectorForCompany(companyDef);
+  const recs = recommendedTemplatesForCompany(companyDef);
+  companyBanner.hidden = false;
+  companyBanner.innerHTML = `
+    <div class="cb-text">
+      <span class="cb-ico" aria-hidden="true">🎯</span>
+      <div>
+        <strong>CV for ${esc(companyDef.name)}</strong>
+        <span>${esc(companyDef.industry)} · ${esc(companyDef.hq)} · Suggested roles: ${esc(g.roles.join(', '))}. Title, summary and skills are tuned for this company — edit any line.</span>
       </div>
-      <div class="template-info"><div><div class="name">${t.name}</div><div class="cat">${t.categoryLabel}</div></div></div>
-    </a>`).join('');
+    </div>
+    <div class="cb-actions">
+      <span class="cb-label">Recommended templates</span>
+      ${recs.map(t => `<button type="button" class="cb-tpl${t.id === template.id ? ' active' : ''}" data-company-tpl="${esc(t.id)}">${esc(t.name)}</button>`).join('')}
+      <a class="cb-link" href="companies">Change company</a>
+    </div>`;
+}
+
+if (companyBanner) {
+  companyBanner.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-company-tpl]');
+    if (btn) applyTemplateSwitch(btn.dataset.companyTpl);
+  });
+}
+
+const switchModal = document.getElementById('switchModal');
+const switchGrid = document.getElementById('switchGrid');
+
+document.getElementById('switchTemplateBtn').addEventListener('click', () => {
+  const curNameEl = document.getElementById('switchCurrentName');
+  if (curNameEl) curNameEl.textContent = template.name;
+  const related = relatedTemplates(template, 12);
+  switchGrid.innerHTML = related.map(t => `
+    <article class="template-card" data-switch-tpl="${t.id}" tabindex="0" role="button" aria-label="Switch to ${t.name}">
+      <div class="tpl-thumb" data-tpl-id="${t.id}">
+        <span class="tpl-live-badge">Related</span>
+        <span class="tpl-zoom-hint">Click to use this style</span>
+      </div>
+      <div class="template-info">
+        <div><div class="name">${t.name}</div><div class="cat">${t.categoryLabel}</div></div>
+        <span class="tpl-pop">★ ${t.popularity}</span>
+      </div>
+    </article>`).join('');
   switchModal.classList.add('open');
+  requestAnimationFrame(() => hydrateTemplateThumbs(switchGrid));
+});
+
+function updateTemplateLabels() {
+  const tplNameEl = document.getElementById('builderTemplateName');
+  if (tplNameEl) tplNameEl.textContent = template.name + ' · ' + template.categoryLabel;
+  renderResumeName();
+}
+
+function applyTemplateSwitch(id) {
+  const nt = TEMPLATES.find(t => t.id === id);
+  if (!nt) return;
+  if (nt.id === template.id) { switchModal.classList.remove('open'); return; }
+  template = nt;
+  design = designForTemplate(template);
+  pushHistory(); syncDesignUI(); renderPreview(); scheduleSave();
+  updateTemplateLabels();
+  renderCompanyBanner();
+  if (currentResumeId) {
+    const rec = getResume(currentResumeId);
+    if (rec) {
+      rec.templateId = template.id;
+      rec.category = template.category;
+      rec.archetype = design.archetype;
+      rec.design = design;
+      rec.data = state;
+      saveResume(rec);
+    }
+  }
+  const url = new URL(location.href);
+  url.searchParams.delete('t');
+  if (currentResumeId) url.searchParams.set('r', currentResumeId);
+  else url.searchParams.set('t', template.id);
+  history.replaceState(null, '', url);
+  switchModal.classList.remove('open');
+  toast(`Switched to ${template.name} — your data is kept ✓`, 'success');
+}
+
+switchGrid.addEventListener('click', e => {
+  const card = e.target.closest('[data-switch-tpl]');
+  if (card) applyTemplateSwitch(card.dataset.switchTpl);
+});
+switchGrid.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('[data-switch-tpl]');
+  if (!card || e.target !== card) return;
+  e.preventDefault();
+  applyTemplateSwitch(card.dataset.switchTpl);
 });
 switchModal.addEventListener('click', e => {
   if (e.target === switchModal || e.target.closest('[data-close]')) switchModal.classList.remove('open');
@@ -1158,11 +1600,10 @@ document.addEventListener('keydown', e => {
 /* ============================================================
    19. INIT
    ============================================================ */
-const tplNameEl = document.getElementById('builderTemplateName');
-if (tplNameEl) tplNameEl.textContent = template.name + ' · ' + template.categoryLabel;
-
-renderResumeName();
+updateTemplateLabels();
+renderCompanyBanner();
 renderSectionsForm();
+renderQuickLooks();
 renderPresets();
 renderColorRows();
 renderFontSelect();

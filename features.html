@@ -82,7 +82,7 @@
     <section class="page-header">
         <div class="container">
             <nav class="breadcrumb">
-                <a href="/index">Home</a> <span>›</span> <span>Features</span>
+                <a href="./">Home</a> <span>›</span> <span>Features</span>
             </nav>
             <span class="eyebrow">Product tour</span>
             <h1 class="mt-4">Every feature you need, <span class="gradient-text">none you don't</span></h1>
@@ -199,39 +199,14 @@
             <div class="cta-band">
                 <h2>Enough reading. Time to build.</h2>
                 <p>Spin up your free CVNova account and see why people stick with us.</p>
-                <a href="/register" class="btn btn-primary btn-lg">Get started free →</a>
+                <a href="register" class="btn btn-primary btn-lg">Get started free →</a>
             </div>
         </div>
     </section>
 
     <script src="js/main.js"></script>
     <script src="js/polish.js"></script>
-    <script>CVNova.init('features.html');</script>
+    <script>CVNova.init('features');</script>
 
-    <script type="module">
-        import { getCurrentUser } from './js/auth.js';
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(async () => {
-                const user = await getCurrentUser();
-                if (user) {
-                    document.querySelectorAll('a').forEach(link => {
-                        const href = link.getAttribute('href');
-                        
-                        if (href === 'login.html' || href === '/login.html') {
-                            link.href = 'dashboard.html';
-                            if (link.textContent.trim() === 'Sign in') link.textContent = 'Dashboard';
-                        }
-                        if (href === 'register.html' || href === '/register.html') {
-                            if (link.textContent.trim() === 'Get Started' || link.textContent.trim() === 'Start building free') {
-                                link.href = 'dashboard.html';
-                                link.textContent = 'My Dashboard';
-                            }
-                        }
-                    });
-                }
-            }, 100);
-        });
-    </script>
-</body>
+    </body>
 </html>

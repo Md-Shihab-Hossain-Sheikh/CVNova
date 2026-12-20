@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Profile — CVNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/account.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem('cvnova-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || ((!t || t === 'system') && dark)) document.documentElement.setAttribute('data-theme', 'dark');
+        else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (t === 'system' && !dark) document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+})();
+</script>
+</head>
+<body class="page-app page-profile">
+
+<main class="app-wrap" id="appMain">
+
+    <div class="app-head">
+        <div>
+            <h1>My profile</h1>
+            <p>Your professional details. They fill your new resumes and appear in the sidebar.</p>
+        </div>
+        <div class="app-head-actions">
+            <a href="dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+            <a href="settings" class="btn btn-secondary btn-sm">Settings</a>
+        </div>
+    </div>
+
+    <div class="app-layout">
+
+        <!-- Summary -->
+        <aside class="app-card profile-summary">
+            <div class="profile-avatar-wrap">
+                <div class="profile-avatar" id="profileAvatar">U</div>
+                <label class="avatar-upload-btn" for="avatarFile" title="Change photo" aria-label="Change photo">📷</label>
+                <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" hidden />
+            </div>
+            <div class="avatar-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="avatarPickBtn">Change photo</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="avatarRemoveBtn" hidden>Remove</button>
+            </div>
+            <div class="p-name" id="profileName">—</div>
+            <div class="p-headline" id="profileHeadline">No headline yet</div>
+            <span class="p-mail" id="profileEmail"></span>
+
+            <div class="profile-strength" id="profileStrength">
+                <div class="ps-head">
+                    <span>Profile strength</span>
+                    <strong id="strengthPct">0%</strong>
+                </div>
+                <div class="ps-bar"><span id="strengthBar"></span></div>
+                <div class="ps-hint" id="strengthHint"></div>
+            </div>
+
+            <div class="profile-facts">
+                <div>Member since: <strong id="profileJoined">—</strong></div>
+                <div>Saved resumes: <strong id="profileResumes">0</strong></div>
+                <div>Experience: <strong id="profileLevelFact">Not set</strong></div>
+            </div>
+            <div class="profile-links">
+                <a href="templates" class="btn btn-primary btn-sm">New resume</a>
+                <a href="builder" class="btn btn-secondary btn-sm">Open builder</a>
+            </div>
+        </aside>
+
+        <!-- Edit form -->
+        <form id="profileForm" class="profile-main" novalidate>
+            <div class="app-msg" id="profileMsg" role="alert" aria-live="polite"></div>
+
+            <section class="app-card">
+                <h2>Personal details</h2>
+                <p class="card-sub">Saved to your account, so your details stay with you on every device.</p>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="fullName">Full name <span class="req">*</span></label>
+                        <input type="text" id="fullName" autocomplete="name" placeholder="e.g. Shihab Hossain" required />
+                    </div>
+                    <div class="field">
+                        <label for="headline">Professional headline</label>
+                        <input type="text" id="headline" placeholder="e.g. Full Stack Developer" maxlength="80" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" readonly />
+                        <span class="hint">Your sign-in email cannot be changed here.</span>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone</label>
+                        <input type="tel" id="phone" autocomplete="tel" placeholder="+880 1XXX XXXXXX" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" autocomplete="address-level2" placeholder="e.g. Dhaka, Bangladesh" />
+                </div>
+            </section>
+
+            <section class="app-card">
+                <h2>Professional details</h2>
+                <p class="card-sub">Used in every new resume: your key skills fill the Skills section, and your bio or experience level sets the starter summary.</p>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="level">Experience level</label>
+                        <select id="level">
+                            <option value="">Select your level</option>
+                            <option value="Student">Student / Fresher</option>
+                            <option value="Entry level">Entry level (0–2 years)</option>
+                            <option value="Mid level">Mid level (3–5 years)</option>
+                            <option value="Senior">Senior (6–10 years)</option>
+                            <option value="Executive">Executive (10+ years)</option>
+                        </select>
+                        <span class="hint">Sets the starter summary in a new resume.</span>
+                    </div>
+                    <div class="field">
+                        <label for="skills">Key skills</label>
+                        <input type="text" id="skills" placeholder="e.g. JavaScript, React, SQL, Communication" maxlength="200" />
+                        <span class="hint">Separate each skill with a comma. These fill the Skills section in a new resume.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-card">
+                <h2>Online presence &amp; bio</h2>
+                <p class="card-sub">Add your links and a short summary so recruiters know you quickly.</p>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="linkedin">LinkedIn profile</label>
+                        <input type="url" id="linkedin" placeholder="https://linkedin.com/in/username" />
+                    </div>
+                    <div class="field">
+                        <label for="website">Portfolio / website</label>
+                        <input type="url" id="website" placeholder="https://yourportfolio.com" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="bio">Short bio</label>
+                    <textarea id="bio" rows="4" maxlength="400" placeholder="Two lines about your experience and what role you are looking for."></textarea>
+                    <span class="hint char-hint"><span id="bioCount">0</span>/400 characters</span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">Save changes</button>
+                    <button type="button" class="btn btn-secondary" id="resetProfileBtn">Reset</button>
+                </div>
+            </section>
+        </form>
+    </div>
+</main>
+
+<div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('profile');</script>
+<script type="module">
+    import { checkSession, getCachedUser, loadProfile, updateProfile, loadAvatar, saveAvatar, authErrorMessage } from './js/auth.js';
+    import { countResumes } from './js/storage.js';
+
+    const $ = (id) => document.getElementById(id);
+    let user = null;
+    let toastTimer = null;
+
+    function toast(msg, type = '') {
+        const el = $('appToast');
+        el.textContent = msg;
+        el.className = 'app-toast show' + (type === 'error' ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+    function setMsg(text, type) {
+        const el = $('profileMsg');
+        el.textContent = text || '';
+        el.className = 'app-msg' + (text ? ' show ' + (type || 'success') : '');
+    }
+    function initials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return 'U';
+        return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+    }
+
+    function fillForm(p) {
+        $('fullName').value = p.fullName || '';
+        $('headline').value = p.headline || '';
+        $('email').value = p.email || '';
+        $('phone').value = p.phone || '';
+        $('location').value = p.location || '';
+        $('level').value = p.level || '';
+        $('skills').value = p.skills || '';
+        $('linkedin').value = p.linkedin || '';
+        $('website').value = p.website || '';
+        $('bio').value = p.bio || '';
+        $('bioCount').textContent = ($('bio').value || '').length;
+    }
+
+    function renderAvatar(name) {
+        const box = $('profileAvatar');
+        const avatar = user ? loadAvatar(user) : '';
+        if (avatar) {
+            box.innerHTML = `<img src="${avatar}" alt="Profile photo" />`;
+            box.classList.add('has-photo');
+        } else {
+            box.textContent = initials(name);
+            box.classList.remove('has-photo');
+        }
+        const removeBtn = $('avatarRemoveBtn');
+        if (removeBtn) removeBtn.hidden = !avatar;
+    }
+
+    function readForm() {
+        return {
+            fullName: $('fullName').value.trim(),
+            headline: $('headline').value.trim(),
+            phone: $('phone').value.trim(),
+            location: $('location').value.trim(),
+            level: $('level').value,
+            skills: $('skills').value.trim(),
+            linkedin: $('linkedin').value.trim(),
+            website: $('website').value.trim(),
+            bio: $('bio').value.trim()
+        };
+    }
+
+    function renderCompleteness(p) {
+        const checks = [
+            { ok: !!p.fullName, w: 15, label: 'full name' },
+            { ok: !!p.headline, w: 15, label: 'professional headline' },
+            { ok: !!p.phone, w: 10, label: 'phone number' },
+            { ok: !!p.location, w: 10, label: 'location' },
+            { ok: !!p.level, w: 10, label: 'experience level' },
+            { ok: !!p.skills, w: 15, label: 'key skills' },
+            { ok: !!(p.linkedin || p.website), w: 10, label: 'LinkedIn or website' },
+            { ok: !!p.bio, w: 15, label: 'short bio' }
+        ];
+        const pct = checks.reduce((s, c) => s + (c.ok ? c.w : 0), 0);
+        $('strengthPct').textContent = pct + '%';
+        $('strengthBar').style.width = pct + '%';
+        $('strengthBar').classList.toggle('full', pct >= 100);
+        const missing = checks.filter(c => !c.ok).map(c => c.label);
+        $('strengthHint').textContent = !missing.length
+            ? 'Great — your profile is complete.'
+            : 'Add your ' + missing.slice(0, 2).join(' and ') + (missing.length > 2 ? ` (${missing.length - 2} more)` : '') + '.';
+        $('profileLevelFact').textContent = p.level || 'Not set';
+    }
+
+    function renderSummary(p) {
+        $('profileName').textContent = p.fullName || 'Unnamed user';
+        $('profileHeadline').textContent = p.headline || 'No headline yet';
+        $('profileEmail').textContent = p.email || '';
+        renderAvatar(p.fullName || p.email);
+        renderCompleteness(p);
+    }
+
+    function renderJoined() {
+        const joined = user && user.created_at ? new Date(user.created_at) : null;
+        $('profileJoined').textContent = joined && !isNaN(joined)
+            ? joined.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+            : '—';
+        $('profileResumes').textContent = countResumes();
+    }
+
+    // ---- Live character counter + completeness preview ----
+    $('bio').addEventListener('input', () => { $('bioCount').textContent = $('bio').value.length; });
+    $('profileForm').addEventListener('input', () => {
+        renderCompleteness({ ...readForm(), email: $('email').value });
+    });
+    $('level').addEventListener('change', () => {
+        renderCompleteness({ ...readForm(), email: $('email').value });
+    });
+
+    // ---- Avatar upload / remove (saved in this browser) ----
+    function fileToAvatar(file) {
+        return new Promise((resolve, reject) => {
+            if (!file || !/^image\//.test(file.type)) { reject(new Error('not-image')); return; }
+            if (file.size > 8 * 1024 * 1024) { reject(new Error('too-big')); return; }
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const S = 220;
+                    const c = document.createElement('canvas');
+                    c.width = S; c.height = S;
+                    const ctx = c.getContext('2d');
+                    const min = Math.min(img.width, img.height);
+                    ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, S, S);
+                    URL.revokeObjectURL(url);
+                    resolve(c.toDataURL('image/jpeg', 0.85));
+                } catch (e) { URL.revokeObjectURL(url); reject(e); }
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad-image')); };
+            img.src = url;
+        });
+    }
+
+    async function onAvatarPicked(e) {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file || !user) return;
+        try {
+            const dataUrl = await fileToAvatar(file);
+            saveAvatar(user, dataUrl);
+            renderAvatar(loadProfile(user).fullName);
+            window.dispatchEvent(new CustomEvent('cvnova:profile-updated'));
+            toast('Profile photo updated');
+        } catch (err) {
+            toast(err.message === 'too-big' ? 'Photo is too large. Choose one under 8 MB.' : 'Could not read that image.', 'error');
+        }
+    }
+    $('avatarPickBtn').addEventListener('click', () => $('avatarFile').click());
+    $('avatarFile').addEventListener('change', onAvatarPicked);
+    $('avatarRemoveBtn').addEventListener('click', () => {
+        if (!user) return;
+        saveAvatar(user, '');
+        renderAvatar(loadProfile(user).fullName);
+        window.dispatchEvent(new CustomEvent('cvnova:profile-updated'));
+        toast('Photo removed');
+    });
+
+    // ---- Save / reset ----
+    $('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setMsg('');
+        const data = readForm();
+        if (!data.fullName) { setMsg('Please enter your full name.', 'error'); $('fullName').focus(); return; }
+        for (const [key, label] of [['linkedin', 'LinkedIn'], ['website', 'Website']]) {
+            if (data[key] && !/^https?:\/\//i.test(data[key])) {
+                setMsg(`${label} link must start with https://`, 'error');
+                $(key).focus();
+                return;
+            }
+        }
+
+        const btn = $('saveProfileBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+        try {
+            const res = await updateProfile(user, data);
+            if (res.error) {
+                setMsg(authErrorMessage(res.error.message), 'error');
+            } else {
+                if (res.data && res.data.user) user = res.data.user;
+                const fresh = loadProfile(user);
+                renderSummary(fresh);
+                fillForm(fresh);
+                setMsg('Profile saved.', 'success');
+                toast('Profile saved');
+                window.dispatchEvent(new CustomEvent('cvnova:auth-changed', { detail: { user } }));
+            }
+        } catch (err) {
+            setMsg(authErrorMessage(err && err.message), 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Save changes';
+        }
+    });
+
+    $('resetProfileBtn').addEventListener('click', () => {
+        fillForm(loadProfile(user));
+        renderCompleteness(loadProfile(user));
+        setMsg('');
+    });
+
+    // ---- Boot: show immediately from cache, then confirm with Supabase ----
+    let rendered = false;
+    function renderAll() {
+        const p = loadProfile(user);
+        fillForm(p);
+        renderSummary(p);
+        renderJoined();
+        rendered = true;
+    }
+
+    const cached = getCachedUser();
+    if (cached) { user = cached; renderAll(); }
+
+    (async () => {
+        try {
+            const session = await checkSession();
+            if (!session) return;
+            user = session.user;
+            if (!rendered) {
+                renderAll();
+            } else {
+                const p = loadProfile(user);
+                renderSummary(p);
+                renderJoined();
+            }
+        } catch (err) {
+            if (!rendered) window.location.href = 'login';
+        }
+    })();
+</script>
+</body>
+</html>

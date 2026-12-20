@@ -15,7 +15,7 @@
 
 <section class="page-header">
     <div class="container">
-        <nav class="breadcrumb"><a href="index.html">Home</a> <span>›</span> <span>About</span></nav>
+        <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>About</span></nav>
         <span class="eyebrow">About us</span>
         <h1 class="mt-4">We exist because <span class="gradient-text">a great CV changes everything</span></h1>
         <p>CVNova is on a mission to give every job-seeker — no matter their background — a world-class resume and an honest shot at their dream role.</p>
@@ -82,7 +82,7 @@
         <div class="stats-band">
             <div class="stats-grid">
                 <div><div class="stat-num">12,400+</div><div class="stat-label">Active job-seekers</div></div>
-                <div><div class="stat-num">52</div><div class="stat-label">Distinct unique templates</div></div>
+                <div><div class="stat-num">100</div><div class="stat-label">Distinct unique templates</div></div>
                 <div><div class="stat-num">8</div><div class="stat-label">AI assistants</div></div>
                 <div><div class="stat-num">94%</div><div class="stat-label">Avg. ATS score boost</div></div>
                 <div><div class="stat-num">2</div><div class="stat-label">Languages supported natively</div></div>
@@ -122,39 +122,14 @@
         <div class="cta-band">
             <h2>Ready to write your next chapter?</h2>
             <p>Join the thousands of job-seekers using CVNova to land interviews. There's no time like the present.</p>
-            <a href="/register." class="btn btn-primary btn-lg">Build your resume →</a>
+            <a href="register" class="btn btn-primary btn-lg">Build your resume →</a>
         </div>
     </div>
 </section>
 
 <script src="js/main.js"></script>
 <script src="js/polish.js"></script>
-<script>CVNova.init('about.html');</script>
+<script>CVNova.init('about');</script>
 
-<script type="module">
-    import { getCurrentUser } from './js/auth.js';
-    
-    document.addEventListener('DOMContentLoaded', () => {
-        setTimeout(async () => {
-            const user = await getCurrentUser();
-            if (user) {
-                document.querySelectorAll('a').forEach(link => {
-                    const href = link.getAttribute('href');
-                    
-                    if (href === 'login.html' || href === '/login.html') {
-                        link.href = 'dashboard.html';
-                        if (link.textContent.trim() === 'Sign in') link.textContent = 'Dashboard';
-                    }
-                    if (href === 'register.html' || href === '/register.html') {
-                        if (link.textContent.trim() === 'Get Started' || link.textContent.trim() === 'Start building free') {
-                            link.href = 'dashboard.html';
-                            link.textContent = 'My Dashboard';
-                        }
-                    }
-                });
-            }
-        }, 100);
-    });
-</script>
 </body>
 </html>

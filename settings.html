@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Settings — CVNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/account.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem('cvnova-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || ((!t || t === 'system') && dark)) document.documentElement.setAttribute('data-theme', 'dark');
+        else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (t === 'system' && !dark) document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+})();
+</script>
+</head>
+<body class="page-app page-settings">
+
+<main class="app-wrap" id="appMain">
+
+    <div class="app-head">
+        <div>
+            <h1>Settings</h1>
+            <p>Manage appearance, account security and your saved data.</p>
+        </div>
+        <div class="app-head-actions">
+            <a href="dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+            <a href="profile" class="btn btn-secondary btn-sm">Profile</a>
+        </div>
+    </div>
+
+    <nav class="settings-nav" aria-label="Settings sections">
+        <a href="#appearance">🎨 Appearance</a>
+        <a href="#account">👤 Account</a>
+        <a href="#security">🔐 Security</a>
+        <a href="#data">💾 Data &amp; backup</a>
+    </nav>
+
+    <!-- Appearance -->
+    <section class="app-card" id="appearance" aria-labelledby="appearanceHeading">
+        <h2 id="appearanceHeading">Appearance</h2>
+        <p class="card-sub">Choose the theme. It is saved in this browser and used on every page.</p>
+        <div class="theme-picker" role="group" aria-label="Theme">
+            <button type="button" class="theme-option" data-set-theme="light">
+                <span class="theme-swatch light" aria-hidden="true"></span> Light
+            </button>
+            <button type="button" class="theme-option" data-set-theme="dark">
+                <span class="theme-swatch dark" aria-hidden="true"></span> Dark
+            </button>
+            <button type="button" class="theme-option" data-set-theme="system">
+                <span class="theme-swatch system" aria-hidden="true"></span> System
+            </button>
+        </div>
+        <p class="settings-hint">System follows the light or dark setting of your phone or computer.</p>
+    </section>
+
+    <!-- Account -->
+    <section class="app-card" id="account" aria-labelledby="accountHeading">
+        <h2 id="accountHeading">Account</h2>
+        <p class="card-sub">Your sign-in email and account details.</p>
+
+        <div class="form-row">
+            <div class="field">
+                <label for="accountEmail">Email address</label>
+                <input type="email" id="accountEmail" readonly />
+            </div>
+            <div class="field">
+                <label for="accountName">Name</label>
+                <input type="text" id="accountName" readonly />
+                <span class="hint">Change your name and headline on the <a href="profile" style="color:var(--primary-700);font-weight:600;">Profile</a> page.</span>
+            </div>
+        </div>
+
+        <div class="data-row" style="margin-top:16px;">
+            <div>
+                <div class="d-title">Profile details</div>
+                <div class="d-sub">Headline, phone, skills, links and photo. These fill your new resumes.</div>
+            </div>
+            <div class="d-actions">
+                <a href="profile" class="btn btn-secondary btn-sm">Edit profile</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security -->
+    <section class="app-card" id="security" aria-labelledby="securityHeading">
+        <h2 id="securityHeading">Security</h2>
+        <p class="card-sub">Change your password and control where you are signed in.</p>
+
+        <h3 style="font-size:0.95rem;margin-bottom:10px;">Change password</h3>
+        <div class="app-msg" id="pwMsg" role="alert" aria-live="polite"></div>
+        <form id="pwForm" novalidate>
+            <div class="form-row">
+                <div class="field">
+                    <label for="newPassword">New password</label>
+                    <input type="password" id="newPassword" autocomplete="new-password" placeholder="At least 8 characters" required />
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input type="password" id="confirmPassword" autocomplete="new-password" placeholder="Type it again" required />
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="pwBtn">Update password</button>
+            </div>
+        </form>
+
+        <div class="data-row" style="margin-top:14px;">
+            <div>
+                <div class="d-title">Sign out of all devices</div>
+                <div class="d-sub">Ends your session on every phone and computer. Saved resumes and theme stay.</div>
+            </div>
+            <div class="d-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="logoutAllBtn">Sign out everywhere</button>
+            </div>
+        </div>
+
+        <div class="data-row">
+            <div>
+                <div class="d-title">Sign out</div>
+                <div class="d-sub">Ends the login session on this device. Saved resumes and theme stay.</div>
+            </div>
+            <div class="d-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="settingsLogout">Logout</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Data -->
+    <section class="app-card" id="data" aria-labelledby="dataHeading">
+        <h2 id="dataHeading">Saved data</h2>
+        <p class="card-sub">Your resumes are stored in this browser. Export a backup before you clear them or switch device.</p>
+
+        <div class="app-msg" id="dataMsg" role="alert" aria-live="polite"></div>
+
+        <div class="data-row">
+            <div>
+                <div class="d-title">Saved resumes</div>
+                <div class="d-sub"><strong id="dataCount">0</strong> resume(s) saved in this browser. Download any resume as an A4 PDF right here.</div>
+            </div>
+            <div class="d-actions">
+                <a href="dashboard" class="btn btn-secondary btn-sm">Manage resumes</a>
+            </div>
+        </div>
+        <div class="resume-list" id="resumeList" hidden></div>
+        <p class="pdf-hint">Save as PDF dialog did not open? Allow pop-ups for this site and click Download PDF again. You can also open the resume in the Builder and use Download PDF there.</p>
+
+        <div class="data-row">
+            <div>
+                <div class="d-title">Export all data</div>
+                <div class="d-sub">Downloads one JSON backup with every saved resume, draft and design.</div>
+            </div>
+            <div class="d-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="exportAllBtn">Export backup</button>
+            </div>
+        </div>
+
+        <div class="data-row">
+            <div>
+                <div class="d-title">Import backup</div>
+                <div class="d-sub">Restore resumes from a CVNova JSON backup file.</div>
+            </div>
+            <div class="d-actions">
+                <input type="file" id="importFile" accept="application/json,.json" hidden />
+                <button type="button" class="btn btn-secondary btn-sm" id="importBtn">Choose file</button>
+            </div>
+        </div>
+
+        <div class="data-row">
+            <div>
+                <div class="d-title">Clear saved resumes</div>
+                <div class="d-sub">Deletes all saved resumes from this browser. This cannot be undone.</div>
+            </div>
+            <div class="d-actions">
+                <button type="button" class="btn btn-danger btn-sm" id="clearAllBtn">Clear resumes</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('settings');</script>
+<script type="module">
+    import { checkSession, getCachedUser, signOutUser, signOutEverywhere, updatePassword, authErrorMessage, loadProfile } from './js/auth.js';
+    import { countResumes, listResumes, getResume, exportAll, importJSON, downloadJSON, clearAllResumes } from './js/storage.js';
+    import { TEMPLATES } from './js/templates-data.js';
+    import { exportResumePdf } from './js/pdf-export.js';
+    import { gatedDownload } from './js/download-gate.js';
+
+    const $ = (id) => document.getElementById(id);
+    const root = document.documentElement;
+    let toastTimer = null;
+
+    function toast(msg, type = '') {
+        const el = $('appToast');
+        el.textContent = msg;
+        el.className = 'app-toast show' + (type === 'error' ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+    function setMsg(id, text, type) {
+        const el = $(id);
+        el.textContent = text || '';
+        el.className = 'app-msg' + (text ? ' show ' + (type || 'success') : '');
+    }
+
+    // ---- Appearance (Light / Dark / System) ----
+    const prefersDark = () => !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    function storedTheme() {
+        const v = localStorage.getItem('cvnova-theme');
+        return (v === 'light' || v === 'dark') ? v : 'system';
+    }
+    function effectiveTheme(v) {
+        return (v === 'light' || v === 'dark') ? v : (prefersDark() ? 'dark' : 'light');
+    }
+    function paintThemePicker() {
+        const cur = storedTheme();
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+            const on = btn.dataset.setTheme === cur;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const choice = btn.dataset.setTheme;
+            root.setAttribute('data-theme', effectiveTheme(choice));
+            try { localStorage.setItem('cvnova-theme', choice); } catch (e) {}
+            window.dispatchEvent(new CustomEvent('cvnova:theme', { detail: effectiveTheme(choice) }));
+            paintThemePicker();
+        });
+    });
+    paintThemePicker();
+    window.addEventListener('cvnova:theme', paintThemePicker);
+    if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSys = () => {
+            if (storedTheme() === 'system') {
+                root.setAttribute('data-theme', effectiveTheme('system'));
+                window.dispatchEvent(new CustomEvent('cvnova:theme', { detail: effectiveTheme('system') }));
+            }
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSys);
+    }
+
+    // ---- Change password ----
+    $('pwForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setMsg('pwMsg', '');
+        const p1 = $('newPassword').value;
+        const p2 = $('confirmPassword').value;
+        if (p1.length < 8) { setMsg('pwMsg', 'Password must be at least 8 characters long.', 'error'); $('newPassword').focus(); return; }
+        if (p1 !== p2) { setMsg('pwMsg', 'The two passwords do not match.', 'error'); $('confirmPassword').focus(); return; }
+
+        const btn = $('pwBtn');
+        btn.disabled = true;
+        btn.textContent = 'Updating…';
+        try {
+            const { error } = await updatePassword(p1);
+            if (error) {
+                setMsg('pwMsg', authErrorMessage(error.message), 'error');
+            } else {
+                setMsg('pwMsg', 'Password updated. Use the new password next time you sign in.', 'success');
+                toast('Password updated');
+                $('pwForm').reset();
+            }
+        } catch (err) {
+            setMsg('pwMsg', authErrorMessage(err && err.message), 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Update password';
+        }
+    });
+
+    // ---- Logout ----
+    $('settingsLogout').addEventListener('click', async () => {
+        $('settingsLogout').disabled = true;
+        $('settingsLogout').textContent = 'Logging out…';
+        await signOutUser();
+    });
+    $('logoutAllBtn').addEventListener('click', async () => {
+        if (!confirm('Sign out on all phones and computers?')) return;
+        $('logoutAllBtn').disabled = true;
+        $('logoutAllBtn').textContent = 'Signing out…';
+        await signOutEverywhere();
+    });
+
+    // ---- Data ----
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const RESUME_PREVIEW = 3;
+    let resumesExpanded = false;
+
+    function refreshResumeList() {
+        const list = listResumes();
+        const host = $('resumeList');
+        if (!host) return;
+        if (!list.length) { host.hidden = true; host.innerHTML = ''; return; }
+        host.hidden = false;
+        const shown = resumesExpanded ? list : list.slice(0, RESUME_PREVIEW);
+        const rows = shown.map(r => {
+            const tpl = TEMPLATES.find(t => t.id === r.templateId);
+            const when = new Date(r.updatedAt || r.createdAt || Date.now())
+                .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            const meta = [tpl ? tpl.name : r.templateId, when].filter(Boolean).join(' · ');
+            return `<div class="resume-row" data-id="${escapeHtml(r.id)}">
+                <div class="resume-row-info">
+                    <div class="resume-row-name">${escapeHtml(r.name || 'Untitled resume')}</div>
+                    <div class="resume-row-meta">${escapeHtml(meta)}</div>
+                </div>
+                <div class="resume-row-actions">
+                    <button type="button" class="btn btn-primary btn-sm" data-pdf="${escapeHtml(r.id)}"${r.data ? '' : ' disabled title="Open this resume in the builder first"'}>Download PDF</button>
+                    <a class="btn btn-secondary btn-sm" href="builder?r=${encodeURIComponent(r.id)}">Edit</a>
+                </div>
+            </div>`;
+        }).join('');
+        const more = list.length > RESUME_PREVIEW
+            ? `<button type="button" class="btn btn-secondary btn-sm resume-more-btn" id="resumeMoreBtn">${resumesExpanded ? 'Show less ↑' : `See more resumes (${list.length - RESUME_PREVIEW} more) ↓`}</button>`
+            : '';
+        host.innerHTML = rows + more;
+    }
+
+    function refreshCount() {
+        const n = countResumes();
+        $('dataCount').textContent = n;
+        refreshResumeList();
+    }
+
+    if ($('resumeList')) {
+        $('resumeList').addEventListener('click', async (e) => {
+            if (e.target.closest('#resumeMoreBtn')) {
+                resumesExpanded = !resumesExpanded;
+                refreshResumeList();
+                return;
+            }
+            const btn = e.target.closest('[data-pdf]');
+            if (!btn) return;
+            const rec = getResume(btn.dataset.pdf);
+            if (!rec || !rec.data) {
+                setMsg('dataMsg', 'This resume has no content yet. Open it in the builder once, then try again.', 'error');
+                return;
+            }
+            const tpl = TEMPLATES.find(t => t.id === rec.templateId);
+            const resumeName = rec.name || (rec.data.personal && rec.data.personal.fullName) || 'Resume';
+            gatedDownload({
+                resumeName,
+                templateName: tpl ? tpl.name : (rec.templateId || ''),
+                onApproved: async () => {
+                    const old = btn.textContent;
+                    btn.disabled = true;
+                    btn.textContent = 'Opening…';
+                    await exportResumePdf(rec);
+                    btn.disabled = false;
+                    btn.textContent = old;
+                    toast('A4 PDF ready — choose "Save as PDF"');
+                }
+            });
+        });
+    }
+
+    $('exportAllBtn').addEventListener('click', () => {
+        try {
+            const payload = exportAll();
+            const d = new Date();
+            const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            downloadJSON(payload, `cvnova-backup-${stamp}.json`);
+            toast('Backup exported');
+        } catch (err) {
+            setMsg('dataMsg', 'Export failed. Please try again.', 'error');
+        }
+    });
+
+    $('importBtn').addEventListener('click', () => $('importFile').click());
+    $('importFile').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        setMsg('dataMsg', '');
+        try {
+            const text = await file.text();
+            const obj = JSON.parse(text);
+            const res = importJSON(obj, { newIds: false });
+            refreshCount();
+            setMsg('dataMsg', `Backup restored: ${res.added} added, ${res.replaced} updated.`, 'success');
+            toast('Backup imported');
+        } catch (err) {
+            setMsg('dataMsg', 'Could not import this file. Choose a CVNova backup JSON.', 'error');
+        } finally {
+            e.target.value = '';
+        }
+    });
+
+    $('clearAllBtn').addEventListener('click', () => {
+        if (!countResumes()) { setMsg('dataMsg', 'There are no saved resumes to clear.', 'success'); return; }
+        if (!confirm('Delete ALL saved resumes from this browser? This cannot be undone.')) return;
+        clearAllResumes();
+        refreshCount();
+        setMsg('dataMsg', 'All saved resumes were cleared.', 'success');
+        toast('Saved resumes cleared');
+    });
+
+    // ---- Boot: show immediately from cache, then confirm with Supabase ----
+    function fillAccount(user) {
+        const p = loadProfile(user);
+        $('accountEmail').value = user.email || '';
+        $('accountName').value = p.fullName || '';
+    }
+    let rendered = false;
+    const cached = getCachedUser();
+    if (cached) {
+        fillAccount(cached);
+        refreshCount();
+        rendered = true;
+    }
+
+    (async () => {
+        try {
+            const session = await checkSession();
+            if (!session) return;
+            fillAccount(session.user);
+            if (!rendered) { refreshCount(); rendered = true; }
+        } catch (err) {
+            if (!rendered) window.location.href = 'login';
+        }
+    })();
+</script>
+</body>
+</html>

@@ -1,4 +1,8 @@
 // js/templates-data.js
+// CVNova — 100 unique CV designs across 8 categories.
+// Every template has its own name, archetype, accent color, font and paper tint.
+import { defaultDesignFor } from './design-presets.js';
+
 const STYLE_MAP = {
   modern: 't-modern', professional: 't-pro', minimal: 't-minimal',
   creative: 't-creative', executive: 't-exec', student: 't-student',
@@ -28,7 +32,7 @@ export const CATEGORIES = [
 ];
 
 export const TEMPLATES = [
-  // ---------- Modern (10) ----------
+  // ---------- Modern (16) ----------
   mk('aurora','Aurora','modern',['tech','minimal','gradient'],'Clean modern layout with soft gradient accents.',98,'sidebar-left'),
   mk('indigo-wave','Indigo Wave','modern',['tech','gradient','creative'],'Indigo gradient header with clean body.',94,'banner-split'),
   mk('cobalt','Cobalt','modern',['tech','minimal','corporate'],'Blue-accented professional layout.',92,'sidebar-right'),
@@ -39,8 +43,14 @@ export const TEMPLATES = [
   mk('lumen','Lumen','modern',['minimal','tech'],'Light, airy, high whitespace.',89,'ats-pure'),
   mk('halo','Halo','modern',['tech','minimal'],'Minimal halo header with mono details.',87,'europass'),
   mk('apex','Apex','modern',['corporate','tech','finance'],'Sharp header, ATS-safe structure.',90,'bd-table'),
+  mk('orbit','Orbit','modern',['tech','product','modern'],'Rounded header with a clean accent line.',90,'sidebar-right'),
+  mk('zenith','Zenith','modern',['tech','leadership','modern'],'Bold top band with clear hierarchy.',89,'banner-bd'),
+  mk('drift','Drift','modern',['minimal','tech','remote'],'Relaxed spacing built for remote roles.',88,'minimal-teal'),
+  mk('spectrum','Spectrum','modern',['creative','tech','gradient'],'Color-rich accents on a neat grid.',87,'sidebar-bars'),
+  mk('flux','Flux','modern',['tech','startup','modern'],'Startup-friendly layout for a quick scan.',86,'timeline'),
+  mk('nebula','Nebula','modern',['tech','data','modern'],'Data-friendly columns with soft chips.',88,'sidebar-left'),
 
-  // ---------- Professional (10) ----------
+  // ---------- Professional (14) ----------
   mk('lattice-pro','Lattice Pro','professional',['corporate','finance','law'],'Classic layout with structured sections.',95,'classic-boxed'),
   mk('corporate','Corporate','professional',['corporate','finance','consulting'],'Corporate standard — formal typography.',96,'bd-table'),
   mk('sterling','Sterling','professional',['finance','law','formal'],'Serif-friendly, formal document look.',92,'banner-bd'),
@@ -51,8 +61,12 @@ export const TEMPLATES = [
   mk('portfolio-pro','Portfolio Pro','professional',['corporate','creative'],'Portfolio section built-in.',87,'minimal-teal'),
   mk('classic-pro','Classic Pro','professional',['law','finance','formal'],'Timeless serif classic.',94,'classic-boxed'),
   mk('summit','Summit','professional',['corporate','leadership'],'Executive polish, single-column.',90,'banner-bd'),
+  mk('chancery','Chancery','professional',['law','formal','professional'],'Serif-led document for legal and policy roles.',88,'classic-boxed'),
+  mk('ledger','Ledger','professional',['finance','accounting','corporate'],'Numbers-first layout for finance teams.',89,'bd-table'),
+  mk('regent','Regent','professional',['consulting','management','corporate'],'Structured consulting-style brief.',88,'sidebar-left'),
+  mk('broadstreet','Broadstreet','professional',['banking','finance','formal'],'Traditional banking look with strong headings.',87,'banner-bd'),
 
-  // ---------- Minimal (8) ----------
+  // ---------- Minimal (12) ----------
   mk('whitespace','Whitespace','minimal',['minimal','clean','tech'],'Maximum whitespace, minimal ink.',96,'ats-pure'),
   mk('quill','Quill','minimal',['minimal','academic','clean'],'Serif touch, quiet layout.',92,'classic-boxed'),
   mk('muse','Muse','minimal',['minimal','creative','clean'],'Artistic minimalism with subtle rules.',89,'minimal-teal'),
@@ -61,36 +75,148 @@ export const TEMPLATES = [
   mk('ink','Ink','minimal',['minimal','clean','tech'],'Ink-black typography, no color.',88,'ats-pure'),
   mk('quiet','Quiet','minimal',['minimal','clean'],'Understated, calm design.',87,'sidebar-left'),
   mk('serif','Serif','minimal',['minimal','academic','formal'],'Serif-only minimal layout.',91,'europass'),
+  mk('air','Air','minimal',['minimal','clean','creative'],'Airy single column with light rules.',88,'ats-pure'),
+  mk('calm','Calm','minimal',['minimal','clean','wellbeing'],'Soft spacing for a calm read.',86,'minimal-teal'),
+  mk('stone','Stone','minimal',['minimal','formal','clean'],'Grounded neutral layout.',86,'classic-boxed'),
+  mk('leaf','Leaf','minimal',['minimal','sustainability','clean'],'Fresh, light design with soft accents.',85,'sidebar-left'),
 
-  // ---------- Creative (6) ----------
+  // ---------- Creative (12) ----------
   mk('sunset-pop','Sunset Pop','creative',['creative','design','portfolio'],'Warm gradient, portfolio-ready.',93,'minimal-teal'),
   mk('aurora-pop','Aurora Pop','creative',['creative','design','gradient'],'Vibrant aurora accents.',91,'banner-split'),
   mk('funky-bunch','Funky Bunch','creative',['creative','design','bold'],'Playful grid — still readable.',85,'sidebar-bars'),
   mk('palette','Palette','creative',['creative','design','marketing'],'Color-block side accents.',88,'sidebar-right'),
   mk('bold-studio','Bold Studio','creative',['creative','design','portfolio'],'Studio-style bold headings.',90,'banner-split'),
   mk('mosaic','Mosaic','creative',['creative','design','portfolio'],'Mosaic skills chips.',86,'timeline'),
+  mk('confetti','Confetti','creative',['creative','design','bold'],'Playful accents for portfolios and brands.',85,'banner-split'),
+  mk('bauhaus','Bauhaus','creative',['creative','design','geometric'],'Geometric blocks with strong typography.',87,'sidebar-bars'),
+  mk('inkwell','Inkwell','creative',['creative','writing','portfolio'],'Editorial layout for writers and creatives.',86,'classic-boxed'),
+  mk('collage','Collage','creative',['creative','design','portfolio'],'Layered sections for visual work.',84,'timeline'),
+  mk('wavelength','Wavelength','creative',['creative','music','marketing'],'Rhythmic bands with bold headers.',85,'banner-split'),
+  mk('neon-mint','Neon Mint','creative',['creative','tech','modern'],'Bright mint accents with dark chips.',86,'sidebar-right'),
 
-  // ---------- Executive (5) ----------
+  // ---------- Executive (10) ----------
   mk('boardroom','Boardroom','executive',['executive','corporate','leadership'],'Board-ready, dense-but-clear.',94,'banner-bd'),
   mk('capstone','Capstone','executive',['executive','leadership','finance'],'Achievement-first structure.',92,'bd-table'),
   mk('director','Director','executive',['executive','leadership'],'Director-level hierarchy.',90,'sidebar-dark'),
   mk('c-suite','C-Suite','executive',['executive','leadership','corporate'],'C-suite resume with impact metric slots.',93,'europass'),
   mk('legacy','Legacy','executive',['executive','formal','corporate'],'Classic executive typography.',91,'classic-boxed'),
+  mk('chairman','Chairman','executive',['executive','leadership','formal'],'Formal board-level presentation.',90,'banner-bd'),
+  mk('titan','Titan','executive',['executive','leadership','corporate'],'Strong header with impact sections.',89,'sidebar-dark'),
+  mk('pinnacle','Pinnacle','executive',['executive','strategy','leadership'],'Strategy-first executive layout.',89,'classic-boxed'),
+  mk('chancellor','Chancellor','executive',['executive','academic','leadership'],'Executive-academic crossover style.',87,'europass'),
+  mk('magnate','Magnate','executive',['executive','finance','leadership'],'Confident layout for senior finance.',88,'bd-table'),
 
-  // ---------- Student (5) ----------
+  // ---------- Student (12) ----------
   mk('fresh-grad','Fresh Grad','student',['student','entry-level','education'],'Education + projects front and center.',95,'minimal-teal'),
   mk('campus-launch','Campus Launch','student',['student','entry-level'],'Campus-recruiting friendly.',93,'sidebar-left'),
   mk('newcomer','Newcomer','student',['student','entry-level','tech'],'For first tech jobs.',91,'timeline'),
   mk('intern','Intern','student',['student','entry-level'],'Internship-focused layout.',90,'ats-pure'),
   mk('first-step','First Step','student',['student','entry-level'],'Minimal student design.',89,'classic-boxed'),
+  mk('fresher','Fresher','student',['student','entry-level','graduate'],'Simple layout for first applications.',90,'sidebar-left'),
+  mk('launchpad','Launchpad','student',['student','entry-level','tech'],'Project-first design for tech students.',90,'timeline'),
+  mk('deans-list',"Dean's List",'student',['student','academic','scholarship'],'Highlights results and awards.',88,'classic-boxed'),
+  mk('junior','Junior','student',['student','entry-level','creative'],'Friendly layout for creative starters.',86,'minimal-teal'),
+  mk('pathfinder','Pathfinder','student',['student','career-change','entry-level'],'Clear story flow for career switchers.',87,'sidebar-left'),
+  mk('bright-start','Bright Start','student',['student','entry-level','minimal'],'Clean, bright layout for freshers.',88,'ats-pure'),
+  mk('campus-pro','Campus Pro','student',['student','internship','corporate'],'Campus to corporate transition style.',87,'banner-bd'),
 
-  // ---------- Academic (3) ----------
+  // ---------- Academic (10) ----------
   mk('scholar','Scholar','academic',['academic','research','formal'],'Publications section, formal serif.',94,'europass'),
   mk('researcher','Researcher','academic',['academic','research'],'Grants & citations ready.',92,'classic-boxed'),
   mk('thesis','Thesis','academic',['academic','research','minimal'],'Thesis & teaching sections.',90,'bd-table'),
+  mk('dissertation','Dissertation','academic',['academic','research','formal'],'Formal layout for long CVs.',90,'classic-boxed'),
+  mk('laureate','Laureate','academic',['academic','research','awards'],'Award-ready academic layout.',88,'europass'),
+  mk('fellow','Fellow','academic',['academic','research','grants'],'Grants and fellowships friendly.',88,'sidebar-left'),
+  mk('monograph','Monograph','academic',['academic','publications','formal'],'Publication-heavy format.',87,'bd-table'),
+  mk('syllabus','Syllabus','academic',['academic','teaching','education'],'Teaching-focused academic design.',86,'classic-boxed'),
+  mk('tenure','Tenure','academic',['academic','research','senior'],'Senior research profile layout.',86,'europass'),
+  mk('citation','Citation','academic',['academic','research','minimal'],'Simple reference-style layout.',85,'ats-pure'),
 
-  // ---------- ATS-Friendly (3) ----------
+  // ---------- ATS-Friendly (14) ----------
   mk('pure-ats','Pure ATS','ats',['ats','minimal','clean'],'Single column, no graphics, no tables.',99,'ats-pure'),
   mk('robot-ready','Robot-Ready','ats',['ats','minimal','tech'],'Optimized for Workday/Greenhouse/Lever.',97,'ats-table'),
-  mk('bullet-proof','Bullet-Proof','ats',['ats','corporate','clean'],'Bullet-first ATS layout.',96,'classic-boxed')
+  mk('bullet-proof','Bullet-Proof','ats',['ats','corporate','clean'],'Bullet-first ATS layout.',96,'classic-boxed'),
+  mk('clear-text','Clear Text','ats',['ats','minimal','clean'],'Plain headings and clean text blocks.',95,'ats-pure'),
+  mk('keyword-pro','Keyword Pro','ats',['ats','skills','corporate'],'Skills-first layout for keyword matching.',94,'ats-pure'),
+  mk('recruiter','Recruiter','ats',['ats','corporate','hr'],'HR-friendly structure and clear dates.',93,'classic-boxed'),
+  mk('simple-scan','Simple Scan','ats',['ats','minimal','clean'],'Easy left-to-right reading order.',93,'ats-pure'),
+  mk('plain-pro','Plain Pro','ats',['ats','professional','clean'],'No-frills professional text layout.',94,'ats-table'),
+  mk('fast-parse','Fast Parse','ats',['ats','tech','clean'],'Built for fast parser reading.',93,'ats-pure'),
+  mk('core-ats','Core ATS','ats',['ats','corporate','clean'],'Core sections in standard order.',95,'ats-table'),
+  mk('applicant','Applicant','ats',['ats','entry-level','clean'],'Simple and safe from top to bottom.',92,'ats-pure'),
+  mk('talent-scan','Talent Scan','ats',['ats','corporate','sales'],'Results-focused plain layout.',92,'classic-boxed'),
+  mk('career-plain','Career Plain','ats',['ats','minimal','career-change'],'Clear, plain layout for any role.',93,'ats-pure'),
+  mk('std-resume','Standard Resume','ats',['ats','formal','corporate'],'Meet the classic standard format.',94,'ats-table')
 ];
+
+/* ============================================================
+   UNIQUE LOOK PER TEMPLATE
+   18 accents × 17 fonts × 6 paper tints rotate across the list, so
+   every template has its own colors, font and archetype.
+   ============================================================ */
+const ACCENTS = [
+  '#4f46e5', '#0d9488', '#db2777', '#ea580c', '#7c3aed', '#0f172a',
+  '#047857', '#b45309', '#0369a1', '#be123c', '#1d4ed8', '#0891b2',
+  '#9333ea', '#c2410c', '#15803d', '#475569', '#a21caf', '#ca8a04'
+];
+const FONTS = [
+  'inter', 'poppins', 'montserrat', 'dmsans', 'spacegrotesk', 'ibmplex',
+  'sourcesans', 'plusjakarta', 'outfit', 'manrope', 'playfair', 'merriweather',
+  'lora', 'cormorant', 'librebaskerville', 'robotoslab', 'jetbrains'
+];
+const TINTS = [
+  {},
+  { bg: '#f8fafc', canvas: '#e2e8f0' },
+  { bg: '#fbf9f4', canvas: '#efe8da' },
+  { bg: '#f5f8ff', canvas: '#e0e7ff' },
+  { bg: '#f5fbf8', canvas: '#d8efe7' },
+  { bg: '#fdf6f9', canvas: '#f6dee8' }
+];
+
+TEMPLATES.forEach((t, i) => {
+  const look = {
+    accent: ACCENTS[i % ACCENTS.length],
+    font: FONTS[(i * 7) % FONTS.length]
+  };
+  const cases = (t.category === 'ats' || t.category === 'academic')
+    ? ['uppercase']
+    : ['uppercase', 'capitalize', 'none'];
+  look.headingCase = cases[i % cases.length];
+  if (t.category !== 'ats') Object.assign(look, TINTS[i % TINTS.length]);
+  t.look = look;
+});
+
+const LAYOUT_BY_ARCH = {
+  'sidebar-left': 'sidebar-left', 'sidebar-dark': 'sidebar-left', 'sidebar-bars': 'sidebar-left',
+  'timeline': 'sidebar-left', 'europass': 'sidebar-left', 'banner-split': 'sidebar-left',
+  'sidebar-right': 'sidebar-right', 'minimal-teal': 'sidebar-right'
+};
+
+/** Full design for a template: category defaults + this template's own look. */
+export function designForTemplate(t) {
+  const d = defaultDesignFor(t.category);
+  const out = { ...d, ...(t.look || {}) };
+  out.archetype = t.archetype;
+  out.layout = LAYOUT_BY_ARCH[t.archetype] || 'single';
+  out.photo = { ...d.photo, ...((t.look && t.look.photo) || {}) };
+  return out;
+}
+
+/** Templates similar to `t` (shared tags, same category, same structure). */
+export function relatedTemplates(t, limit = 8) {
+  if (!t) return [];
+  const tags = new Set(t.tags || []);
+  return TEMPLATES
+    .filter(x => x.id !== t.id)
+    .map(x => {
+      const shared = (x.tags || []).filter(tag => tags.has(tag)).length;
+      const score = shared * 2
+        + (x.category === t.category ? 3 : 0)
+        + (x.archetype === t.archetype ? 1 : 0)
+        + (x.popularity || 0) / 200;
+      return { x, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(r => r.x);
+}

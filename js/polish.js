@@ -96,8 +96,8 @@
                                 <span style="background: var(--bg-muted); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem;">ATS-tested</span>
                             </div>
                             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                                <a href="register.html" class="btn btn-primary">Use this template</a>
-                                <a href="templates.html" class="btn btn-secondary">Browse more</a>
+                                <a href="register" class="btn btn-primary">Use this template</a>
+                                <a href="templates" class="btn btn-secondary">Browse more</a>
                             </div>
                         </div>
                     </div>
@@ -195,7 +195,7 @@
                 <div style="font-size: 24px;">🍪</div>
                 <div style="flex: 1;">
                     <strong>A tiny note about cookies.</strong>
-                    <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;">We use a few essential cookies to make CVNova work. We don't sell anything. Read our <a href="privacy.html" style="color: var(--primary-700); font-weight: 600;">privacy policy</a>.</div>
+                    <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;">We use a few essential cookies to make CVNova work. We don't sell anything. Read our <a href="privacy" style="color: var(--primary-700); font-weight: 600;">privacy policy</a>.</div>
                 </div>
                 <div style="display: flex; gap: 8px; flex-shrink: 0;">
                     <button class="btn btn-ghost btn-sm" data-action="decline" style="border: 1px solid var(--border);">Decline</button>
@@ -226,8 +226,8 @@
                     <strong>Ready to build your first CV?</strong> <span style="color: var(--text-muted); font-size: 0.92rem;">Free forever. No credit card.</span>
                 </div>
                 <div style="display:flex; gap: 8px; flex-shrink: 0;">
-                    <a href="templates.html" class="btn btn-ghost btn-sm" style="border: 1px solid var(--border);">See templates</a>
-                    <a href="register.html" class="btn btn-primary btn-sm">Start free →</a>
+                    <a href="templates" class="btn btn-ghost btn-sm" style="border: 1px solid var(--border);">See templates</a>
+                    <a href="register" class="btn btn-primary btn-sm">Start free →</a>
                 </div>
             </div>
         `;
@@ -235,13 +235,14 @@
         let visible = false;
         window.addEventListener('scroll', () => {
             const show = window.scrollY > 700 && window.scrollY < (document.body.scrollHeight - 1200);
-            if (show !== visible) { visible = show; bar.classList.toggle('show', show); }
+            if (show !== visible) { visible = show; bar.classList.toggle('show', show); document.body.classList.toggle('sticky-cta-visible', show); }
         }, { passive: true });
     }
 
     // -------- Viewing badge --------
     function bindViewingBadge() {
-        if (!/^\/(index|templates|features|pricing)?(\.html)?$/.test(window.location.pathname)) return;
+        const pageName = window.location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
+        if (!/^(|index|templates|features|pricing)$/.test(pageName)) return;
         const badge = document.createElement('div');
         badge.className = 'viewing-badge';
         const count = 47 + Math.floor(Math.random() * 40);
