@@ -174,6 +174,9 @@
     background: var(--surface);
 }
 
+/* ---------- Android-style bottom tab bar (shown on phones only) ---------- */
+.app-bottom-nav { display: none; }
+
 /* ---------- Page offset when sidebar exists ---------- */
 body.has-sidebar {
     padding-left: var(--sb-w);
@@ -241,6 +244,74 @@ body.page-app .hero, body.page-app .cta-band { display: none; }
 
 @media (max-width: 768px) {
     body.has-sidebar .hero-grid { gap: 22px; }
+
+    /* App-like phone header: no hamburger, brand centered, theme at right */
+    .app-topbar { justify-content: center; }
+    .app-topbar .sb-toggle { display: none; }
+    .app-topbar .theme-toggle { position: absolute; right: 10px; }
+
+    /* Bottom tab bar */
+    .app-bottom-nav {
+        display: flex;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 125;
+        height: calc(62px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.10);
+    }
+    .bn-item {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 52px;
+        padding: 6px 2px;
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.66rem;
+        font-weight: 600;
+        line-height: 1.1;
+        text-align: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .bn-item .bn-ico { font-size: 1.15rem; line-height: 1; }
+    .bn-item span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .bn-item.active { color: var(--primary-700); }
+    [data-theme="dark"] .bn-item.active { color: #c7d2fe; }
+    .bn-item.bn-center { color: var(--primary-700); }
+    .bn-item.bn-center .bn-ico {
+        width: 42px; height: 42px;
+        margin-top: -16px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        background: var(--grad-1);
+        color: #fff;
+        font-size: 1.1rem;
+        box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+    }
+    body.has-sidebar { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Floating helpers must sit above the bottom tab bar */
+    body.has-sidebar .fab-back-to-top,
+    body.has-sidebar.sticky-cta-visible .fab-back-to-top { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    body.has-sidebar .cookie-banner { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Phone-first touch targets: easy to tap, no zoom when typing */
+    body.has-sidebar input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    body.has-sidebar select,
+    body.has-sidebar textarea { font-size: 16px; }
+    body.has-sidebar .btn { min-height: 42px; }
+    body.has-sidebar .sb-link { padding: 10px 10px; font-size: 0.92rem; }
+    body.has-sidebar .footer { padding-bottom: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

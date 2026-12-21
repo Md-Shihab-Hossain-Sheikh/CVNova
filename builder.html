@@ -29,18 +29,15 @@
 <div class="builder-wrap">
   <header class="builder-topbar">
     <div class="btb-left">
-      <a href="templates" class="btn btn-ghost btn-sm">← Templates</a>
+      <a href="templates" class="btn btn-ghost btn-sm btb-back">← Templates</a>
       <div class="builder-title-group">
         <input id="resumeName" class="resume-name-input" placeholder="Untitled Resume" maxlength="60" />
         <span id="saveStatus" class="save-status"></span>
+        <button class="btn btn-primary btn-sm btb-save" id="saveBtn" title="Save this resume">💾 Save</button>
       </div>
       <span id="builderTemplateName" class="builder-tpl-name"></span>
     </div>
     <div class="btb-actions">
-      <button class="theme-toggle" id="builderThemeToggle" aria-label="Toggle theme" title="Toggle theme">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-moon" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
       <div class="btb-menu-wrap">
         <button class="btn btn-ghost btn-sm" id="myResumesBtn">📁 My resumes ▾</button>
         <div class="resumes-dropdown" id="resumesDropdown">
@@ -51,13 +48,16 @@
           <div class="rd-list" id="resumesList"></div>
         </div>
       </div>
+      <button class="btn btn-primary btn-sm" id="downloadBtn">Download PDF</button>
+      <button class="btn btn-secondary btn-sm" id="customizeBtn">🎨 Style &amp; colors</button>
+      <button class="btn btn-secondary btn-sm" id="switchTemplateBtn">Switch template</button>
       <button class="btn btn-ghost btn-sm" id="exportBtn" title="Export current resume as JSON">⤓ Export</button>
       <button class="btn btn-ghost btn-sm" id="importBtn" title="Import a JSON file">⤒ Import</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
-      <button class="btn btn-secondary btn-sm" id="saveBtn" title="Save this resume">💾 Save</button>
-      <button class="btn btn-secondary btn-sm" id="customizeBtn">🎨 Style &amp; colors</button>
-      <button class="btn btn-secondary btn-sm" id="switchTemplateBtn">Switch template</button>
-      <button class="btn btn-primary btn-sm" id="downloadBtn">Download PDF</button>
+      <button class="theme-toggle" id="builderThemeToggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-moon" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -86,6 +86,7 @@
         <label>Full Name<input id="p_fullName" placeholder="e.g. Shihab Hossain"></label>
         <label>Job Title<input id="p_title" placeholder="e.g. Full Stack Developer"></label>
         <label>Email<input id="p_email" type="email" placeholder="you@email.com"></label>
+        <label>Phone<input id="p_phone" type="tel" placeholder="+880 1XXX XXXXXX"></label>
         <label>Location<input id="p_location" placeholder="e.g. Dhaka, Bangladesh"></label>
         <label>LinkedIn<input id="p_linkedin" placeholder="linkedin.com/in/username"></label>
         <label>GitHub<input id="p_github" placeholder="github.com/username"></label>
@@ -93,14 +94,14 @@
       </details>
 
       <details open class="form-step">
-        <summary><span class="step-num">2</span><span class="step-name">Photo</span><span class="step-tag">Optional</span></summary>
+        <summary><span class="step-num">2</span><span class="step-name">Photo</span><span class="step-tag req">Required</span></summary>
         <div class="photo-upload">
           <div class="photo-preview" id="photoPreview"></div>
           <div class="photo-actions">
             <label class="btn btn-secondary btn-sm" for="photoInput">Upload photo</label>
             <input type="file" id="photoInput" accept="image/*" hidden>
             <button type="button" class="btn btn-ghost btn-sm" id="photoRemove">Remove</button>
-            <span class="form-hint">JPG / PNG · max 8 MB · auto-compressed. Tip: your profile photo is added for you.</span>
+            <span class="form-hint">A photo is required on every CV. JPG / PNG · max 8 MB · auto-compressed. Your profile photo is added for you when available.</span>
           </div>
         </div>
       </details>
@@ -113,6 +114,29 @@
           <button type="button" class="btn btn-secondary btn-sm" id="addSectionBtn">+ Add</button>
         </div>
         <div id="sectionsForm"></div>
+      </details>
+
+      <details class="form-step" id="labelsStep">
+        <summary><span class="step-num">4</span><span class="step-name">Text on CV (all editable)</span></summary>
+        <p class="step-hint">These are the fixed English words printed on your CV. Type your own text in English or Bangla — for example change “Resume of” to “জীবনবৃত্তান্ত”.</p>
+        <div class="label-grid">
+          <label>Top banner title<input data-cvlabel="bannerResumeOf" placeholder="Resume of"></label>
+          <label>Contact heading<input data-cvlabel="contact" placeholder="Contact"></label>
+          <label>Email label<input data-cvlabel="email" placeholder="E-mail"></label>
+          <label>Phone label (banner)<input data-cvlabel="phone" placeholder="Cell"></label>
+          <label>Phone label (Europass)<input data-cvlabel="tel" placeholder="Telephone"></label>
+          <label>Address label<input data-cvlabel="address" placeholder="Address"></label>
+          <label>LinkedIn label<input data-cvlabel="linkedin" placeholder="LinkedIn"></label>
+          <label>GitHub label<input data-cvlabel="github" placeholder="GitHub"></label>
+          <label>Website label<input data-cvlabel="website" placeholder="Website"></label>
+          <label>Table head: exam<input data-cvlabel="eduExam" placeholder="Exam / Degree"></label>
+          <label>Table head: institute<input data-cvlabel="eduInstitute" placeholder="Institute / Board"></label>
+          <label>Table head: result<input data-cvlabel="eduResult" placeholder="Result / Details"></label>
+          <label>Table head: year<input data-cvlabel="eduYear" placeholder="Year"></label>
+          <label>Declaration: date<input data-cvlabel="declDate" placeholder="Date"></label>
+          <label>Declaration: place<input data-cvlabel="declPlace" placeholder="Place"></label>
+          <label>Declaration: signature<input data-cvlabel="declSign" placeholder="Signature"></label>
+        </div>
       </details>
 
       <section class="finish-card">
@@ -259,8 +283,7 @@
     <div class="dp-section">
       <div class="dp-label">Photo style</div>
       <div class="dp-grid-2">
-        <button class="dp-chip" data-photo-show="1">Show</button>
-        <button class="dp-chip" data-photo-show="0">Hide</button>
+                  <button class="dp-chip active" data-photo-show="1">Show</button>
       </div>
       <div class="dp-label" style="margin-top:10px;">Shape</div>
       <div class="dp-grid-3">

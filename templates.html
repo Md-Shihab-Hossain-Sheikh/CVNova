@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Templates — CVNova | CV Templates by Company & Design</title>
-<meta name="description" content="Search CV templates by company or industry in Bangladesh. 100 ATS-friendly designs, real live previews and company-ready content. Cards load only as you scroll." />
+<title>Templates — CVNova | CV Templates by Price, Company & Design</title>
+<meta name="description" content="Search 100 professional CV templates by price (৳30–৳300), company or industry in Bangladesh. Real live previews and company-ready content. 10 CVs per page." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/styles.css" />
 <link rel="stylesheet" href="css/cv-archetypes.css" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
@@ -17,9 +17,9 @@
 <section class="page-header">
     <div class="container">
         <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Templates</span></nav>
-        <span class="eyebrow">174 companies · 100 designs · 8 categories</span>
+        <span class="eyebrow">174 companies · 100 designs · ৳30–৳300</span>
         <h1 class="mt-4">Find the <span class="gradient-text">perfect template</span> for your career</h1>
-        <p>Search a company name or industry to see CV templates that fit it. Every card is a real CV preview and loads only as it scrolls into view.</p>
+        <p>Search by price, company or industry. Every card is a real CV preview. Only 10 CVs load on one page, so the site stays fast on slow internet.</p>
     </div>
 </section>
 
@@ -37,15 +37,21 @@
             <span class="eyebrow">Template library</span>
             <h2 class="mt-4">Browse <span class="gradient-text">all designs</span></h2>
         </div>
+
+        <div class="tpl-price-block">
+            <div class="tpl-price-head"><strong>Choose your price</strong><span>Tap a price to see matching CVs</span></div>
+            <div class="tpl-price-filters" id="priceFilters" role="group" aria-label="Filter templates by price"></div>
+        </div>
+
         <div class="tpl-filters" id="tplFilters" role="group" aria-label="Filter templates by category"></div>
         <p class="tpl-count" id="tplCount"></p>
         <div class="template-grid" id="templateGrid"></div>
         <div class="tpl-empty" id="tplEmpty" hidden>
             <strong>No templates match.</strong>
-            <p>Try a company name like “Grameenphone”, an industry like “bank”, or clear the search.</p>
+            <p>Try another price, a company name like “Grameenphone”, an industry like “bank”, or clear the search.</p>
             <button type="button" class="btn btn-secondary btn-sm" id="tplResetAll">Clear search &amp; filters</button>
         </div>
-        <p class="tpl-more" id="tplMoreNote" hidden>Keep scrolling — cards far away are unloaded and come back when you scroll to them.</p>
+        <nav class="tpl-pager" id="tplPager" aria-label="Template pages" hidden></nav>
     </div>
 </section>
 
@@ -69,10 +75,11 @@
 
 <script type="module">
 import { TEMPLATES, CATEGORIES } from './js/templates-data.js';
-import { hydrateTemplateThumbs, fitAllThumbs, openTemplatePreview, bindPreviewTriggers } from './js/template-preview.js';
+import { hydrateTemplateThumbs, openTemplatePreview, bindPreviewTriggers } from './js/template-preview.js';
 import { searchCompanies, findCompany, recommendedTemplatesForCompany, sectorForCompany, normalizeText } from './js/companies-data.js';
-import { createWindowedGrid } from './js/windowed-grid.js';
-import { priceForTemplate, taka, SERVICE_CHARGE } from './js/pricing.js';
+import { priceForTemplate, taka, SERVICE_CHARGE, PRICE_TIERS, tierById, inPriceTier } from './js/pricing.js';
+
+const PAGE_SIZE = 10;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -80,9 +87,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 
 const gridEl   = document.getElementById('templateGrid');
 const filtersEl = document.getElementById('tplFilters');
+const priceEl  = document.getElementById('priceFilters');
+const pagerEl  = document.getElementById('tplPager');
 const countEl  = document.getElementById('tplCount');
 const emptyEl  = document.getElementById('tplEmpty');
-const moreEl   = document.getElementById('tplMoreNote');
 const searchEl = document.getElementById('tplSearch');
 const clearEl  = document.getElementById('tplSearchClear');
 const matchesEl = document.getElementById('companyMatches');
@@ -91,9 +99,12 @@ const bannerEl = document.getElementById('companyBanner');
 const params = new URLSearchParams(location.search);
 let activeCat = params.get('cat') || 'all';
 if (!CATEGORIES.some(c => c.id === activeCat)) activeCat = 'all';
+let activeTier = params.get('price') || 'all';
+if (!PRICE_TIERS.some(t => t.id === activeTier)) activeTier = 'all';
 let activeCompany = findCompany(params.get('company'));
 if (activeCompany) activeCat = 'all';
 let query = '';
+let page = 1;
 let searchTimer = null;
 
 // --- Cards: real preview + light placeholder of the same shape ---
@@ -116,27 +127,6 @@ function templateCard(t) {
   </article>`;
 }
 
-function templateSkeleton(t) {
-  return `
-  <article class="template-card vg-skeleton" aria-hidden="true">
-    <div class="tpl-thumb"></div>
-    <div class="template-info">
-      <div><div class="name">${esc(t.name)}</div><div class="cat">${esc(t.categoryLabel)}</div></div>
-    </div>
-    <div class="tpl-price-row"><span class="vg-bar" style="width:80px;flex:none;"></span></div>
-    <div class="template-cta"><span class="vg-bar"></span><span class="vg-bar"></span></div>
-  </article>`;
-}
-
-const grid = createWindowedGrid(gridEl, {
-  renderItem: templateCard,
-  placeholderItem: templateSkeleton,
-  onMount: (cell) => {
-    hydrateTemplateThumbs(cell);
-    requestAnimationFrame(() => fitAllThumbs(cell));
-  }
-});
-
 // --- Pool: company matches → recommended templates; search → text + company boost ---
 function templateScore(t, tokens) {
   const hay = normalizeText([t.name, t.categoryLabel, t.category, (t.tags || []).join(' '), t.description].join(' '));
@@ -150,14 +140,12 @@ function templateScore(t, tokens) {
 
 function currentPool() {
   const tokens = normalizeText(query).split(' ').filter(Boolean);
+  let list;
 
   if (activeCompany) {
-    let list = recommendedTemplatesForCompany(activeCompany);
+    list = recommendedTemplatesForCompany(activeCompany);
     if (tokens.length) list = list.filter(t => templateScore(t, tokens) > 0);
-    return list;
-  }
-
-  if (tokens.length) {
+  } else if (tokens.length) {
     const scored = new Map();
     TEMPLATES.forEach((t) => {
       const sc = templateScore(t, tokens);
@@ -171,12 +159,16 @@ function currentPool() {
         else scored.set(t.id, { t, sc: boost + (t.popularity || 0) / 100 });
       });
     });
-    return [...scored.values()].sort((a, b) => b.sc - a.sc).map(x => x.t);
+    list = [...scored.values()].sort((a, b) => b.sc - a.sc).map(x => x.t);
+  } else {
+    list = TEMPLATES
+      .filter(t => activeCat === 'all' || t.category === activeCat)
+      .sort((a, b) => b.popularity - a.popularity);
   }
 
-  return TEMPLATES
-    .filter(t => activeCat === 'all' || t.category === activeCat)
-    .sort((a, b) => b.popularity - a.popularity);
+  // Price filter: keep only templates inside the chosen price range.
+  if (activeTier !== 'all') list = list.filter(t => inPriceTier(t, activeTier));
+  return list;
 }
 
 // --- Pieces of the page ---
@@ -188,6 +180,19 @@ function renderFilters() {
   filtersEl.innerHTML =
     `<button type="button" class="tpl-filter${allActive ? ' active' : ''}" data-cat="all">All <span>${TEMPLATES.length}</span></button>` +
     CATEGORIES.map(c => `<button type="button" class="tpl-filter${!activeCompany && activeCat === c.id ? ' active' : ''}" data-cat="${esc(c.id)}">${c.icon} ${esc(c.label)} <span>${counts[c.id] || 0}</span></button>`).join('');
+}
+
+function renderPriceFilters() {
+  if (!priceEl) return;
+  const counts = {};
+  PRICE_TIERS.forEach(tier => {
+    counts[tier.id] = tier.id === 'all'
+      ? TEMPLATES.length
+      : TEMPLATES.filter(t => inPriceTier(t, tier.id)).length;
+  });
+  priceEl.innerHTML = PRICE_TIERS.map(tier =>
+    `<button type="button" class="tpl-price-chip${activeTier === tier.id ? ' active' : ''}" data-tier="${esc(tier.id)}">${esc(tier.label)} <span>${counts[tier.id] || 0}</span></button>`
+  ).join('');
 }
 
 function renderCompanyMatches() {
@@ -235,12 +240,42 @@ function renderCompanyBanner() {
     </div>`;
 }
 
+function renderPager(total, totalPages) {
+  if (!pagerEl) return;
+  if (totalPages <= 1) { pagerEl.hidden = true; pagerEl.innerHTML = ''; return; }
+  pagerEl.hidden = false;
+  const nums = [];
+  for (let i = 1; i <= totalPages; i++) {
+    // Show all pages when few, else a compact window around the current page.
+    if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - page) <= 1) {
+      nums.push(`<button type="button" class="tpl-page-btn${i === page ? ' active' : ''}" data-page="${i}"${i === page ? ' aria-current="page"' : ''}>${i}</button>`);
+    } else if (nums[nums.length - 1] !== '…') {
+      nums.push('…');
+    }
+  }
+  const html = nums.map(x => x === '…' ? '<span class="tpl-page-dots">…</span>' : x).join('');
+  pagerEl.innerHTML = `
+    <button type="button" class="tpl-page-nav" data-page="${page - 1}"${page <= 1 ? ' disabled' : ''}>← Prev</button>
+    <div class="tpl-page-nums">${html}</div>
+    <button type="button" class="tpl-page-nav" data-page="${page + 1}"${page >= totalPages ? ' disabled' : ''}>Next →</button>
+    <span class="tpl-page-info">Page ${page} of ${totalPages} · ${total} CV${total === 1 ? '' : 's'} · ${PAGE_SIZE} per page</span>`;
+}
+
 function renderAll() {
   const list = currentPool();
   renderFilters();
+  renderPriceFilters();
   renderCompanyBanner();
   renderCompanyMatches();
 
+  const total = list.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (page > totalPages) page = totalPages;
+  if (page < 1) page = 1;
+  const start = (page - 1) * PAGE_SIZE;
+  const slice = list.slice(start, start + PAGE_SIZE);
+
+  const priceLabelText = activeTier === 'all' ? '' : ' · ' + tierById(activeTier).label;
   const label = activeCompany
     ? activeCompany.name
     : query.trim()
@@ -249,13 +284,21 @@ function renderAll() {
         ? 'all categories'
         : (CATEGORIES.find(c => c.id === activeCat)?.label || activeCat);
 
-  countEl.textContent = list.length
-    ? `${list.length} template${list.length === 1 ? '' : 's'} · ${label} · only cards near your view load`
-    : `No templates found · ${label}`;
-  gridEl.hidden = !list.length;
-  emptyEl.hidden = !!list.length;
-  moreEl.hidden = list.length < 10;
-  grid.setItems(list);
+  countEl.textContent = total
+    ? `${total} template${total === 1 ? '' : 's'} · ${label}${priceLabelText} · showing ${start + 1}–${start + slice.length}`
+    : `No templates found · ${label}${priceLabelText}`;
+
+  emptyEl.hidden = !!total;
+  gridEl.hidden = !total;
+  if (!total) {
+    gridEl.innerHTML = '';
+    renderPager(0, 1);
+    return;
+  }
+  // Only the visible page (max 10 cards) is added to the page.
+  gridEl.innerHTML = slice.map(templateCard).join('');
+  hydrateTemplateThumbs(gridEl);
+  renderPager(total, totalPages);
 }
 
 function syncUrl() {
@@ -268,6 +311,8 @@ function syncUrl() {
     if (activeCat === 'all') url.searchParams.delete('cat');
     else url.searchParams.set('cat', activeCat);
   }
+  if (activeTier === 'all') url.searchParams.delete('price');
+  else url.searchParams.set('price', activeTier);
   history.replaceState(null, '', url);
 }
 
@@ -282,6 +327,7 @@ function setCompany(id) {
   if (!c) return;
   activeCompany = c;
   activeCat = 'all';
+  page = 1;
   clearSearchBox();
   syncUrl();
   renderAll();
@@ -290,6 +336,8 @@ function setCompany(id) {
 function clearAll() {
   activeCompany = null;
   activeCat = 'all';
+  activeTier = 'all';
+  page = 1;
   clearSearchBox();
   syncUrl();
   renderAll();
@@ -301,9 +349,30 @@ filtersEl.addEventListener('click', (e) => {
   if (!btn) return;
   activeCat = btn.dataset.cat;
   activeCompany = null;
+  page = 1;
   clearSearchBox();
   syncUrl();
   renderAll();
+});
+
+priceEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-tier]');
+  if (!btn) return;
+  activeTier = btn.dataset.tier;
+  page = 1;
+  syncUrl();
+  renderAll();
+  document.getElementById('tplCount')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+pagerEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-page]');
+  if (!btn || btn.disabled) return;
+  const next = Number(btn.dataset.page);
+  if (!Number.isFinite(next)) return;
+  page = next;
+  renderAll();
+  gridEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 matchesEl.addEventListener('click', (e) => {
@@ -318,8 +387,9 @@ bannerEl.addEventListener('click', (e) => {
 searchEl.addEventListener('input', () => {
   query = searchEl.value;
   clearEl.hidden = !query;
+  page = 1;
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(renderAll, 140);
+  searchTimer = setTimeout(renderAll, 160);
 });
 
 searchEl.addEventListener('keydown', (e) => {
@@ -329,12 +399,14 @@ searchEl.addEventListener('keydown', (e) => {
     if (first) setCompany(first.id);
   } else if (e.key === 'Escape') {
     clearSearchBox();
+    page = 1;
     renderAll();
   }
 });
 
 clearEl.addEventListener('click', () => {
   clearSearchBox();
+  page = 1;
   renderAll();
   searchEl.focus();
 });

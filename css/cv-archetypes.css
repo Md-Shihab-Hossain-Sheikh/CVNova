@@ -245,7 +245,7 @@
 }
 
 /* Responsive */
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .arch-sidebar-left, .arch-sidebar-right, .arch-timeline,
   .arch-europass, .cv-bs-cols, .cv-mt-cols { grid-template-columns: 1fr !important; }
   .cv-bs-side, .arch-sidebar-right .cv-sidebar { border: none; }
