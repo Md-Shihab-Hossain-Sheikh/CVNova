@@ -93,10 +93,14 @@ const SUPABASE_ANON_KEY = "sb_publishable_...";
    - GitHub Pages: `https://<username>.github.io/CVNova/`
    - নিজের ডোমেইন: `https://your-domain.com/`
 3. **Redirect URLs**-এ যোগ করুন:
+   - `https://<username>.github.io/CVNova/dashboard`
    - `https://<username>.github.io/CVNova/reset-password`
+   - `https://your-domain.com/dashboard`
    - `https://your-domain.com/reset-password`
-   - লোকালে টেস্টের জন্য: `http://localhost:3000/reset-password`
+   - লোকালে টেস্টের জন্য: `http://localhost:3000/dashboard` আর `http://localhost:3000/reset-password`
 4. **Save** চাপুন।
+
+Google আর Facebook লগইন চালু করার ধাপগুলো নিচের **৯. Supabase সেটআপ চেকলিস্ট**-এ একসাথে দেওয়া আছে।
 
 ### ৪.৩ ইমেইল আর পাসওয়ার্ড
 
@@ -187,3 +191,48 @@ const SUPABASE_ANON_KEY = "sb_publishable_...";
 অপ্রয়োজনীয় কনটেন্ট/আইনি পেজ (resume-guide, cover-letter, ats-tips, career, design, guide, blog, security, cookies, gdpr) মুছে দেওয়া হয়েছে। এসব তথ্য Privacy Policy ও ছোট FAQ-তে আছে।
 
 লগইন করা অবস্থায় `/login` বা `/register` খুললে সেটা `/dashboard`-এ পাঠিয়ে দেয়।
+
+## ৯. Supabase সেটআপ চেকলিস্ট (Google/Facebook লগইন + Admin panel)
+
+নিচের ধাপগুলো উপর থেকে নিচে করুন। প্রতিটি কাজ শেষ হলে ঘরে টিক দিন।
+
+### ৯.১ Admin panel আর Logins ট্যাব
+
+- [ ] Supabase Dashboard → **SQL Editor** → **New query** খুলুন।
+- [ ] `supabase/setup.sql` ফাইলের পুরো লেখা পেস্ট করে **Run** চাপুন। একবার চালালেই অ্যাডমিন প্যানেল আর লগইন রেকর্ড — দুটোই সেটআপ হয়। আবার চালালেও ক্ষতি নেই।
+- [ ] পুরোনো দুই ফাইল আলাদা চালাতে চাইলে আগে `supabase/admin-panel.sql`, পরে `supabase/login-records.sql` চালান। দুটোই আগের মতো কাজ করে।
+- [ ] নিজের ইমেইল অ্যাডমিন তালিকায় আছে কি না দেখুন। `supabase/setup.sql`-এ `mdshihabshak5@gmail.com` আর `mdshihabshak62@gmail.com` লেখা আছে। অন্য ইমেইল হলে SQL Editor-এ চালান: `insert into public.admin_users(email) values ('your-email@gmail.com') on conflict do nothing;`
+- [ ] সাইটে ওই ইমেইল দিয়ে লগইন করে সাইডবারে **Admin panel** লিংক দেখুন।
+- [ ] Admin panel → **Logins** ট্যাবে গিয়ে ইমেইল, লগইন পদ্ধতি আর শেষ লগইনের সময় দেখুন। খালি থাকলে **Check again** চাপুন।
+
+### ৯.২ Google লগইন
+
+- [ ] Google Cloud Console → **APIs & Services → Credentials → Create Credentials → OAuth client ID** → **Web application** বাছুন।
+- [ ] **Authorized JavaScript origins**-এ সাইটের ঠিকানা দিন: `https://<username>.github.io` (নিজের ডোমেইন থাকলে সেটিও)।
+- [ ] **Authorized redirect URIs**-এ দিন: `https://<project-ref>.supabase.co/auth/v1/callback`।
+- [ ] Client ID আর Client Secret কপি করুন।
+- [ ] Supabase → **Authentication → Providers → Google** চালু করে Client ID/Secret বসিয়ে **Save** চাপুন।
+
+### ৯.৩ Facebook লগইন
+
+- [ ] Meta for Developers → **Create App** → প্ল্যাটফর্ম হিসেবে **Facebook** বাছুন।
+- [ ] App-এর ভেতরে **Facebook Login → Settings** খুলুন।
+- [ ] **Valid OAuth Redirect URIs**-এ দিন: `https://<project-ref>.supabase.co/auth/v1/callback`।
+- [ ] **App ID** আর **App Secret** কপি করুন।
+- [ ] Supabase → **Authentication → Providers → Facebook** চালু করে App ID/Secret বসিয়ে **Save** চাপুন।
+
+### ৯.৪ ফিরে আসার ঠিকানা (Redirect URLs)
+
+- [ ] Supabase → **Authentication → URL Configuration** → **Redirect URLs**-এ যোগ করুন:
+  - `https://<username>.github.io/CVNova/dashboard`
+  - `https://<username>.github.io/CVNova/reset-password`
+  - নিজের ডোমেইন থাকলে সেই দুটোও; লোকালে `http://localhost:3000/dashboard` আর `http://localhost:3000/reset-password`
+- [ ] **Site URL** সাইটের মূল ঠিকানা করে **Save** চাপুন।
+
+### ৯.৫ শেষ পরীক্ষা
+
+- [ ] `/login` বা `/register` খুলে **Google** দিয়ে ঢুকুন → সরাসরি `/dashboard`-এ যাবে।
+- [ ] **Facebook** দিয়েও একবার ঢুকুন → সরাসরি `/dashboard`-এ যাবে।
+- [ ] রেজিস্টার পেজে **Apple** বাটন নেই; শুধু Google আর Facebook আছে।
+- [ ] Admin panel → **Logins** ট্যাবে নতুন লগইনের সারি আসবে, পদ্ধতি Google/Facebook/Email দেখাবে।
+- [ ] পাসওয়ার্ড কোথাও সেভ বা দেখানো হয় না; Supabase Auth পাসওয়ার্ড হ্যাশ করে রাখে।
