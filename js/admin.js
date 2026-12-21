@@ -18,6 +18,7 @@ let users = [];
 let requests = [];
 let logins = [];
 let loginsError = '';
+let loginsSetupMissing = false;
 let reqFilter = 'pending';
 let userQuery = '';
 let loginQuery = '';
@@ -412,12 +413,37 @@ function renderLogins() {
   if (!host) return;
   $('loginTabBadge').textContent = logins.length;
 
+  if (loginsSetupMissing) {
+    host.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">🔐</div>
+        <h3>Login records are not set up yet</h3>
+        <p>Run one SQL file in Supabase to turn this tab on. It takes about a minute.</p>
+        <ol>
+          <li>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+          <li>Paste the whole file <code>supabase/setup.sql</code>.</li>
+          <li>Click <strong>Run</strong>.</li>
+          <li>Come back here and click <strong>Check again</strong>.</li>
+        </ol>
+        <button type="button" class="btn btn-primary btn-sm" id="loginRetryBtn">↻ Check again</button>
+      </div>`;
+    const retry = $('loginRetryBtn');
+    if (retry) retry.addEventListener('click', () => loadAll());
+    return;
+  }
+
   if (loginsError) {
     host.innerHTML = `<div class="admin-empty">${esc(loginsError)}</div>`;
     return;
   }
+
   if (!logins.length) {
-    host.innerHTML = '<div class="admin-empty">No users have signed in yet.</div>';
+    host.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">👤</div>
+        <h3>No login records yet</h3>
+        <p>The tab is ready. A record is saved each time a user signs in with email, Google or Facebook. If someone signed in before this setup, it will show here after they sign in once more.</p>
+      </div>`;
     return;
   }
 
@@ -434,19 +460,24 @@ function renderLogins() {
   host.innerHTML = list.map((l) => {
     const pv = providerInfo(l.provider);
     const count = Number(l.login_count) || 0;
-    const bits = [];
-    if (l.last_login_at) {
-      bits.push('Last login: ' + formatDateTime(l.last_login_at) + ' (' + timeAgo(l.last_login_at) + ')');
-    } else {
-      bits.push('Has not signed in yet');
+    const lastVal = l.last_login_at
+      ? `${esc(formatDateTime(l.last_login_at))} <span class="lc-ago">· ${esc(timeAgo(l.last_login_at))}</span>`
+      : '<span class="lc-never">Not recorded yet</span>';
+    const cells = [
+      `<div><dt>Last login</dt><dd>${lastVal}</dd></div>`,
+      `<div><dt>Times logged in</dt><dd>${count}</dd></div>`
+    ];
+    if (l.full_name) cells.push(`<div><dt>Name</dt><dd>${esc(l.full_name)}</dd></div>`);
+    if (l.provider_id) {
+      const label = pv.label === 'Email' ? 'Account ID' : pv.label + ' ID';
+      cells.push(`<div><dt>${esc(label)}</dt><dd>${esc(l.provider_id)}</dd></div>`);
     }
-    bits.push(count + ' recorded login' + (count === 1 ? '' : 's'));
-    if (l.provider_id) bits.push((pv.label === 'Email' ? 'Account ID: ' : pv.label + ' ID: ') + l.provider_id);
-    return `<div class="admin-row" data-login-id="${esc(l.user_id)}">
-      <div class="ar-main">
-        <div class="ar-title">${esc(l.email || l.full_name || 'User')} <span class="pill ${pv.cls}">${esc(pv.label)}</span></div>
-        <div class="ar-meta">${esc((l.full_name ? l.full_name + ' · ' : '') + bits.join(' · '))}</div>
+    return `<div class="login-card" data-login-id="${esc(l.user_id)}">
+      <div class="lc-head">
+        <div class="lc-email">${esc(l.email || l.full_name || 'User')}</div>
+        <span class="pill ${pv.cls}">${esc(pv.label)} login</span>
       </div>
+      <dl class="lc-grid">${cells.join('')}</dl>
     </div>`;
   }).join('');
 }
@@ -513,11 +544,8 @@ async function loadAll({ silent = false } = {}) {
     users = u;
     requests = r;
     logins = l || [];
-    loginsError = l === null
-      ? (isMissingFunction(loginErr)
-          ? 'Login records are not set up yet. Run supabase/setup.sql in Supabase SQL Editor.'
-          : 'Could not load login records. ' + adminError(loginErr))
-      : '';
+    loginsSetupMissing = l === null && isMissingFunction(loginErr);
+    loginsError = (l === null && !loginsSetupMissing) ? 'Could not load login records. ' + adminError(loginErr) : '';
     renderAll();
     if (!silent) showNotice('');
   } catch (err) {
