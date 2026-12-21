@@ -669,12 +669,19 @@
     // -------- Save one login record per browser session --------
     function recordLoginOnce(user) {
         if (!user || !user.id) return;
+        const key = 'cvnova-login-recorded-' + user.id;
         try {
-            const key = 'cvnova-login-recorded-' + user.id;
             if (sessionStorage.getItem(key)) return;
-            sessionStorage.setItem(key, '1');
         } catch (e) {}
-        import(AUTH_URL).then(({ recordLogin }) => recordLogin()).catch(() => {});
+        import(AUTH_URL)
+            .then(({ recordLogin }) => recordLogin())
+            .then(res => {
+                // Mark as done only after the server saved the record.
+                if (res && res.ok) {
+                    try { sessionStorage.setItem(key, '1'); } catch (e) {}
+                }
+            })
+            .catch(() => {});
     }
 
     // -------- Public init --------

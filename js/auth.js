@@ -19,8 +19,12 @@ export async function signInWithProvider(provider) {
 // আসল ডেটা Supabase-এর auth.users থেকে সার্ভারেই নেওয়া হয়।
 export async function recordLogin() {
     try {
-        await supabase.rpc('record_login');
-    } catch (e) {}
+        const { data, error } = await supabase.rpc('record_login');
+        if (error) return { ok: false, error: error.message || 'rpc_failed' };
+        return data && typeof data === 'object' ? data : { ok: true };
+    } catch (e) {
+        return { ok: false, error: (e && e.message) || 'network' };
+    }
 }
 
 // ২. রেজিস্ট্রেশন

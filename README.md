@@ -221,6 +221,7 @@ Google আর Facebook লগইন চালু করার ধাপগুল
 - [ ] Meta for Developers → **Create App** → প্ল্যাটফর্ম হিসেবে **Facebook** বাছুন।
 - [ ] App-এর ভেতরে **Facebook Login → Settings** খুলুন।
 - [ ] **Valid OAuth Redirect URIs**-এ হুবহু দিন: `https://nrgqfyetkixqfssyrazq.supabase.co/auth/v1/callback`।
+- [ ] **App Settings → Basic** খুলে **App Domains** ঘরে দিন: `md-shihab-hossain-sheikh.github.io` আর `nrgqfyetkixqfssyrazq.supabase.co`। এটা না দিলে Facebook “Can't load URL” এরর দেখায়।
 - [ ] **App ID** আর **App Secret** কপি করুন।
 - [ ] Supabase → **Authentication → Providers → Facebook** চালু করে App ID/Secret বসিয়ে **Save** চাপুন।
 
@@ -239,3 +240,9 @@ Google আর Facebook লগইন চালু করার ধাপগুল
 - [ ] রেজিস্টার পেজে **Apple** বাটন নেই; শুধু Google আর Facebook আছে।
 - [ ] Admin panel → **Logins** ট্যাবে নতুন লগইনের সারি আসবে, পদ্ধতি Google/Facebook/Email দেখাবে।
 - [ ] পাসওয়ার্ড কোথাও সেভ বা দেখানো হয় না; Supabase Auth পাসওয়ার্ড হ্যাশ করে রাখে।
+
+### ৯.৬ সমস্যা হলে
+
+- **Facebook “Can't load URL”:** Facebook app → **App Settings → Basic → App Domains**-এ `md-shihab-hossain-sheikh.github.io` আর `nrgqfyetkixqfssyrazq.supabase.co` যোগ করুন। **Facebook Login → Settings**-এর Redirect URI হুবহু মিলিয়ে **Save changes** চাপুন।
+- **লগইনের পর `localhost:3000`-এ যায় বা `Unable to exchange external code` আসে:** Supabase **Site URL** আর **Redirect URLs**-এ আসল সাইটের ঠিকানা আছে কি না দেখুন। Facebook **App Secret** হুবহু বসিয়েছেন কি না দেখুন (কপি-পেস্টে বাড়তি ফাঁকা জায়গা যেন না থাকে)। Facebook app **Live** মোডে রাখুন।
+- **Logins ট্যাব খালি:** আগে `supabase/setup.sql` চালান। তারপর সাইটে একবার রিফ্রেশ বা নতুন করে লগইন করুন। পুরোনো লগইনও তালিকায় দেখাবে, কারণ তালিকা `auth.users` থেকেও আসে।
