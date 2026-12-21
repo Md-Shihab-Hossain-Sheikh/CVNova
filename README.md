@@ -208,24 +208,27 @@ Google আর Facebook লগইন চালু করার ধাপগুল
 ### ৯.২ Google লগইন
 
 - [ ] Google Cloud Console → **APIs & Services → Credentials → Create Credentials → OAuth client ID** → **Web application** বাছুন।
-- [ ] **Authorized JavaScript origins**-এ সাইটের ঠিকানা দিন: `https://<username>.github.io` (নিজের ডোমেইন থাকলে সেটিও)।
-- [ ] **Authorized redirect URIs**-এ দিন: `https://<project-ref>.supabase.co/auth/v1/callback`।
-- [ ] Client ID আর Client Secret কপি করুন।
+- [ ] **Authorized JavaScript origins**-এ সাইটের ঠিকানা দিন: `https://md-shihab-hossain-sheikh.github.io` (নিজের ডোমেইন থাকলে সেটিও)।
+- [ ] **Authorized redirect URIs**-এ হুবহু দিন: `https://nrgqfyetkixqfssyrazq.supabase.co/auth/v1/callback`।
+  - `<project-ref>` বা `<username>` লেখা বসাবেন না; এগুলো শুধু উদাহরণ।
+  - ফাঁকা জায়গা বা বাড়তি স্ল্যাশ দিলে Google “The attempted action failed” এরর দেখায়।
+- [ ] **Use this client for an AI-powered agent** চেকবক্সটি খুলে (আনচেক) রাখুন।
+- [ ] **Create** চাপুন, তারপর **Client ID** আর **Client Secret** কপি করুন।
 - [ ] Supabase → **Authentication → Providers → Google** চালু করে Client ID/Secret বসিয়ে **Save** চাপুন।
 
 ### ৯.৩ Facebook লগইন
 
 - [ ] Meta for Developers → **Create App** → প্ল্যাটফর্ম হিসেবে **Facebook** বাছুন।
 - [ ] App-এর ভেতরে **Facebook Login → Settings** খুলুন।
-- [ ] **Valid OAuth Redirect URIs**-এ দিন: `https://<project-ref>.supabase.co/auth/v1/callback`।
+- [ ] **Valid OAuth Redirect URIs**-এ হুবহু দিন: `https://nrgqfyetkixqfssyrazq.supabase.co/auth/v1/callback`।
 - [ ] **App ID** আর **App Secret** কপি করুন।
 - [ ] Supabase → **Authentication → Providers → Facebook** চালু করে App ID/Secret বসিয়ে **Save** চাপুন।
 
 ### ৯.৪ ফিরে আসার ঠিকানা (Redirect URLs)
 
 - [ ] Supabase → **Authentication → URL Configuration** → **Redirect URLs**-এ যোগ করুন:
-  - `https://<username>.github.io/CVNova/dashboard`
-  - `https://<username>.github.io/CVNova/reset-password`
+  - `https://md-shihab-hossain-sheikh.github.io/CVNova/dashboard`
+  - `https://md-shihab-hossain-sheikh.github.io/CVNova/reset-password`
   - নিজের ডোমেইন থাকলে সেই দুটোও; লোকালে `http://localhost:3000/dashboard` আর `http://localhost:3000/reset-password`
 - [ ] **Site URL** সাইটের মূল ঠিকানা করে **Save** চাপুন।
 
