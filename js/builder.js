@@ -563,12 +563,12 @@ function renderSectionCard(sec, idx) {
   let body = '';
   if (sec.type === 'summary' || sec.type === 'declaration') {
     const ph = sec.type === 'declaration'
-      ? 'I hereby declare that all the information provided above is true to the best of my knowledge and belief.'
-      : 'Write your professional summary / career objective…';
+      ? 'Declaration text…'
+      : 'Career objective / summary';
     body = `<textarea data-content rows="4" placeholder="${ph}">${esc(sec.content || '')}</textarea>`;
     if (sec.type === 'declaration') {
       body += `<div class="decl-extra">
-        <label class="item-field">Date<input data-decl="date" value="${esc(sec.date || '')}" placeholder="e.g. 21 Dec 2026"></label>
+        <label class="item-field">Date<input data-decl="date" value="${esc(sec.date || '')}" placeholder="Dec 2026"></label>
         <label class="item-field">Place<input data-decl="place" value="${esc(sec.place || '')}" placeholder="e.g. Dhaka"></label>
         <label class="item-field">Signature (typed name)<input data-decl="signature" value="${esc(sec.signature || '')}" placeholder="Type your name"></label>
       </div>`;

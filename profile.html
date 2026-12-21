@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 <title>My Profile — CVNova</title>
+<meta name="description" content="Manage your CVNova profile details so every new resume fills in automatically." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -128,7 +131,7 @@
                     </div>
                     <div class="field">
                         <label for="skills">Key skills</label>
-                        <input type="text" id="skills" placeholder="e.g. JavaScript, React, SQL, Communication" maxlength="200" />
+                        <input type="text" id="skills" placeholder="e.g. JavaScript, React, SQL" maxlength="200" />
                         <span class="hint">Separate each skill with a comma. These fill the Skills section in a new resume.</span>
                     </div>
                 </div>
@@ -141,7 +144,7 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="linkedin">LinkedIn profile</label>
-                        <input type="url" id="linkedin" placeholder="https://linkedin.com/in/username" />
+                        <input type="url" id="linkedin" placeholder="linkedin.com/in/username" />
                     </div>
                     <div class="field">
                         <label for="website">Portfolio / website</label>
@@ -150,7 +153,7 @@
                 </div>
                 <div class="field">
                     <label for="bio">Short bio</label>
-                    <textarea id="bio" rows="4" maxlength="400" placeholder="Two lines about your experience and what role you are looking for."></textarea>
+                    <textarea id="bio" rows="4" maxlength="400" placeholder="Your experience and goals"></textarea>
                     <span class="hint char-hint"><span id="bioCount">0</span>/400 characters</span>
                 </div>
 

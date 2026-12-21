@@ -158,7 +158,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_...";
 
 - **মূল:** `/` (হোম), `/templates`, `/builder`, `/features`, `/pricing`, `/about`, `/contact`, `/faq`
 - **শেখা:** `/resume-guide`, `/ats-tips`, `/cover-letter`, `/design` (CV Design Guide), `/guide` (Bangla CV Guide), `/blog`, `/career` (Power Verbs আর্টিকেল, ব্লগ থেকে লিংক করা)
-- **আইনি:** `/privacy`, `/terms`, `/cookies`, `/security`, `/gdpr`
+- **আইনি:** `/privacy` (কুকি ও GDPR তথ্যসহ), `/terms`, `/security`
 - **অ্যাকাউন্ট:** `/login`, `/register`, `/forgot-password`, `/reset-password`, `/dashboard`, `/profile`, `/settings`
 - **অ্যাডমিন:** `/admin` (শুধু অ্যাডমিন ইমেইল)
 

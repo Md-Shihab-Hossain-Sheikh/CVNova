@@ -195,7 +195,6 @@
             foot.innerHTML = `
                 <div class="sb-foot-row">
                     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">${THEME_ICONS}</button>
-                    <span class="sb-ver">v1.0</span>
                 </div>
                 <a class="sb-user" href="profile" title="Open your profile">
                     <span class="sb-avatar" aria-hidden="true">${avatar ? `<img src="${esc(avatar)}" alt="" />` : esc(initial)}</span>
@@ -226,7 +225,6 @@
             foot.innerHTML = `
                 <div class="sb-foot-row">
                     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">${THEME_ICONS}</button>
-                    <span class="sb-ver">v1.0</span>
                 </div>
                 <div class="sb-auth-guest"${isAppPage ? ' hidden' : ''}>
                     <a href="login" class="btn btn-secondary btn-sm btn-block">Sign in</a>
@@ -475,15 +473,13 @@
                         <ul>
                             <li><a href="privacy">Privacy Policy</a></li>
                             <li><a href="terms">Terms of Service</a></li>
-                            <li><a href="cookies">Cookie Policy</a></li>
                             <li><a href="security">Security</a></li>
-                            <li><a href="gdpr">GDPR</a></li>
                         </ul>
                     </div>
                 </div>
                 <div class="footer-bottom">
                     <span>© <span id="year"></span> CVNova. All rights reserved.</span>
-                    <span>v1.0 · Made for your career success</span>
+                    <span>Made for your career success</span>
                 </div>
             </div>
         `;

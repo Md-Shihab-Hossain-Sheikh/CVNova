@@ -301,8 +301,10 @@ body.page-app .hero, body.page-app .cta-band { display: none; }
     body.has-sidebar { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
 
     /* Floating helpers must sit above the bottom tab bar */
+    body.has-sidebar .sticky-cta-bar { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
     body.has-sidebar .fab-back-to-top,
     body.has-sidebar.sticky-cta-visible .fab-back-to-top { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    body.has-sidebar.sticky-cta-visible .fab-back-to-top { bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
     body.has-sidebar .cookie-banner { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 
     /* Phone-first touch targets: easy to tap, no zoom when typing */

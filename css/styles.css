@@ -14,6 +14,7 @@ html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     font-size: 16px;
+    overscroll-behavior-x: none;
 }
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -24,6 +25,11 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     position: relative; /* Aurora Effect এর জন্য */
+    overscroll-behavior-x: none;
+}
+/* Remove the 300ms tap delay and double-tap zoom on phones */
+a, button, summary, label, select, input[type="checkbox"], input[type="radio"], [role="button"], .btn {
+    touch-action: manipulation;
 }
 
 /* 🌟 AURORA BACKGROUND EFFECT 🌟 */
@@ -261,7 +267,7 @@ p + p { margin-top: 0.85rem; }
 
 .btn-lg { padding: 16px 32px; font-size: 1rem; min-height: 52px; }
 .btn-sm { padding: 8px 16px; font-size: 0.85rem; min-height: 36px; }
-.btn-block { display: flex; width: 100%; }
+.btn-block { display: flex; width: 100%; white-space: normal; height: auto; line-height: 1.3; text-align: center; padding-top: 12px; padding-bottom: 12px; }
 
 .btn .ripple {
     position: absolute;
@@ -2466,8 +2472,8 @@ body::before {
     .tpl-price-row { padding: 0 9px; flex-wrap: wrap; gap: 2px; }
     .tpl-price { font-size: 0.88rem; }
     .tpl-price-note { font-size: 0.62rem; }
-    .template-cta { padding: 6px 9px 9px; gap: 5px; }
-    .template-cta .btn { padding: 7px 6px; font-size: 0.74rem; min-height: 36px; }
+    .template-cta { padding: 6px 9px 9px; gap: 5px; flex-wrap: wrap; }
+    .template-cta .btn { padding: 7px 6px; font-size: 0.74rem; min-height: 36px; flex: 1 1 100%; white-space: normal; line-height: 1.2; }
     .tpl-live-badge { font-size: 0.56rem; padding: 3px 6px; top: 6px; left: 6px; }
     .tpl-zoom-hint { display: none; }
     .tpl-price-chip { font-size: 0.78rem; padding: 7px 10px; }
@@ -2758,6 +2764,9 @@ body::before {
     overflow: hidden;
     min-height: 3.6em;
 }
+@media (max-width: 768px) {
+    .company-card .cc-focus { display: block; -webkit-line-clamp: unset; overflow: visible; min-height: 0; }
+}
 .cc-meta {
     display: flex;
     flex-wrap: wrap;
@@ -2942,3 +2951,73 @@ body::before {
 }
 .finish-price strong { color: var(--primary-700, #4338ca); }
 [data-theme="dark"] .finish-price strong { color: #c7d2fe; }
+
+/* ============================================================
+   PHONE SCROLL & TOUCH POLISH (Android friendly)
+   ============================================================ */
+@media (max-width: 960px) {
+    /* Anchor jumps stop below the sticky app header */
+    html { scroll-padding-top: calc(var(--sb-top, 52px) + 10px); }
+}
+@media (max-width: 768px) {
+    /* Long card lists skip off-screen paint work while scrolling */
+    .template-card,
+    .company-card,
+    .blog-card {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 400px;
+    }
+    /* Steady scrolling inside panels; the page behind does not scroll along */
+    .modal-panel,
+    .tpl-modal-panel,
+    .sb-nav,
+    .resume-preview,
+    .admin-modal,
+    .dl-gate-overlay,
+    .builder-blocked-overlay {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+    /* Backdrop blur is slow on lower-end Android phones: use a solid scrim */
+    .modal-overlay,
+    .sb-backdrop,
+    .drawer-backdrop,
+    .admin-modal,
+    .dl-gate-overlay,
+    .builder-blocked-overlay {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+/* On touch screens hover styles stick after a tap: cancel the card/button lift */
+@media (hover: none) {
+    .btn-primary:hover,
+    .btn-secondary:hover,
+    .feature-card:hover,
+    .step:hover,
+    .ai-card:hover,
+    .template-card:hover,
+    .t-card:hover,
+    .price:hover,
+    .blog-card:hover,
+    .ic-card:hover,
+    .toggle-btn:hover,
+    .tpl-rel-card:hover,
+    .home-perk:hover,
+    .company-card:hover,
+    .cb-tpl:hover,
+    .socials a:hover,
+    .fab-back-to-top:hover,
+    .dp-look:hover {
+        transform: none;
+    }
+    .template-card:hover,
+    .company-card:hover,
+    .blog-card:hover,
+    .tpl-rel-card:hover,
+    .home-perk:hover,
+    .feature-card:hover {
+        box-shadow: none;
+        border-color: var(--border);
+    }
+}
