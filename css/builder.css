@@ -531,19 +531,20 @@
 }
 
 /* ============================================================
-   7. DESIGN PANEL
+   7. DESIGN PANEL (opens on the LEFT so the live preview on the
+   right always stays visible while styling)
    ============================================================ */
 .design-panel {
   position: fixed;
   top: 0;
-  right: 0;
+  left: 0;
   bottom: 0;
-  width: 360px;
+  width: 380px;
   background: var(--surface, #fff);
-  border-left: 1px solid var(--border, #e2e8f0);
-  box-shadow: -12px 0 32px rgba(15, 23, 42, .14);
+  border-right: 1px solid var(--border, #e2e8f0);
+  box-shadow: 12px 0 32px rgba(15, 23, 42, .14);
   z-index: 200;
-  transform: translateX(102%);
+  transform: translateX(-102%);
   transition: transform .3s cubic-bezier(.16, 1, .3, 1);
   display: flex;
   flex-direction: column;
@@ -785,11 +786,6 @@
   font-size: .72rem;
 }
 
-/* Shift preview when panel is open (wide screens) */
-@media (min-width: 1200px) {
-  body.design-open .builder-preview-wrap { padding-right: 372px; }
-}
-
 /* ============================================================
    8. MY RESUMES DROPDOWN
    ============================================================ */
@@ -989,11 +985,14 @@
    12. RESPONSIVE
    ============================================================ */
 @media (max-width: 1024px) {
-  .builder-layout { grid-template-columns: 340px 1fr; }
+  .builder-layout { grid-template-columns: 330px 1fr; }
+  .design-panel { width: 330px; }
   .resume-name-input { width: 170px; }
 }
 
-@media (max-width: 900px) {
+/* Up to 800px the layout is side-by-side (left tools + right live preview) on tablets.
+   Only phones stack the editor above the preview and use the full-screen preview toggle. */
+@media (max-width: 800px) {
   .builder-layout { grid-template-columns: 1fr; }
   .builder-form {
     max-height: none;
@@ -1013,18 +1012,45 @@
   body.design-open .builder-preview-wrap { padding-right: 18px; }
 }
 
-@media (max-width: 640px) {
-  .builder-topbar { padding: 8px 12px; }
-  .btb-left, .btb-actions { width: 100%; }
-  .btb-actions { justify-content: flex-start; }
-  .resume-name-input { width: 100%; max-width: 100%; flex: 1; }
-  .builder-title-group { order: 3; flex: 1 1 100%; min-width: 0; }
-  .builder-tpl-name { order: 2; margin-left: auto; }
-  .resumes-dropdown { width: 100vw; right: 0; }
+/* Compact 3-row topbar on phones/tablets:
+   row 1 = back + template name, row 2 = resume name + Save,
+   row 3 = one swipeable strip of actions. */
+@media (max-width: 760px) {
+  .builder-topbar { padding: 8px 10px; gap: 6px; }
+  .btb-left { width: 100%; flex-wrap: wrap; gap: 6px; }
+  .btb-back { order: 1; }
+  .builder-tpl-name {
+    order: 2; margin-left: auto; font-size: .84rem;
+    max-width: 55%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .builder-title-group { order: 3; flex: 1 1 100%; min-width: 0; gap: 6px; }
+  .resume-name-input { width: auto; max-width: none; flex: 1 1 auto; min-width: 0; }
+  .btb-save { flex: 0 0 auto; }
+  .save-status { display: none; }
+  .builder-topbar .btb-actions {
+    width: 100%; flex-wrap: nowrap; justify-content: flex-start;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px; scrollbar-width: none;
+  }
+  .builder-topbar .btb-actions::-webkit-scrollbar { display: none; }
+  .builder-topbar .btb-actions > * { flex: 0 0 auto; }
+  .builder-topbar .btb-actions .btn { white-space: nowrap; }
+  /* My resumes dropdown becomes a bottom sheet so the scroll strip cannot clip it. */
+  .resumes-dropdown {
+    position: fixed; left: 10px; right: 10px; bottom: 72px; top: auto;
+    width: auto; max-width: none; max-height: 70vh;
+    display: flex; flex-direction: column;
+    transform: translateY(14px);
+  }
+  .resumes-dropdown.open { transform: translateY(0); }
+  .rd-list { max-height: none; flex: 1 1 auto; overflow-y: auto; }
+}
+
+@media (max-width: 800px) {
+  .design-panel { width: 100%; }
 }
 
 @media (max-width: 560px) {
-  .design-panel { width: 100%; }
   .builder-preview-wrap { padding: 12px; }
   .rp { padding: 26px 20px; min-height: 0; }
   .dp-head { padding: 12px; }
@@ -1174,22 +1200,26 @@
 }
 .bcheck-list {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px;
+  display: flex; flex-wrap: wrap; gap: 5px;
 }
+.bcheck-item { flex: 0 1 auto; }
 .bcheck-item button {
-  display: flex; align-items: center; gap: 6px; width: 100%;
-  text-align: left; background: none; border: none; padding: 3px 0;
-  font: inherit; font-size: .78rem; font-weight: 600;
-  color: var(--text-soft); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px 4px 5px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  font: inherit; font-size: .74rem; font-weight: 600; line-height: 1.2;
+  color: var(--text-soft); cursor: pointer; white-space: nowrap;
 }
-.bcheck-item button:hover { color: var(--primary-700, #4338ca); }
+.bcheck-item button:hover { color: var(--primary-700, #4338ca); border-color: var(--primary-200, #c7d2fe); }
 .bcheck-mark {
-  width: 16px; height: 16px; border-radius: 50%;
-  display: grid; place-items: center; font-size: .62rem; font-weight: 800;
+  width: 15px; height: 15px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .6rem; font-weight: 800;
   background: var(--bg-muted); color: var(--text-muted); flex-shrink: 0;
 }
+.bcheck-item.done button { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
 .bcheck-item.done .bcheck-mark { background: #10b981; color: #fff; }
-.bcheck-item.done button { color: var(--text-muted); }
+[data-theme="dark"] .bcheck-item button { background: rgba(15, 23, 42, .4); }
+[data-theme="dark"] .bcheck-item.done button { background: rgba(16, 185, 129, .16); border-color: rgba(16, 185, 129, .45); color: #6ee7b7; }
 .bcheck-tip {
   margin: 8px 0 4px; font-size: .72rem; line-height: 1.45; color: var(--text-muted);
 }
@@ -1242,8 +1272,9 @@
 .finish-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .finish-actions .btn { flex: 1 1 auto; justify-content: center; }
 
-@media (max-width: 460px) {
-  .bcheck-list { grid-template-columns: 1fr; }
+@media (max-width: 600px) {
+  .bcheck { padding: 10px 12px; }
+  .bcheck-tip { display: none; }
 }
 
 
@@ -1251,7 +1282,7 @@
    16. MOBILE EDIT / LIVE PREVIEW TOGGLE
    ============================================================ */
 .mobile-view-toggle { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 800px) {
   .mobile-view-toggle {
     display: inline-flex;
     align-items: center;
@@ -1271,8 +1302,17 @@
     box-shadow: 0 10px 26px rgba(79, 70, 229, .42);
     cursor: pointer;
   }
-  .builder-wrap.preview-mode .builder-form { display: none; }
-  .builder-wrap.preview-mode .builder-preview-wrap { display: block; padding-top: 14px; }
+  /* Full-screen preview on phones: hide editor + topbar, keep the floating back button. */
+  .builder-wrap.preview-mode .builder-form,
+  .builder-wrap.preview-mode .builder-topbar { display: none; }
+  .builder-wrap.preview-mode .builder-preview-wrap {
+    display: block; padding: 10px 10px 88px;
+  }
+  .builder-form { padding-bottom: 88px !important; }
+  .mobile-view-toggle {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    min-height: 44px;
+  }
 }
 @media print {
   .mobile-view-toggle { display: none !important; }

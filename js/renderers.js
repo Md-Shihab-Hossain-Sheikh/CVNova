@@ -167,7 +167,8 @@ function contactRow(p) {
 }
 
 function photoBlock(p, d, cls = 'cv-photo') {
-  if (!d.photo.show) return '';
+  // Photo is required on every CV, so it always renders.
+  if (d.photo && d.photo.show === false) d = { ...d, photo: { ...d.photo, show: true } };
   const initials = (p.fullName || 'YN').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
   return p.photo
     ? `<div class="${cls}"><img src="${p.photo}" alt=""></div>`

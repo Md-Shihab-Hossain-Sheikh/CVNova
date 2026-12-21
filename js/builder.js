@@ -201,6 +201,9 @@ if (initialResume) {
   if (!design.archetype) design.archetype = template.archetype || 'sidebar-left';
 }
 
+// Photo is required on every CV — never hide it.
+design.photo = { ...design.photo, show: true };
+
 if (!companyDef && state.targetCompany && state.targetCompany.id) {
   companyDef = findCompany(state.targetCompany.id) || null;
 }
@@ -371,7 +374,7 @@ function checklistItems() {
     { id: 'experience', label: 'Work experience', ok: hasSection('experience', s => (s.items || []).some(it => nonEmpty(it.role) || nonEmpty(it.company))), target: 'experience' },
     { id: 'education', label: 'Education', ok: hasSection('education', s => (s.items || []).some(it => nonEmpty(it.degree) || nonEmpty(it.school))), target: 'education' },
     { id: 'skills', label: 'Skills', ok: hasSection('skills', s => nonEmpty(s.content)), target: 'skills' },
-    { id: 'photo', label: 'Photo (optional)', ok: !!p.photo, target: 'photo', optional: true }
+    { id: 'photo', label: 'Photo (required)', ok: !!p.photo, target: 'photo' }
   ];
 }
 function updateChecklist() {
@@ -450,7 +453,15 @@ if (startBlankBtn) {
 const finishStyleBtn = document.getElementById('finishStyleBtn');
 if (finishStyleBtn) finishStyleBtn.addEventListener('click', () => document.getElementById('customizeBtn')?.click());
 const finishPreviewBtn = document.getElementById('finishPreviewBtn');
-if (finishPreviewBtn) finishPreviewBtn.addEventListener('click', () => document.querySelector('.builder-preview-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+if (finishPreviewBtn) finishPreviewBtn.addEventListener('click', () => {
+  // On phones the preview is a full-screen mode, not a section further down.
+  if (window.matchMedia('(max-width: 800px)').matches) {
+    const wrap = document.querySelector('.builder-wrap');
+    if (wrap && !wrap.classList.contains('preview-mode')) document.getElementById('mobileViewToggle')?.click();
+    return;
+  }
+  document.querySelector('.builder-preview-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 const finishDownloadBtn = document.getElementById('finishDownloadBtn');
 if (finishDownloadBtn) finishDownloadBtn.addEventListener('click', () => document.getElementById('downloadBtn')?.click());
 
@@ -505,8 +516,7 @@ if (photoInput) {
 }
 if (photoRemove) {
   photoRemove.addEventListener('click', () => {
-    state.personal.photo = null;
-    renderPreview(); scheduleSave();
+    toast('Photo is required on every CV. Upload a new photo instead of removing it.', 'error');
   });
 }
 
@@ -969,7 +979,7 @@ function updateLayoutUI() {
 function bindPhotoControls() {
   document.querySelectorAll('[data-photo-show]').forEach(btn => {
     btn.addEventListener('click', () => {
-      design.photo.show = btn.dataset.photoShow === '1';
+      design.photo.show = true; // photo is required on every CV
       design.preset = 'custom'; pushHistory(); renderPreview(); scheduleSave(); updatePhotoUI();
     });
   });
@@ -1429,6 +1439,14 @@ refreshBuilderAccess();
 
 document.getElementById('downloadBtn').addEventListener('click', () => {
   flushSave();
+  // Photo is mandatory. Stop the download and point the user to the photo step.
+  if (!state.personal || !state.personal.photo) {
+    toast('Add your photo first — a photo is required on every CV.', 'error');
+    const el = document.getElementById('photoInput');
+    const det = el && el.closest('details');
+    if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return;
+  }
   const payload = {
     data: state, design, templateId: template.id,
     archetype: design.archetype || template.archetype,
@@ -1458,16 +1476,22 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
 /* ---------- Mobile edit / live preview toggle ---------- */
 const mobileViewToggle = document.getElementById('mobileViewToggle');
 if (mobileViewToggle) {
+  let editScrollY = 0;
   mobileViewToggle.addEventListener('click', () => {
     const wrap = document.querySelector('.builder-wrap');
+    if (!wrap) return;
+    // Read the scroll position BEFORE the editor is hidden (hiding clamps it).
+    const keepScroll = window.scrollY;
     const on = wrap.classList.toggle('preview-mode');
-    mobileViewToggle.textContent = on ? '✎ Edit CV' : '👁 Live preview';
     if (on) {
-      const pv = document.querySelector('.builder-preview-wrap');
-      if (pv) pv.scrollIntoView({ block: 'start' });
+      // Remember where the user was editing, then show the CV from the top.
+      editScrollY = keepScroll;
+      mobileViewToggle.textContent = '✎ Edit CV';
+      window.scrollTo(0, 0);
     } else {
-      const form = document.querySelector('.builder-form');
-      if (form) form.scrollIntoView({ block: 'start' });
+      mobileViewToggle.textContent = '👁 Live preview';
+      // Wait one frame so the editor is visible again before restoring scroll.
+      requestAnimationFrame(() => window.scrollTo(0, editScrollY));
     }
   });
 }

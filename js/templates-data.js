@@ -198,7 +198,7 @@ export function designForTemplate(t) {
   const out = { ...d, ...(t.look || {}) };
   out.archetype = t.archetype;
   out.layout = LAYOUT_BY_ARCH[t.archetype] || 'single';
-  out.photo = { ...d.photo, ...((t.look && t.look.photo) || {}) };
+  out.photo = { ...d.photo, ...((t.look && t.look.photo) || {}), show: true };
   return out;
 }
 

@@ -53,13 +53,13 @@
     // -------- Sidebar links --------
     // Guests see the site pages. Signed-in users see only their workspace and
     // account settings, never the marketing / legal pages.
+    // Sidebar is kept short: only the pages a user needs to make a CV.
     const AUTH_GROUPS = [
         {
             label: 'Workspace',
             links: [
                 { href: 'dashboard', page: 'dashboard', label: 'Dashboard', icon: '📊' },
                 { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
-                { href: 'companies', page: 'companies', label: 'Companies', icon: '🏢' },
                 { href: 'builder', page: 'builder', label: 'Resume Builder', icon: '✏️' }
             ]
         },
@@ -67,55 +67,19 @@
             label: 'Account',
             links: [
                 { href: 'profile', page: 'profile', label: 'Profile', icon: '👤' },
-                { href: 'settings#account', page: 'settings', hash: '#account', defaultHash: true, label: 'Account settings', icon: '⚙️' },
-                { href: 'settings#appearance', page: 'settings', hash: '#appearance', label: 'Appearance', icon: '🌗' },
-                { href: 'settings#security', page: 'settings', hash: '#security', label: 'Security', icon: '🔐' },
-                { href: 'settings#data', page: 'settings', hash: '#data', label: 'Data & backup', icon: '💾' }
+                { href: 'settings', page: 'settings', label: 'Settings', icon: '⚙️' }
             ]
         }
     ];
 
     const NAV_GROUPS = [
         {
-            label: 'Workspace',
+            label: 'Menu',
             links: [
                 { href: './', page: 'index', label: 'Home', icon: '🏠' },
-                { href: 'dashboard', page: 'dashboard', label: 'Dashboard', icon: '📊', authOnly: true },
                 { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
-                { href: 'companies', page: 'companies', label: 'Companies', icon: '🏢' },
                 { href: 'builder', page: 'builder', label: 'Builder', icon: '✏️' },
-                { href: 'profile', page: 'profile', label: 'Profile', icon: '👤', authOnly: true },
-                { href: 'settings', page: 'settings', label: 'Settings', icon: '⚙️', authOnly: true }
-            ]
-        },
-        {
-            label: 'Learn',
-            links: [
-                { href: 'resume-guide', page: 'resume-guide', label: 'Resume Guide', icon: '📘' },
-                { href: 'ats-tips', page: 'ats-tips', label: 'ATS Tips', icon: '🤖' },
-                { href: 'cover-letter', page: 'cover-letter', label: 'Cover Letter', icon: '✉️' },
-                { href: 'design', page: 'design', label: 'CV Design Guide', icon: '🎨' },
-                { href: 'guide', page: 'guide', label: 'Bangla CV Guide', icon: '🇧🇩' },
-                { href: 'blog', page: 'blog', label: 'Blog', icon: '📰' }
-            ]
-        },
-        {
-            label: 'Help & Company',
-            links: [
-                { href: 'faq', page: 'faq', label: 'FAQ', icon: '❓' },
-                { href: 'contact', page: 'contact', label: 'Contact', icon: '📞' },
-                { href: 'about', page: 'about', label: 'About', icon: 'ℹ️' },
                 { href: 'pricing', page: 'pricing', label: 'Pricing', icon: '💳' }
-            ]
-        },
-        {
-            label: 'Legal',
-            links: [
-                { href: 'privacy', page: 'privacy', label: 'Privacy Policy', icon: '🔒' },
-                { href: 'terms', page: 'terms', label: 'Terms of Service', icon: '📜' },
-                { href: 'cookies', page: 'cookies', label: 'Cookie Policy', icon: '🍪' },
-                { href: 'security', page: 'security', label: 'Security', icon: '🛡️' },
-                { href: 'gdpr', page: 'gdpr', label: 'GDPR', icon: '🇪🇺' }
             ]
         }
     ];

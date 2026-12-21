@@ -222,14 +222,14 @@ export const CATEGORY_DEFAULTS = {
     accent:'#1f2937', canvas:'#f1f5f9',
     font:'librebaskerville', layout:'single',
     divider:'double',
-    photo:{ ...BASE.photo, show:false }
+    photo:{ ...BASE.photo, show:true }
   },
   ats: {
     ...BASE,
     accent:'#111827', canvas:'#f1f5f9',
     font:'sourcesans', layout:'single',
     divider:'line', radius:0,
-    photo:{ ...BASE.photo, show:false }
+    photo:{ ...BASE.photo, show:true, shape:'square', size:'sm' }
   }
 };
 
@@ -257,7 +257,7 @@ export const QUICK_LOOKS = [
     id: 'ats-plain', name: 'ATS Plain', swatches: ['#ffffff', '#111827', '#000000'],
     colors: { bg: '#ffffff', text: '#111827', heading: '#000000', muted: '#525252', accent: '#111827', canvas: '#f1f5f9' },
     font: 'sourcesans', headingCase: 'uppercase', layout: 'single', divider: 'line', archetype: 'ats-pure',
-    photo: { show: false }
+    photo: { show: true, shape: 'square', size: 'sm' }
   },
   {
     id: 'creative-sunset', name: 'Creative Sunset', swatches: ['#fff7ed', '#db2777', '#431407'],
