@@ -238,7 +238,7 @@
 <script>CVNova.init('register');</script>
 
 <script type="module">
-import { signUpUser, signInWithProvider, authErrorMessage } from './js/auth.js';
+import { signUpUser, signInWithProvider, authErrorMessage, takeOAuthError, redirectIfSignedIn } from './js/auth.js';
 
 const form = document.getElementById('registerForm');
 const msg  = document.getElementById('registerMsg');
@@ -254,6 +254,11 @@ function setLoading(on, label) {
     btn.classList.toggle('is-loading', on);
     btn.textContent = on ? label : BTN_TEXT;
 }
+
+// Google/Facebook থেকে ফিরে আসার পর এরর থাকলে দেখান, নাহলে লগইন থাকলে ড্যাশবোর্ডে যান
+const oauthErr = takeOAuthError();
+if (oauthErr) setMsg(authErrorMessage(oauthErr), 'error');
+else redirectIfSignedIn();
 
 document.querySelectorAll('[data-provider]').forEach((btn) => {
     btn.addEventListener('click', async () => {

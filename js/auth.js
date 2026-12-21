@@ -79,13 +79,51 @@ export async function signOutUser() {
 
 // ৬. সেশন চেক (যেসব পেজে লগইন বাধ্যতামূলক)
 export async function checkSession() {
-    const { data: { session }, error } = await supabase.auth.getSession();
+    let { data: { session }, error } = await supabase.auth.getSession();
+    // Google/Facebook থেকে ফিরে আসার সময় সেশন তৈরি হতে একটু দেরি হতে পারে
+    if ((!session || error) && /access_token=|id_token=/.test(window.location.hash || '')) {
+        await new Promise(r => setTimeout(r, 700));
+        const retry = await supabase.auth.getSession();
+        session = retry.data.session;
+        error = retry.error;
+    }
     if (!session || error) {
+        // OAuth এরর থাকলে লগইন পেজে দেখানোর জন্য সেভ করুন
+        try {
+            const q = new URLSearchParams(window.location.search);
+            const h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+            const oauthErr = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error');
+            if (oauthErr) sessionStorage.setItem('cvnova-oauth-error', oauthErr);
+        } catch (e) {}
         // লগইন না থাকলে লগইনে পাঠাবে (লিডিং স্ল্যাশ বাদ দেওয়া হয়েছে)
-        window.location.href = 'login'; 
+        window.location.href = 'login';
         return null;
     }
     return session;
+}
+
+// ৬ক. OAuth থেকে ফিরে আসার পর URL-এ থাকা এরর বার্তা নেওয়া
+export function takeOAuthError() {
+    let msg = '';
+    try {
+        const q = new URLSearchParams(window.location.search);
+        const h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+        msg = q.get('error_description') || h.get('error_description') || q.get('error') || h.get('error') || '';
+        if (!msg) {
+            msg = sessionStorage.getItem('cvnova-oauth-error') || '';
+            sessionStorage.removeItem('cvnova-oauth-error');
+        }
+    } catch (e) {}
+    return msg;
+}
+
+// ৬খ. লগইন করা থাকলে সরাসরি ড্যাশবোর্ডে পাঠানো
+export async function redirectIfSignedIn() {
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) { window.location.href = 'dashboard'; return true; }
+    } catch (e) {}
+    return false;
 }
 
 // ৭. বর্তমান ইউজার চেক (যেকোনো পেজে ইউজারের নাম দেখানোর জন্য)
@@ -207,5 +245,8 @@ export function authErrorMessage(message = '') {
     if (/invalid email|unable to validate email/i.test(m)) return 'Please enter a valid email address.';
     if (/expired|invalid.*token|otp/i.test(m)) return 'This link is invalid or has expired. Please request a new one.';
     if (/network|fetch|failed to fetch/i.test(m)) return 'Network problem. Check your internet connection and try again.';
+    if (/unable to exchange external code|unexpected_failure|server_error/i.test(m)) return 'Sign-in with this provider failed. Please try again, or use email and password.';
+    if (/provider is not enabled|unsupported provider/i.test(m)) return 'This sign-in option is not turned on yet. Please use email and password.';
+    if (/redirect.*not allowed|redirect_uri/i.test(m)) return 'Sign-in redirect is not set correctly. Please check the site settings.';
     return m || 'Something went wrong. Please try again.';
 }
