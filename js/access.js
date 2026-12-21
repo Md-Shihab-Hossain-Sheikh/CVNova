@@ -239,6 +239,12 @@ export async function adminSetStatus(userId, status, untilIso = null, reason = n
   return data || { ok: true };
 }
 
+export async function adminListLogins(limit = 300) {
+  const { data, error } = await supabase.rpc('admin_list_logins', { p_limit: limit });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
 export async function adminDecideRequest(id, decision, note = null) {
   const { data, error } = await supabase.rpc('admin_decide_request', {
     p_id: id,

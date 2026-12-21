@@ -1,6 +1,7 @@
 -- ============================================================
 -- CVNova — Login records (email / Google / Facebook login info)
--- Run this once in Supabase Dashboard -> SQL Editor -> New query -> Run.
+-- Run supabase/admin-panel.sql first, then this file in
+-- Supabase Dashboard -> SQL Editor -> New query -> Run.
 -- Safe to run again (idempotent).
 --
 -- What is saved: email, full name, avatar, login method
@@ -69,5 +70,55 @@ $$;
 
 revoke all on function public.record_login() from public, anon;
 grant execute on function public.record_login() to authenticated;
+
+-- Admin panel list: every user with email, login method and last login time.
+-- Needs public.is_admin() from supabase/admin-panel.sql, so run that file first.
+create or replace function public.admin_list_logins(p_limit int default 300)
+returns table (
+  user_id uuid,
+  email text,
+  full_name text,
+  provider text,
+  provider_id text,
+  login_count bigint,
+  last_login_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = public, auth
+as $$
+#variable_conflict use_column
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  return query
+  select
+    u.id as user_id,
+    u.email::text as email,
+    coalesce(nullif(u.raw_user_meta_data ->> 'full_name', ''), nullif(u.raw_user_meta_data ->> 'name', ''), '')::text as full_name,
+    coalesce(
+      (select lr.provider from public.login_records lr where lr.user_id = u.id order by lr.logged_in_at desc limit 1),
+      coalesce(u.raw_app_meta_data ->> 'provider', 'email')
+    )::text as provider,
+    (select lr.provider_id from public.login_records lr where lr.user_id = u.id order by lr.logged_in_at desc limit 1)::text as provider_id,
+    (select count(*) from public.login_records lr where lr.user_id = u.id) as login_count,
+    coalesce(
+      (select max(lr.logged_in_at) from public.login_records lr where lr.user_id = u.id),
+      u.last_sign_in_at
+    ) as last_login_at
+  from auth.users u
+  order by coalesce(
+    (select max(lr.logged_in_at) from public.login_records lr where lr.user_id = u.id),
+    u.last_sign_in_at
+  ) desc nulls last
+  limit least(coalesce(p_limit, 300), 1000);
+end;
+$$;
+
+revoke all on function public.admin_list_logins(int) from public, anon;
+grant execute on function public.admin_list_logins(int) to authenticated;
 
 notify pgrst, 'reload schema';

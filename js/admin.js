@@ -4,7 +4,7 @@
 
 import { supabase } from './supabaseClient.js';
 import {
-  getMyAccess, adminListUsers, adminListRequests, adminSetStatus, adminDecideRequest,
+  getMyAccess, adminListUsers, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
   formatDateTime, formatRemaining
 } from './access.js';
 
@@ -16,8 +16,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 let me = null;
 let users = [];
 let requests = [];
+let logins = [];
+let loginsError = '';
 let reqFilter = 'pending';
 let userQuery = '';
+let loginQuery = '';
 let loading = false;
 let refreshTimer = null;
 let blockTarget = null;
@@ -395,20 +398,85 @@ $('blockConfirm').addEventListener('click', async () => {
   }
 });
 
+/* ---------------- Logins ---------------- */
+
+function providerInfo(provider) {
+  const v = String(provider || 'email').toLowerCase();
+  if (v === 'google') return { label: 'Google', cls: 'provider-google' };
+  if (v === 'facebook') return { label: 'Facebook', cls: 'provider-facebook' };
+  return { label: 'Email', cls: 'provider-email' };
+}
+
+function renderLogins() {
+  const host = $('loginList');
+  if (!host) return;
+  $('loginTabBadge').textContent = logins.length;
+
+  if (loginsError) {
+    host.innerHTML = `<div class="admin-empty">${esc(loginsError)}</div>`;
+    return;
+  }
+  if (!logins.length) {
+    host.innerHTML = '<div class="admin-empty">No users have signed in yet.</div>';
+    return;
+  }
+
+  const q = loginQuery.trim().toLowerCase();
+  const list = q
+    ? logins.filter((l) => [l.email, l.full_name, providerInfo(l.provider).label, l.provider_id]
+        .some((v) => String(v || '').toLowerCase().includes(q)))
+    : logins;
+  if (!list.length) {
+    host.innerHTML = `<div class="admin-empty">No login matches “${esc(loginQuery.trim())}”.</div>`;
+    return;
+  }
+
+  host.innerHTML = list.map((l) => {
+    const pv = providerInfo(l.provider);
+    const count = Number(l.login_count) || 0;
+    const bits = [];
+    if (l.last_login_at) {
+      bits.push('Last login: ' + formatDateTime(l.last_login_at) + ' (' + timeAgo(l.last_login_at) + ')');
+    } else {
+      bits.push('Has not signed in yet');
+    }
+    bits.push(count + ' recorded login' + (count === 1 ? '' : 's'));
+    if (l.provider_id) bits.push((pv.label === 'Email' ? 'Account ID: ' : pv.label + ' ID: ') + l.provider_id);
+    return `<div class="admin-row" data-login-id="${esc(l.user_id)}">
+      <div class="ar-main">
+        <div class="ar-title">${esc(l.email || l.full_name || 'User')} <span class="pill ${pv.cls}">${esc(pv.label)}</span></div>
+        <div class="ar-meta">${esc((l.full_name ? l.full_name + ' · ' : '') + bits.join(' · '))}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('loginSearch').addEventListener('input', (e) => {
+  loginQuery = e.target.value;
+  renderLogins();
+});
+
 /* ---------------- Tabs / refresh / boot ---------------- */
 
+const TAB_IDS = {
+  requests: { btn: 'tabBtnRequests', panel: 'tabRequests' },
+  users: { btn: 'tabBtnUsers', panel: 'tabUsers' },
+  logins: { btn: 'tabBtnLogins', panel: 'tabLogins' }
+};
+
 function setTab(tab) {
-  const isReq = tab !== 'users';
-  $('tabBtnRequests').classList.toggle('active', isReq);
-  $('tabBtnUsers').classList.toggle('active', !isReq);
-  $('tabBtnRequests').setAttribute('aria-selected', String(isReq));
-  $('tabBtnUsers').setAttribute('aria-selected', String(!isReq));
-  $('tabRequests').hidden = !isReq;
-  $('tabUsers').hidden = isReq;
+  if (!TAB_IDS[tab]) tab = 'requests';
+  Object.keys(TAB_IDS).forEach((key) => {
+    const on = key === tab;
+    $(TAB_IDS[key].btn).classList.toggle('active', on);
+    $(TAB_IDS[key].btn).setAttribute('aria-selected', String(on));
+    $(TAB_IDS[key].panel).hidden = !on;
+  });
 }
 
 $('tabBtnRequests').addEventListener('click', () => setTab('requests'));
 $('tabBtnUsers').addEventListener('click', () => setTab('users'));
+$('tabBtnLogins').addEventListener('click', () => setTab('logins'));
 
 function renderAll() {
   const active = users.filter((u) => userStatus(u) === 'active').length;
@@ -422,6 +490,12 @@ function renderAll() {
   $('statPending').textContent = pending;
   renderRequests();
   renderUsers();
+  renderLogins();
+}
+
+function isMissingFunction(err) {
+  const m = String((err && (err.message || err.details || err.hint)) || err);
+  return /could not find the function|schema cache|does not exist|PGRST202|PGRST205/i.test(m);
 }
 
 async function loadAll({ silent = false } = {}) {
@@ -430,9 +504,20 @@ async function loadAll({ silent = false } = {}) {
   const btn = $('adminRefreshBtn');
   if (!silent && btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
   try {
-    const [u, r] = await Promise.all([adminListUsers(), adminListRequests('')]);
+    let loginErr = null;
+    const [u, r, l] = await Promise.all([
+      adminListUsers(),
+      adminListRequests(''),
+      adminListLogins().catch((err) => { loginErr = err; return null; })
+    ]);
     users = u;
     requests = r;
+    logins = l || [];
+    loginsError = l === null
+      ? (isMissingFunction(loginErr)
+          ? 'Login records are not set up yet. Run supabase/login-records.sql in Supabase SQL Editor.'
+          : 'Could not load login records. ' + adminError(loginErr))
+      : '';
     renderAll();
     if (!silent) showNotice('');
   } catch (err) {

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 <title>Admin panel — CVNova</title>
-<meta name="description" content="Review CV download requests and manage user access in the CVNova admin panel." />
+<meta name="description" content="Review CV download requests, manage user access and see login records in the CVNova admin panel." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -90,6 +90,9 @@
             <button type="button" class="admin-tab" id="tabBtnUsers" data-tab="users" role="tab" aria-selected="false" aria-controls="tabUsers">
                 👥 Users <span class="admin-badge muted" id="userTabBadge">0</span>
             </button>
+            <button type="button" class="admin-tab" id="tabBtnLogins" data-tab="logins" role="tab" aria-selected="false" aria-controls="tabLogins">
+                🔐 Logins <span class="admin-badge muted" id="loginTabBadge">0</span>
+            </button>
         </div>
 
         <!-- Requests -->
@@ -115,6 +118,16 @@
             </div>
             <p class="admin-help"><strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal.</p>
             <div class="admin-list" id="userList" aria-live="polite"></div>
+        </section>
+
+        <!-- Logins -->
+        <section class="app-card admin-panel-card" id="tabLogins" role="tabpanel" aria-labelledby="tabBtnLogins" hidden>
+            <div class="admin-toolbar">
+                <h2>Logins</h2>
+                <input type="search" id="loginSearch" placeholder="Search email, name or method" aria-label="Search logins" autocomplete="off" />
+            </div>
+            <p class="admin-help">Each user's email, login method (Email, Google or Facebook) and last login time. Passwords are never shown or stored here — Supabase Auth keeps them hashed.</p>
+            <div class="admin-list" id="loginList" aria-live="polite"></div>
         </section>
     </div>
 </main>

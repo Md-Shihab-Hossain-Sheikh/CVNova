@@ -145,7 +145,7 @@
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
-#userSearch {
+#userSearch, #loginSearch {
     width: min(260px, 100%);
     padding: 8px 11px;
     border-radius: 9px;
@@ -155,7 +155,7 @@
     font: inherit;
     font-size: 0.84rem;
 }
-#userSearch:focus { outline: none; border-color: var(--primary-200, #a5b4fc); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14); }
+#userSearch:focus, #loginSearch:focus { outline: none; border-color: var(--primary-200, #a5b4fc); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14); }
 
 /* Rows */
 .admin-list { display: grid; gap: 8px; }
@@ -230,6 +230,9 @@
 .pill.active, .pill.approved { background: rgba(16, 185, 129, 0.14); color: #047857; }
 .pill.pending, .pill.restricted { background: rgba(245, 158, 11, 0.17); color: #b45309; }
 .pill.blocked, .pill.rejected { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+.pill.provider-google { background: rgba(52, 168, 83, 0.15); color: #15803d; }
+.pill.provider-facebook { background: rgba(24, 119, 242, 0.15); color: #155eef; }
+.pill.provider-email { background: var(--bg-muted); color: var(--text-soft); }
 .admin-you {
     font-size: 0.68rem;
     font-weight: 700;
@@ -374,6 +377,9 @@
 [data-theme="dark"] .pill.active, [data-theme="dark"] .pill.approved { color: #6ee7b7; }
 [data-theme="dark"] .pill.pending, [data-theme="dark"] .pill.restricted { color: #fcd34d; }
 [data-theme="dark"] .pill.blocked, [data-theme="dark"] .pill.rejected { color: #fca5a5; }
+[data-theme="dark"] .pill.provider-google { color: #6ee7b7; }
+[data-theme="dark"] .pill.provider-facebook { color: #93c5fd; }
+[data-theme="dark"] .pill.provider-email { color: #cbd5e1; }
 [data-theme="dark"] .admin-reject { color: #fca5a5; }
 [data-theme="dark"] .admin-block-btn { color: #fcd34d; }
 [data-theme="dark"] .ar-note { background: rgba(15, 23, 42, 0.45); border-color: rgba(148, 163, 184, 0.22); }
