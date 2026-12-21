@@ -786,6 +786,28 @@
   font-size: .72rem;
 }
 
+/* Editable CV text labels form */
+.label-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.label-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.decl-extra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.decl-extra .item-field:last-child { grid-column: 1 / -1; }
+
 /* ============================================================
    8. MY RESUMES DROPDOWN
    ============================================================ */

@@ -8,7 +8,7 @@ import {
   applyDesignToAll, exportResume, exportAll, importJSON, downloadJSON, newId
 } from './storage.js';
 import { anyLocalBanglaAvailable } from './font-check.js';
-import { renderArchetype } from './renderers.js';
+import { renderArchetype, DEFAULT_LABELS } from './renderers.js';
 import { hydrateTemplateThumbs } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { seedStateFor, readCachedProfile, applyProfileToState, profileStarterSummary, cleanSkills } from './sample-data.js';
@@ -116,6 +116,7 @@ const FIELD_PLACEHOLDER = {
    ============================================================ */
 function defaultState() {
   return {
+    labels: { ...DEFAULT_LABELS },
     personal: {
       fullName:'Your Name', title:'Your Job Title',
       email:'example@email.com', phone:'',
@@ -138,7 +139,7 @@ function migrate(old) {
   if (!old || typeof old !== 'object') return defaultState();
   if (old.personal && Array.isArray(old.sections)) {
     const d = defaultState();
-    return { ...d, ...old, personal: { ...d.personal, ...old.personal } };
+    return { ...d, ...old, personal: { ...d.personal, ...old.personal }, labels: { ...DEFAULT_LABELS, ...(old.labels || {}) } };
   }
   const personal = {
     fullName: old.fullName ?? 'Your Name',
@@ -163,7 +164,7 @@ function migrate(old) {
   if (old.skills != null)
     sections.push({ id:'skills', type:'skills', title:'Skills', visible:true, column:'sidebar',
       content: old.skills });
-  return { personal, sections };
+  return { labels: { ...DEFAULT_LABELS }, personal, sections };
 }
 
 /* ============================================================
@@ -423,6 +424,7 @@ if (checklistEl) {
 }
 function blankState() {
   const blank = {
+    labels: { ...DEFAULT_LABELS, ...(state.labels || {}) },
     personal: { fullName: '', title: '', email: '', phone: '', location: '', linkedin: '', github: '', website: '', photo: state.personal.photo || null },
     sections: [
       { id: 'summary', type: 'summary', title: 'Professional Summary', visible: true, column: 'main', content: '' },
@@ -464,6 +466,24 @@ if (finishPreviewBtn) finishPreviewBtn.addEventListener('click', () => {
 });
 const finishDownloadBtn = document.getElementById('finishDownloadBtn');
 if (finishDownloadBtn) finishDownloadBtn.addEventListener('click', () => document.getElementById('downloadBtn')?.click());
+
+/* Editable fixed labels on the CV (banner title, contact labels, table heads, declaration labels) */
+function syncLabelInputs() {
+  state.labels = { ...DEFAULT_LABELS, ...(state.labels || {}) };
+  document.querySelectorAll('[data-cvlabel]').forEach(el => {
+    const k = el.dataset.cvlabel;
+    el.value = state.labels[k] ?? '';
+    if (!el.dataset.phBound) {
+      el.dataset.phBound = '1';
+      const def = DEFAULT_LABELS[k] || '';
+      el.addEventListener('input', () => {
+        state.labels[k] = el.value;
+        renderPreview(); scheduleSave();
+      });
+      el.addEventListener('focus', () => { el.placeholder = def; });
+    }
+  });
+}
 
 /* ============================================================
    8. PHOTO UPLOAD
@@ -531,6 +551,7 @@ function renderSectionsForm() {
   if (!sectionsHost) return;
   sectionsHost.innerHTML = state.sections.map((s, i) => renderSectionCard(s, i)).join('');
   updateAddSectionOptions();
+  syncLabelInputs();
 }
 function renderSectionCard(sec, idx) {
   const meta = SECTION_TYPES[sec.type] || { icon:'📄', label:'Section' };
@@ -545,6 +566,13 @@ function renderSectionCard(sec, idx) {
       ? 'I hereby declare that all the information provided above is true to the best of my knowledge and belief.'
       : 'Write your professional summary / career objective…';
     body = `<textarea data-content rows="4" placeholder="${ph}">${esc(sec.content || '')}</textarea>`;
+    if (sec.type === 'declaration') {
+      body += `<div class="decl-extra">
+        <label class="item-field">Date<input data-decl="date" value="${esc(sec.date || '')}" placeholder="e.g. 21 Dec 2026"></label>
+        <label class="item-field">Place<input data-decl="place" value="${esc(sec.place || '')}" placeholder="e.g. Dhaka"></label>
+        <label class="item-field">Signature (typed name)<input data-decl="signature" value="${esc(sec.signature || '')}" placeholder="Type your name"></label>
+      </div>`;
+    }
   } else if (sec.type === 'skills' || sec.type === 'interests') {
     const ph = sec.type === 'interests' ? 'Photography, Chess, Hiking' : 'Figma, React, SQL';
     body = `<input data-content value="${esc(sec.content || '')}" placeholder="${ph}">`;
@@ -606,6 +634,7 @@ if (sectionsHost) {
     const card = e.target.closest('.sec-card'); if (!card) return;
     const sec = state.sections[+card.dataset.idx]; if (!sec) return;
     if (e.target.matches('[data-content]')) sec.content = e.target.value;
+    else if (e.target.matches('[data-decl]')) sec[e.target.dataset.decl] = e.target.value;
     else if (e.target.matches('[data-field="title"]')) sec.title = e.target.value;
     else {
       const itemEl = e.target.closest('.sec-item'); if (!itemEl) return;

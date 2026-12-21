@@ -150,6 +150,34 @@
             return links ? `<div class="sb-group"><div class="sb-label">${g.label}</div>${links}</div>` : '';
         }).join('');
         nav.innerHTML = groups;
+        renderBottomNav();
+    }
+
+    // -------- Android-style bottom tab bar (phones) --------
+    function renderBottomNav() {
+        const nav = document.getElementById('appBottomNav');
+        if (!nav) return;
+        const signedIn = !!currentUser;
+        const tabs = signedIn
+            ? [
+                { href: 'dashboard', page: 'dashboard', icon: '📊', label: 'My CVs' },
+                { href: 'templates', page: 'templates', icon: '🎨', label: 'Templates' },
+                { href: 'builder', page: 'builder', icon: '✏️', label: 'Create', center: true },
+                { href: 'profile', page: 'profile', icon: '👤', label: 'Profile' },
+                { menu: true, icon: '☰', label: 'Menu' }
+              ]
+            : [
+                { href: './', page: 'index', icon: '🏠', label: 'Home' },
+                { href: 'templates', page: 'templates', icon: '🎨', label: 'Templates' },
+                { href: 'builder', page: 'builder', icon: '✏️', label: 'Create', center: true },
+                { href: 'pricing', page: 'pricing', icon: '💳', label: 'Pricing' },
+                { menu: true, icon: '☰', label: 'Menu' }
+              ];
+        nav.innerHTML = tabs.map(t => {
+            if (t.menu) return `<button type="button" class="bn-item" data-menu aria-label="Open menu"><span class="bn-ico" aria-hidden="true">${t.icon}</span><span>${t.label}</span></button>`;
+            const active = currentPage === t.page;
+            return `<a href="${t.href}" class="bn-item${t.center ? ' bn-center' : ''}${active ? ' active' : ''}"${active ? ' aria-current="page"' : ''}><span class="bn-ico" aria-hidden="true">${t.icon}</span><span>${t.label}</span></a>`;
+        }).join('');
     }
 
     // -------- Sidebar foot: auth-aware (Sign in / Get Started ↔ user card) --------
@@ -383,6 +411,12 @@
         `;
         document.body.appendChild(topbar);
 
+        const bottomNav = document.createElement('nav');
+        bottomNav.className = 'app-bottom-nav';
+        bottomNav.id = 'appBottomNav';
+        bottomNav.setAttribute('aria-label', 'Quick navigation');
+        document.body.appendChild(bottomNav);
+
         document.body.classList.add('has-sidebar');
 
         // Render immediately from cache, then confirm with Supabase.
@@ -498,6 +532,10 @@
         if (toggle) toggle.addEventListener('click', open);
         if (closeBtn) closeBtn.addEventListener('click', close);
         if (backdrop) backdrop.addEventListener('click', close);
+        const bottomNav = document.getElementById('appBottomNav');
+        if (bottomNav) bottomNav.addEventListener('click', (e) => {
+            if (e.target.closest('[data-menu]')) open();
+        });
         sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     }

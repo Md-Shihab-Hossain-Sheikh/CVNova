@@ -86,6 +86,7 @@
         <label>Full Name<input id="p_fullName" placeholder="e.g. Shihab Hossain"></label>
         <label>Job Title<input id="p_title" placeholder="e.g. Full Stack Developer"></label>
         <label>Email<input id="p_email" type="email" placeholder="you@email.com"></label>
+        <label>Phone<input id="p_phone" type="tel" placeholder="+880 1XXX XXXXXX"></label>
         <label>Location<input id="p_location" placeholder="e.g. Dhaka, Bangladesh"></label>
         <label>LinkedIn<input id="p_linkedin" placeholder="linkedin.com/in/username"></label>
         <label>GitHub<input id="p_github" placeholder="github.com/username"></label>
@@ -113,6 +114,29 @@
           <button type="button" class="btn btn-secondary btn-sm" id="addSectionBtn">+ Add</button>
         </div>
         <div id="sectionsForm"></div>
+      </details>
+
+      <details class="form-step" id="labelsStep">
+        <summary><span class="step-num">4</span><span class="step-name">Text on CV (all editable)</span></summary>
+        <p class="step-hint">These are the fixed English words printed on your CV. Type your own text in English or Bangla — for example change “Resume of” to “জীবনবৃত্তান্ত”.</p>
+        <div class="label-grid">
+          <label>Top banner title<input data-cvlabel="bannerResumeOf" placeholder="Resume of"></label>
+          <label>Contact heading<input data-cvlabel="contact" placeholder="Contact"></label>
+          <label>Email label<input data-cvlabel="email" placeholder="E-mail"></label>
+          <label>Phone label (banner)<input data-cvlabel="phone" placeholder="Cell"></label>
+          <label>Phone label (Europass)<input data-cvlabel="tel" placeholder="Telephone"></label>
+          <label>Address label<input data-cvlabel="address" placeholder="Address"></label>
+          <label>LinkedIn label<input data-cvlabel="linkedin" placeholder="LinkedIn"></label>
+          <label>GitHub label<input data-cvlabel="github" placeholder="GitHub"></label>
+          <label>Website label<input data-cvlabel="website" placeholder="Website"></label>
+          <label>Table head: exam<input data-cvlabel="eduExam" placeholder="Exam / Degree"></label>
+          <label>Table head: institute<input data-cvlabel="eduInstitute" placeholder="Institute / Board"></label>
+          <label>Table head: result<input data-cvlabel="eduResult" placeholder="Result / Details"></label>
+          <label>Table head: year<input data-cvlabel="eduYear" placeholder="Year"></label>
+          <label>Declaration: date<input data-cvlabel="declDate" placeholder="Date"></label>
+          <label>Declaration: place<input data-cvlabel="declPlace" placeholder="Place"></label>
+          <label>Declaration: signature<input data-cvlabel="declSign" placeholder="Signature"></label>
+        </div>
       </details>
 
       <section class="finish-card">

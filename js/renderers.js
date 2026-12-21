@@ -3,6 +3,18 @@
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// Every fixed label printed on the CV. Users can change all of them in the builder.
+export const DEFAULT_LABELS = {
+  bannerResumeOf: 'Resume of',
+  contact: 'Contact',
+  email: 'E-mail', phone: 'Cell', address: 'Address', linkedin: 'LinkedIn', github: 'GitHub', website: 'Website',
+  tel: 'Telephone',
+  eduExam: 'Exam / Degree', eduInstitute: 'Institute / Board', eduResult: 'Result / Details', eduYear: 'Year',
+  declDate: 'Date', declPlace: 'Place', declSign: 'Signature'
+};
+let LABELS = { ...DEFAULT_LABELS };
+function L(key) { return esc(LABELS[key] ?? DEFAULT_LABELS[key] ?? ''); }
+
 function bullets(text) {
   const lines = String(text || '').split('\n').map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
   if (!lines.length) return '';
@@ -36,7 +48,7 @@ function tableRender(items, type) {
   if (!items || !items.length) return '';
   if (type === 'education') {
     return `<table class="cv-table cv-table-edu">
-      <thead><tr><th>Exam / Degree</th><th>Institute / Board</th><th>Result / Details</th><th>Year</th></tr></thead>
+      <thead><tr><th>${L('eduExam')}</th><th>${L('eduInstitute')}</th><th>${L('eduResult')}</th><th>${L('eduYear')}</th></tr></thead>
       <tbody>${items.map(it => `<tr>
         <td><strong>${esc(it.degree || '')}</strong>${it.location ? `<div class="sub">${esc(it.location)}</div>` : ''}</td>
         <td>${esc(it.school || '')}</td>
@@ -128,10 +140,11 @@ function renderItems(sec, style = 'default') {
 
 function declarationBlock(sec, headClass = 'cv-h2') {
   if (!sec.visible) return '';
+  const line = v => esc(v) || '____________';
   return `<section class="cv-section cv-declaration">
     <h2 class="${headClass}">${esc(sec.title || 'Declaration')}</h2>
     <p class="cv-p">${esc(sec.content || 'I hereby declare that all the information provided above is true to the best of my knowledge and belief.')}</p>
-    <div class="cv-sign-row"><span>Date: ____________</span><span>Place: ____________</span><span>Signature: ____________</span></div>
+    <div class="cv-sign-row"><span>${L('declDate')}: ${line(sec.date)}</span><span>${L('declPlace')}: ${line(sec.place)}</span><span>${L('declSign')}: ${line(sec.signature)}</span></div>
   </section>`;
 }
 
@@ -193,16 +206,16 @@ function archetypeBannerBD(state, d, template) {
   const opts = { bar:true, skillStyle:'list', itemStyle: isTable ? 'table' : 'default' };
   return `<div class="cv-archetype arch-banner-bd">
     <header class="cv-banner-top">
-      <div class="cv-banner-bar"><span>Resume of</span></div>
+      <div class="cv-banner-bar"><span>${L('bannerResumeOf')}</span></div>
       <div class="cv-banner-info">
         <h1>${esc(p.fullName)}</h1>
         ${p.title ? `<div class="cv-banner-title">${esc(p.title)}</div>` : ''}
         <div class="cv-banner-contact">
-          ${p.email ? `E-mail: ${esc(p.email)}<br>` : ''}
-          ${p.phone ? `Cell: ${esc(p.phone)}<br>` : ''}
-          ${p.location ? `Address: ${esc(p.location)}` : ''}
-          ${p.linkedin ? `<br>LinkedIn: ${esc(p.linkedin)}` : ''}
-          ${p.github ? `<br>GitHub: ${esc(p.github)}` : ''}
+          ${p.email ? `${L('email')}: ${esc(p.email)}<br>` : ''}
+          ${p.phone ? `${L('phone')}: ${esc(p.phone)}<br>` : ''}
+          ${p.location ? `${L('address')}: ${esc(p.location)}` : ''}
+          ${p.linkedin ? `<br>${L('linkedin')}: ${esc(p.linkedin)}` : ''}
+          ${p.github ? `<br>${L('github')}: ${esc(p.github)}` : ''}
         </div>
       </div>
       ${photoBlock(p, d, 'cv-banner-photo')}
@@ -371,13 +384,13 @@ function archetypeEuropass(state, d, template) {
   const { personal: p, sections } = state;
   const { main, side } = splitSections(sections, 'sidebar-left');
   const kvFields = [
-    ['Address', p.location], ['Telephone', p.phone], ['Email', p.email],
-    ['LinkedIn', p.linkedin], ['GitHub', p.github], ['Website', p.website]
+    ['address', p.location], ['tel', p.phone], ['email', p.email],
+    ['linkedin', p.linkedin], ['github', p.github], ['website', p.website]
   ].filter(([,v]) => v);
   return `<div class="cv-archetype arch-europass">
     <aside class="cv-europass-side">
       ${photoBlock(p, d, 'cv-europass-photo')}
-      ${kvFields.map(([k,v]) => `<div class="cv-europass-kv"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('')}
+      ${kvFields.map(([k,v]) => `<div class="cv-europass-kv"><div class="k">${L(k)}</div><div class="v">${esc(v)}</div></div>`).join('')}
       ${side.map(s => `<div class="cv-europass-sec"><h3>${esc(s.title)}</h3>
         ${s.type === 'skills' || s.type === 'interests'
           ? String(s.content||'').split(',').filter(Boolean).map(k=>`<div>• ${esc(k.trim())}</div>`).join('')
@@ -405,7 +418,7 @@ function archetypeBannerSplit(state, d, template) {
     </header>
     <div class="cv-bs-cols">
       <aside class="cv-bs-side">
-        <section class="cv-section"><h2 class="cv-h2">Contact</h2>
+        <section class="cv-section"><h2 class="cv-h2">${L('contact')}</h2>
           <div class="cv-side-contact">
             ${p.phone ? `<div>📞 ${esc(p.phone)}</div>` : ''}
             ${p.email ? `<div>✉ ${esc(p.email)}</div>` : ''}
@@ -474,6 +487,7 @@ function archetypeMinimalTeal(state, d, template) {
 
 /* ---------- Dispatcher ---------- */
 export function renderArchetype(archetype, state, design, template) {
+  LABELS = { ...DEFAULT_LABELS, ...(state.labels || {}) };
   const arch = archetype || template.archetype || 'sidebar-left';
   switch (arch) {
     case 'banner-bd':       return archetypeBannerBD(state, design, { ...template, archetype: arch });
