@@ -758,14 +758,18 @@
 
 .dp-foot {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 12px 16px;
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
 .dp-foot .btn {
-  flex: 1;
+  flex: 1 1 auto;
   justify-content: center;
+  padding-left: 10px;
+  padding-right: 10px;
+  white-space: nowrap;
 }
 
 /* Font warning */
@@ -1038,7 +1042,9 @@
    row 1 = back + template name, row 2 = resume name + Save,
    row 3 = one swipeable strip of actions. */
 @media (max-width: 760px) {
-  .builder-topbar { padding: 8px 10px; gap: 6px; }
+  /* Topbar grows into several rows on phones, so let it scroll away instead of
+     covering the form while the user edits. */
+  .builder-topbar { position: static; padding: 8px 10px; gap: 6px; }
   .btb-left { width: 100%; flex-wrap: wrap; gap: 6px; }
   .btb-back { order: 1; }
   .builder-tpl-name {
@@ -1049,17 +1055,16 @@
   .resume-name-input { width: auto; max-width: none; flex: 1 1 auto; min-width: 0; }
   .btb-save { flex: 0 0 auto; }
   .save-status { display: none; }
+  /* Actions wrap onto extra rows so no button label is cut off at the right edge. */
   .builder-topbar .btb-actions {
-    width: 100%; flex-wrap: nowrap; justify-content: flex-start;
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px; scrollbar-width: none;
+    width: 100%; flex-wrap: wrap; justify-content: flex-start;
+    gap: 6px;
   }
-  .builder-topbar .btb-actions::-webkit-scrollbar { display: none; }
-  .builder-topbar .btb-actions > * { flex: 0 0 auto; }
+  .builder-topbar .btb-actions > * { flex: 0 0 auto; max-width: 100%; }
   .builder-topbar .btb-actions .btn { white-space: nowrap; }
-  /* My resumes dropdown becomes a bottom sheet so the scroll strip cannot clip it. */
+  /* My resumes dropdown becomes a bottom sheet so it never clips at the screen edge. */
   .resumes-dropdown {
-    position: fixed; left: 10px; right: 10px; bottom: 72px; top: auto;
+    position: fixed; left: 10px; right: 10px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); top: auto;
     width: auto; max-width: none; max-height: 70vh;
     display: flex; flex-direction: column;
     transform: translateY(14px);
@@ -1305,36 +1310,41 @@
    ============================================================ */
 .mobile-view-toggle { display: none; }
 @media (max-width: 800px) {
+  /* Docked full-width bottom bar so the toggle never sits on top of a form field. */
   .mobile-view-toggle {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     position: fixed;
-    right: 14px;
-    bottom: 16px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
     z-index: 120;
-    padding: 11px 16px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
     border: 0;
-    border-radius: 999px;
+    border-radius: 0;
     background: linear-gradient(135deg, #6366f1, #8b5cf6);
     color: #fff;
     font: inherit;
     font-weight: 700;
-    font-size: .84rem;
-    box-shadow: 0 10px 26px rgba(79, 70, 229, .42);
+    font-size: .9rem;
+    box-shadow: 0 -8px 24px rgba(79, 70, 229, .28);
     cursor: pointer;
   }
+  /* Focused fields scroll clear of the bottom bar. */
+  .builder-form input,
+  .builder-form textarea,
+  .builder-form select { scroll-margin-bottom: 92px; }
   /* Full-screen preview on phones: hide editor + topbar, keep the floating back button. */
   .builder-wrap.preview-mode .builder-form,
   .builder-wrap.preview-mode .builder-topbar { display: none; }
   .builder-wrap.preview-mode .builder-preview-wrap {
-    display: block; padding: 10px 10px 88px;
+    display: block; padding: 10px 10px calc(80px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  .builder-form { padding-bottom: 88px !important; }
-  .mobile-view-toggle {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    min-height: 44px;
-  }
+  .builder-form { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  .mobile-view-toggle { min-height: 54px; }
 }
 @media print {
   .mobile-view-toggle { display: none !important; }
