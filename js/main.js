@@ -372,6 +372,9 @@
         if (!currentUser) renderAccessBanner();
     }
 
+    // Auth pages must not show the bottom tab bar: it covers the Google/Facebook buttons on phones.
+    const AUTH_PAGES = ['login', 'register', 'forgot-password', 'reset-password', 'admin-login'];
+
     // -------- Build sidebar + mobile topbar + backdrop --------
     function buildNav(activePath) {
         currentPage = normalizePath(activePath);
@@ -409,13 +412,16 @@
         `;
         document.body.appendChild(topbar);
 
-        const bottomNav = document.createElement('nav');
-        bottomNav.className = 'app-bottom-nav';
-        bottomNav.id = 'appBottomNav';
-        bottomNav.setAttribute('aria-label', 'Quick navigation');
-        document.body.appendChild(bottomNav);
-
         document.body.classList.add('has-sidebar');
+        if (AUTH_PAGES.includes(currentPage)) {
+            document.body.classList.add('no-bottom-nav');
+        } else {
+            const bottomNav = document.createElement('nav');
+            bottomNav.className = 'app-bottom-nav';
+            bottomNav.id = 'appBottomNav';
+            bottomNav.setAttribute('aria-label', 'Quick navigation');
+            document.body.appendChild(bottomNav);
+        }
 
         // Render immediately from cache, then confirm with Supabase.
         applyAuthState(readCachedUser());
