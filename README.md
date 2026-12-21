@@ -157,8 +157,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_...";
 ## ৭. সাইটের পেজ
 
 - **মূল:** `/` (হোম), `/templates`, `/builder`, `/features`, `/pricing`, `/about`, `/contact`, `/faq`
-- **শেখা:** `/resume-guide`, `/ats-tips`, `/cover-letter`, `/design` (CV Design Guide), `/guide` (Bangla CV Guide), `/blog`, `/career` (Power Verbs আর্টিকেল, ব্লগ থেকে লিংক করা)
-- **আইনি:** `/privacy` (কুকি ও GDPR তথ্যসহ), `/terms`, `/security`
+- **Android অ্যাপ:** `manifest.json`, `icons/`, `sw.js` — Chrome-এ "Install app" দিয়ে হোম স্ক্রিনে অ্যাপের মতো বসে
+- **আইনি:** `/privacy` (কুকি ও GDPR তথ্যসহ), `/terms`
 - **অ্যাকাউন্ট:** `/login`, `/register`, `/forgot-password`, `/reset-password`, `/dashboard`, `/profile`, `/settings`
 - **অ্যাডমিন:** `/admin` (শুধু অ্যাডমিন ইমেইল)
 
@@ -182,5 +182,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_...";
 নোট: PDF তৈরি হয় ব্রাউজারে, তাই ডাউনলোড বাটন ও RPC লেভেলে অ্যাপ্রুভাল কার্যকর হয়। অ্যাপ্রুভাল ছাড়া ডাউনলোড সম্পূর্ণ অসম্ভব করতে চাইলে PDF ফাইল সার্ভারে তৈরি করে Signed URL দিতে হবে — তখন `js/pdf-export.js`-এর বদলে সার্ভার-সাইড জেনারেশন লাগবে।
 
 ফাঁকা বা কাজ না করা কনটেন্টের পেজ (portal, press, partners, community, help-center) আর অব্যবহৃত JS ফাইল (navbar.js, animations.js, blog.js) মুছে দেওয়া হয়েছে।
+
+অপ্রয়োজনীয় কনটেন্ট/আইনি পেজ (resume-guide, cover-letter, ats-tips, career, design, guide, blog, security, cookies, gdpr) মুছে দেওয়া হয়েছে। এসব তথ্য Privacy Policy ও ছোট FAQ-তে আছে।
 
 লগইন করা অবস্থায় `/login` বা `/register` খুললে সেটা `/dashboard`-এ পাঠিয়ে দেয়।

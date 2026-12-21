@@ -1347,7 +1347,7 @@ p + p { margin-top: 0.85rem; }
 }
 .footer-grid {
     display: grid;
-    grid-template-columns: 1.5fr repeat(4, 1fr);
+    grid-template-columns: 1.5fr repeat(3, 1fr);
     gap: 40px;
     margin-bottom: 40px;
 }
@@ -3020,4 +3020,11 @@ body::before {
         box-shadow: none;
         border-color: var(--border);
     }
+}
+
+/* ---------- Android install-app button ---------- */
+.install-app-btn[hidden] { display: none !important; }
+.footer-bottom .install-app-btn { padding: 7px 14px; min-height: 34px; font-size: 0.82rem; }
+@media (display-mode: standalone) {
+    .install-app-btn { display: none !important; }
 }

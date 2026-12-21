@@ -27,6 +27,11 @@
   } catch (e) {}
 })();
 </script>
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CVNova" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 </head>
 <body>
 
@@ -361,5 +366,10 @@
 <div class="toast-stack" id="toastStack"></div>
 
 <script type="module" src="js/builder.js"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
 </body>
 </html>

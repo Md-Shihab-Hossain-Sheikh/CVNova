@@ -77,135 +77,56 @@
             }
         }
     </style>
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CVNova" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 </head>
 <body>
 
-    <!-- PAGE HEADER -->
-    <section class="page-header">
-        <div class="container">
-            <nav class="breadcrumb">
-                <a href="./">Home</a> <span>›</span> <span>Features</span>
-            </nav>
-            <span class="eyebrow">Product tour</span>
-            <h1 class="mt-4">Every feature you need, <span class="gradient-text">none you don't</span></h1>
-            <p>CVNova is laser-focused on one thing: helping you build a CV that wins interviews. Here's everything packed into the platform.</p>
-        </div>
-    </section>
+<section class="page-header">
+    <div class="container">
+        <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Features</span></nav>
+        <span class="eyebrow">Features</span>
+        <h1 class="mt-4">Everything you need to <span class="gradient-text">build a strong CV</span></h1>
+        <p>Simple tools, small pages and a layout made for phones.</p>
+    </div>
+</section>
 
-    <!-- MAIN CONTENT -->
-    <section class="section section-sm" style="background: var(--bg-soft);">
-        <div class="container">
-            
-            <!-- Feature 1: Live CV Builder -->
-            <div class="feature-detailed" data-animate>
-                <div>
-                    <span class="eyebrow">Live CV Builder</span>
-                    <h2 class="mt-4">Edit on the left, preview on the right</h2>
-                    <p>A frictionless 2-pane editor with real-time preview, autosave, undo/redo, and easy drag-and-drop section ordering. Nothing to install — works in any browser.</p>
-                    <ul>
-                        <li>Auto-save every change (debounced)</li>
-                        <li>Undo &amp; redo with keyboard shortcuts</li>
-                        <li>Drag-and-drop section ordering</li>
-                        <li>Manual save &amp; version history</li>
-                        <li>Duplicate, rename, archive resumes</li>
-                    </ul>
-                </div>
+<section class="section section-sm">
+    <div class="container">
+        <div class="feature-grid">
+            <div class="feature-card" data-animate>
+                <div class="icon" aria-hidden="true">🎨</div>
+                <h3>100 live templates</h3>
+                <p>Every card shows a real CV preview. Open one and start editing that design.</p>
             </div>
-
-            <!-- Feature 2: AI Assistant -->
-            <div class="feature-detailed" data-animate>
-                <div>
-                    <span class="eyebrow">AI Assistant</span>
-                    <h2 class="mt-4">Eight specialized assistants, not one generic chatbot</h2>
-                    <p>CVNova uses deliberate, role-specific AI prompts for résumé tasks that actually move the needle — not a generic chatbot that hallucinates facts.</p>
-                    <ul>
-                        <li>AI Summary Writer &amp; Experience Improver</li>
-                        <li>Skills Suggester, Cover Letter, Grammar Fixer</li>
-                        <li>ATS Analyzer &amp; Job Match Scorer</li>
-                        <li>Bangla ↔ English translator</li>
-                        <li>Always preview before accepting — you stay in control</li>
-                    </ul>
-                </div>
+            <div class="feature-card" data-animate>
+                <div class="icon" aria-hidden="true">✏️</div>
+                <h3>Edit every line</h3>
+                <p>Type on the top, see the CV update below. Change colors and fonts in one click.</p>
             </div>
-
-            <!-- Feature 3: ATS Analyzer -->
-            <div class="feature-detailed" data-animate>
-                <div>
-                    <span class="eyebrow">ATS Analyzer</span>
-                    <h2 class="mt-4">Beat the bots before recruiters see your CV</h2>
-                    <p>Drop in a job description and CVNova scores your resume against it. You get a transparent, heuristic score plus the exact missing keywords, formatting issues, and skill gaps — no black box.</p>
-                    <ul>
-                        <li>0-100 transparent scoring</li>
-                        <li>Missing keywords list</li>
-                        <li>Readability &amp; section coverage checks</li>
-                        <li>Skill relevance scoring</li>
-                        <li>Actionable improvement suggestions</li>
-                    </ul>
-                </div>
+            <div class="feature-card" data-animate>
+                <div class="icon" aria-hidden="true">🇧🇩</div>
+                <h3>Bangla + English</h3>
+                <p>Write in Bangla or English. Section names can be changed to either language.</p>
             </div>
-
-            <!-- Feature 4: Bangla + English -->
-            <div class="feature-detailed" data-animate>
-                <div>
-                    <span class="eyebrow">Bangla + English</span>
-                    <h2 class="mt-4">Bilingual support that's truly first-class</h2>
-                    <p>CVNova isn't English-first with a Bangla sticker on top. Our font stack, line breaking, and PDF rendering are all built from the ground up to handle Bengali beautifully.</p>
-                    <ul>
-                        <li>Noto Sans Bengali embedded in PDFs</li>
-                        <li>Auto line-breaking for Bengali conjuncts</li>
-                        <li>One-click Bangla ↔ English translation</li>
-                        <li>Mix-language resumes supported</li>
-                        <li>Editor mirrors language direction preferences</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Feature 5: Print-Ready PDFs -->
-            <div class="feature-detailed" data-animate>
-                <div>
-                    <span class="eyebrow">Print-Ready PDFs</span>
-                    <h2 class="mt-4">Pixel-perfect A4 PDFs — every single time</h2>
-                    <p>Multi-page, A4-sized, embedded fonts, perfect margins. Recruiter-grade output that looks the same on screen, in email, and on paper.</p>
-                    <ul>
-                        <li>A4 page size, configurable margins</li>
-                        <li>Embedded fonts (incl. Bengali)</li>
-                        <li>Multi-page auto-pagination</li>
-                        <li>No cut-off text, ever</li>
-                        <li>Admin-approved download flow</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Feature 6: Privacy & Security -->
-            <div class="feature-detailed" data-animate>
-                <div>
-                    <span class="eyebrow">Privacy &amp; Security</span>
-                    <h2 class="mt-4">Your data is yours. Period.</h2>
-                    <p>Encrypted at rest, never shared, never sold. Account deletion is one click — and we wipe it forever. CVNova treats your career data with the seriousness it deserves.</p>
-                    <ul>
-                        <li>Row-level security on every table</li>
-                        <li>Encrypted storage</li>
-                        <li>One-click account &amp; data deletion</li>
-                        <li>Audit logs for admin actions</li>
-                        <li>Signed URLs with short expiry for PDFs</li>
-                    </ul>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- CTA SECTION -->
-    <section class="section">
-        <div class="container">
-            <div class="cta-band">
-                <h2>Enough reading. Time to build.</h2>
-                <p>Spin up your free CVNova account and see why people stick with us.</p>
-                <a href="register" class="btn btn-primary btn-lg">Get started free →</a>
+            <div class="feature-card" data-animate>
+                <div class="icon" aria-hidden="true">📄</div>
+                <h3>A4 PDF download</h3>
+                <p>Download a print-ready A4 PDF straight from the builder.</p>
             </div>
         </div>
-    </section>
+        <div class="cta-band mt-8" data-animate>
+            <h2>Pick a template and start</h2>
+            <p>Free to build and edit. You pay only when you download the PDF.</p>
+            <a href="templates" class="btn btn-primary btn-lg">Browse templates →</a>
+        </div>
+    </div>
+</section>
 
+    
     <script src="js/main.js"></script>
     <script src="js/polish.js"></script>
     <script>CVNova.init('features');</script>

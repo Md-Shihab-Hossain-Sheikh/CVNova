@@ -439,7 +439,7 @@
                             <span class="brand-mark">CV</span>
                             <span>CVNova</span>
                         </div>
-                        <p>The AI-powered CV builder for job-seekers who want professional, ATS-friendly resumes in minutes — not hours.</p>
+                        <p>Build a clean, professional CV with 100 live templates. Edit every line and download an A4 PDF from your phone.</p>
                     </div>
                     <div class="footer-col">
                         <h4>Product</h4>
@@ -449,16 +449,6 @@
                             <li><a href="companies">Companies</a></li>
                             <li><a href="pricing">Pricing</a></li>
                             <li><a href="faq">FAQ</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-col">
-                        <h4>Resources</h4>
-                        <ul>
-                            <li><a href="resume-guide">Resume Guide</a></li>
-                            <li><a href="ats-tips">ATS Tips</a></li>
-                            <li><a href="cover-letter">Cover Letter</a></li>
-                            <li><a href="guide">Bangla CV Guide</a></li>
-                            <li><a href="blog">Blog</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
@@ -473,19 +463,45 @@
                         <ul>
                             <li><a href="privacy">Privacy Policy</a></li>
                             <li><a href="terms">Terms of Service</a></li>
-                            <li><a href="security">Security</a></li>
                         </ul>
                     </div>
                 </div>
                 <div class="footer-bottom">
                     <span>© <span id="year"></span> CVNova. All rights reserved.</span>
-                    <span>Made for your career success</span>
+                    <button type="button" class="btn btn-secondary btn-sm install-app-btn" id="installAppBtn" hidden>📲 Install app</button>
                 </div>
             </div>
         `;
         document.body.appendChild(footer);
         const y = footer.querySelector('#year');
         if (y) y.textContent = new Date().getFullYear();
+
+        // Install app button (Android / Chrome). Shown only when the browser offers install.
+        const installBtn = footer.querySelector('#installAppBtn');
+        const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        if (installBtn && !standalone) {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                window.__cvnovaInstall = e;
+                installBtn.hidden = false;
+            });
+            window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+            installBtn.addEventListener('click', async () => {
+                const p = window.__cvnovaInstall;
+                if (!p) { installBtn.hidden = true; return; }
+                installBtn.disabled = true;
+                try { await p.prompt(); } catch (err) {}
+                window.__cvnovaInstall = null;
+                installBtn.hidden = true;
+            });
+        }
+    }
+
+    // -------- PWA service worker (installable Android app) --------
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
     }
 
     // -------- Theme icons --------
