@@ -1,6 +1,6 @@
 // js/access.js
 // CVNova — user access status (active / restricted / blocked) and CV download
-// approval. All checks run in Supabase RPCs (see supabase/admin-panel.sql).
+// approval. All checks run in Supabase RPCs (see supabase/setup.sql).
 // If the admin SQL is not installed yet, calls fail softly so the site keeps
 // working for normal users.
 

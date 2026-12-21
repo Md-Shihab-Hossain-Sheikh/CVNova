@@ -58,7 +58,7 @@ function adminError(err) {
   if (/future/i.test(m)) return 'Unblock time must be in the future.';
   if (/already decided/i.test(m)) return 'This request was already decided.';
   if (/could not find the function|schema cache|does not exist|PGRST202/i.test(m)) {
-    return 'Admin database is not set up. Run supabase/admin-panel.sql in Supabase SQL Editor.';
+    return 'Admin database is not set up. Run supabase/setup.sql in Supabase SQL Editor.';
   }
   if (/network|fetch|failed to fetch/i.test(m)) return 'Network problem. Check your connection and try again.';
   return m || 'Something went wrong. Please try again.';
@@ -515,7 +515,7 @@ async function loadAll({ silent = false } = {}) {
     logins = l || [];
     loginsError = l === null
       ? (isMissingFunction(loginErr)
-          ? 'Login records are not set up yet. Run supabase/login-records.sql in Supabase SQL Editor.'
+          ? 'Login records are not set up yet. Run supabase/setup.sql in Supabase SQL Editor.'
           : 'Could not load login records. ' + adminError(loginErr))
       : '';
     renderAll();
@@ -555,7 +555,7 @@ async function boot() {
   if (access && access.not_setup) {
     showLocked(
       'Admin database is not set up yet',
-      'Open Supabase Dashboard → SQL Editor, run supabase/admin-panel.sql (replace the placeholder admin email with your CVNova login email), then reload this page.'
+      'Open Supabase Dashboard → SQL Editor, run supabase/setup.sql, then reload this page.'
     );
     return;
   }
@@ -564,7 +564,7 @@ async function boot() {
     showLocked(
       'Admins only',
       'This page is for the site admin. Signed in as ' + ((access && access.email) || me.email || 'this account') +
-      '. To make this account an admin, add its email to the admin_users table in Supabase (see supabase/admin-panel.sql).'
+      '. To make this account an admin, add its email to the admin_users table in Supabase (see supabase/setup.sql).'
     );
     return;
   }
