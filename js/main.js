@@ -423,7 +423,10 @@
 
         import(AUTH_URL)
             .then(({ getCurrentUser }) => getCurrentUser())
-            .then(user => applyAuthState(user || null))
+            .then(user => {
+                applyAuthState(user || null);
+                recordLoginOnce(user);
+            })
             .catch(() => { /* offline: keep cached state */ });
     }
 
@@ -662,6 +665,17 @@
     });
     window.addEventListener('cvnova:theme', applyThemeIcons);
     window.addEventListener('hashchange', renderNavLinks);
+
+    // -------- Save one login record per browser session --------
+    function recordLoginOnce(user) {
+        if (!user || !user.id) return;
+        try {
+            const key = 'cvnova-login-recorded-' + user.id;
+            if (sessionStorage.getItem(key)) return;
+            sessionStorage.setItem(key, '1');
+        } catch (e) {}
+        import(AUTH_URL).then(({ recordLogin }) => recordLogin()).catch(() => {});
+    }
 
     // -------- Public init --------
     window.CVNova = {

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 <title>Privacy Policy — CVNova</title>
-<meta name="description" content="How CVNova collects, uses and protects your personal data, cookies and CV content." />
+<meta name="description" content="How CVNova collects, uses and protects your personal data, Google/Facebook login details, cookies and CV content." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -22,7 +22,6 @@
 
 <section class="page-header">
     <div class="container">
-        <!-- পরিবর্তন: href থেকে / সরানো হয়েছে -->
         <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Privacy Policy</span></nav>
         <span class="eyebrow">Legal</span>
         <h1 class="mt-4">Privacy Policy</h1>
@@ -35,43 +34,46 @@
         <article style="display: flex; flex-direction: column; gap: 20px;">
             <div>
                 <h2>What this document covers</h2>
-                <p>This policy explains what personal data CVNova collects, why we collect it, how we use it, and the choices you have. We've kept it as plain as possible — no legalese theater.</p>
+                <p>This policy explains what personal data CVNova collects, why we collect it, how we use it, and the choices you have. We've kept it as plain as possible.</p>
             </div>
             <div>
                 <h2>1. Data we collect</h2>
-                <p>To provide our service, we collect: account data (name, email, hashed password), resume content you write or import, usage telemetry (which features you use), billing data when you subscribe (processed by our payment provider, never stored on our servers), and standard server logs.</p>
+                <p>To provide our service, we collect: account data (name, email, and your login method), the CV content you write and save, login records (email, login method and login time), the bKash TrxID and sender number you submit with a download request, and standard server logs. We do not use advertising trackers or analytics tools.</p>
             </div>
             <div>
-                <h2>2. How we use it</h2>
-                <p>Your data is used to provide and improve CVNova, render PDFs, run AI features (with your approval, on a per-call basis), send service notifications, and prevent abuse. <strong>We never sell your resume data to anyone, ever.</strong></p>
+                <h2>2. Passwords and Google / Facebook login</h2>
+                <p>If you create an account with a password, Supabase Auth stores only a secure one-way hash of it. We never see or store your password in plain text. If you sign in with Google or Facebook, that provider handles your password, and we receive only your name, email address, profile photo and account ID.</p>
             </div>
             <div>
-                <h2>3. AI processing</h2>
-                <p>When you use our AI features, the relevant snippet of your resume is sent to a third-party AI provider under a zero-retention contract. We never authorize those providers to retain, learn from, or use your data for training.</p>
+                <h2>3. How we use it</h2>
+                <p>Your data is used to sign you in, save and load your CVs, process PDF download requests, prevent abuse, and reply to support messages. <strong>We never sell your resume data to anyone, ever.</strong></p>
             </div>
             <div>
                 <h2>4. Where data is stored</h2>
-                <p>Account and resume data is stored with Supabase (hosted on AWS, encrypted at rest). Payments are made by bKash Send Money and checked by our admin; we only store the bKash transaction ID you submit with a download request, never any card number.</p>
+                <p>Account and resume data is stored with Supabase (hosted on AWS, encrypted at rest), and your drafts are also kept in your browser's local storage. Payments are made by bKash Send Money and checked by our admin; we only store the bKash TrxID and sender number you submit, never any card number.</p>
             </div>
             <div>
-                <h2>5. Your rights</h2>
-                <p>You can export your resume in JSON at any time, change or delete account data, close your account permanently, and request a copy of all data we hold about you. These rights apply to every user, including users in the EEA under GDPR. Email <strong>privacy@cvnova.app</strong> to exercise these rights.</p>
+                <h2>5. Who we share it with</h2>
+                <p>We share data only with the services that run CVNova: Supabase (accounts and storage) and our web host. We do not share your CV with employers or anyone else unless you send it to them yourself.</p>
             </div>
             <div>
-                <h2>6. Cookies</h2>
-                <p>We use only essential cookies and local storage: your sign-in session (Supabase), your theme choice, your saved resumes, and your cookie banner choice. We do not use advertising or third-party tracking cookies. You can clear these from your browser at any time; the site will still work but you'll need to sign in again and local drafts will be removed.</p>
+                <h2>6. Your rights</h2>
+                <p>You can change or delete your account data and remove your resumes at any time, and you can ask for a copy of all data we hold about you. These rights apply to every user, including users in the EEA under GDPR. Email <strong>privacy@cvnova.app</strong> to exercise these rights.</p>
             </div>
             <div>
-                <h2>7. Children</h2>
+                <h2>7. Cookies</h2>
+                <p>We use only essential cookies and local storage: your sign-in session (Supabase), your theme choice, your saved CVs, and your cookie banner choice. We do not use advertising or third-party tracking cookies. You can clear these from your browser at any time; the site will still work, but you'll need to sign in again and local drafts will be removed.</p>
+            </div>
+            <div>
+                <h2>8. Children</h2>
                 <p>CVNova isn't directed at children under 13, and we don't knowingly collect their data.</p>
             </div>
             <div>
-                <h2>8. Changes to this policy</h2>
-                <p>If we change anything material, we'll email you and post an in-app notice at least 14 days before it takes effect.</p>
+                <h2>9. Changes to this policy</h2>
+                <p>If we change anything material, we'll post a notice on the website before it takes effect.</p>
             </div>
             <div>
-                <h2>9. Contact</h2>
-                <!-- পরিবর্তন: href থেকে / সরানো হয়েছে -->
+                <h2>10. Contact</h2>
                 <p>Questions? Email <strong>privacy@cvnova.app</strong> or use the <a href="contact" style="color: var(--primary-700); font-weight: 600;">contact form</a>.</p>
             </div>
         </article>
@@ -79,7 +81,6 @@
 </section>
 
 <script src="js/main.js"></script>
-<!-- পরিবর্তন: CVNova.init('/privacy.html') থেকে / সরানো হয়েছে -->
 <script>CVNova.init('privacy');</script>
 
 </body>

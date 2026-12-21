@@ -309,9 +309,11 @@
 .auth-divider::before { margin-right: 16px; }
 .auth-divider::after { margin-left: 16px; }
 
-.social-buttons { display: flex; gap: 12px; }
+.social-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .social-btn {
-    flex: 1;
+    flex: 1 1 130px;
+    min-width: 0;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -331,7 +333,8 @@
     border-color: var(--primary-200);
     transform: translateY(-2px);
 }
-.social-btn svg { width: 20px; height: 20px; }
+.social-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.social-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 
 .auth-footer {
     text-align: center;

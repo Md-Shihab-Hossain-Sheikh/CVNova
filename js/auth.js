@@ -5,6 +5,24 @@ export async function signInUser(email, password) {
     return await supabase.auth.signInWithPassword({ email, password });
 }
 
+// ১ক. Google / Facebook দিয়ে সরাসরি লগইন
+export async function signInWithProvider(provider) {
+    // লগইন শেষে সরাসরি ড্যাশবোর্ডে নিয়ে যায়
+    const redirectTo = new URL('dashboard', window.location.href).href;
+    return await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo }
+    });
+}
+
+// ১খ. লগইন রেকর্ড সেভ করা (ইমেইল / Facebook আইডি / Google / পাসওয়ার্ড কখনো নয়)
+// আসল ডেটা Supabase-এর auth.users থেকে সার্ভারেই নেওয়া হয়।
+export async function recordLogin() {
+    try {
+        await supabase.rpc('record_login');
+    } catch (e) {}
+}
+
 // ২. রেজিস্ট্রেশন
 export async function signUpUser(email, password, fullName) {
     return await supabase.auth.signUp({
