@@ -232,6 +232,7 @@ Google আর Facebook লগইন চালু করার ধাপগুল
   - `https://md-shihab-hossain-sheikh.github.io/CVNova/reset-password`
   - নিজের ডোমেইন থাকলে সেই দুটোও; লোকালে `http://localhost:3000/dashboard` আর `http://localhost:3000/reset-password`
 - [ ] **Site URL** সাইটের মূল ঠিকানা করে **Save** চাপুন।
+- [ ]Google/Facebook থেকে ফিরে আসার লিংক এখন PKCE (`?code=...`) আর পুরোনো `#access_token=...` দুটোই ধরতে পারে, আর যেকোনো পেজে ল্যান্ড করলেও সেশন সেভ করে `/dashboard`-এ পাঠায়।
 
 ### ৯.৫ শেষ পরীক্ষা
 

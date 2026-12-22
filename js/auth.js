@@ -77,8 +77,111 @@ export async function signOutUser() {
     }
 }
 
+// ৬-ক. Google/Facebook থেকে ফিরে আসার লিংকে থাকা প্যারামিটার
+const CALLBACK_PARAM_RE = /^(code|error|error_description|error_code|access_token|refresh_token|expires_in|expires_at|token_type|type|provider_token|provider_refresh_token|state|sb|flow_id)$/;
+
+function isCallbackKey(k) { return CALLBACK_PARAM_RE.test(k || ''); }
+
+function readCallbackParams() {
+    const q = new URLSearchParams(window.location.search);
+    const h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+    const get = (k) => q.get(k) || h.get(k) || '';
+    return {
+        code: get('code'),
+        accessToken: get('access_token'),
+        refreshToken: get('refresh_token'),
+        error: get('error_description') || get('error') || ''
+    };
+}
+
+// লিংকে লগইন-কলের প্যারামিটার আছে কি না
+export function hasAuthCallbackParams() {
+    try {
+        const q = new URLSearchParams(window.location.search);
+        const h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+        for (const k of q.keys()) if (isCallbackKey(k)) return true;
+        for (const k of h.keys()) if (isCallbackKey(k)) return true;
+    } catch (e) {}
+    return false;
+}
+
+// সেশন পাওয়ার পর ঠিকানা থেকে code/token প্যারামিটার মুছে ফেলা
+export function clearAuthCallbackUrl() {
+    try {
+        const url = new URL(window.location.href);
+        [...url.searchParams.keys()].forEach(k => { if (isCallbackKey(k)) url.searchParams.delete(k); });
+        const hp = new URLSearchParams((url.hash || '').replace(/^#/, ''));
+        if ([...hp.keys()].some(isCallbackKey)) url.hash = '';
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch (e) {}
+}
+
+let authCallbackPromise = null;
+
+// Google/Facebook থেকে ফিরে আসা লিংক প্রসেস করা (যে পেজেই ল্যান্ড করুক)।
+// Recovers the session from ?code=, #access_token=... or a PKCE link.
+export function finishAuthCallback() {
+    if (!authCallbackPromise) {
+        authCallbackPromise = runFinishAuthCallback().finally(() => { authCallbackPromise = null; });
+    }
+    return authCallbackPromise;
+}
+
+async function runFinishAuthCallback() {
+    if (!hasAuthCallbackParams()) return { session: null, error: '', fromCallback: false };
+    const cb = readCallbackParams();
+
+    if (cb.error) {
+        try { sessionStorage.setItem('cvnova-oauth-error', cb.error); } catch (e) {}
+        clearAuthCallbackUrl();
+        return { session: null, error: cb.error, fromCallback: true };
+    }
+
+    let session = null;
+    let error = '';
+
+    // ১) supabase-js নিজেই PKCE ?code= বা #access_token= লিংক ধরতে পারে
+    try {
+        const res = await supabase.auth.getSession();
+        session = res && res.data && res.data.session;
+    } catch (e) {}
+
+    // ২) ?code= থেকে সরাসরি সেশন বানানো
+    if (!session && cb.code) {
+        try {
+            const { data, error: exErr } = await supabase.auth.exchangeCodeForSession(cb.code);
+            if (exErr) error = exErr.message || 'code_exchange_failed';
+            else session = data && data.session;
+        } catch (e) { error = (e && e.message) || 'code_exchange_failed'; }
+    }
+
+    // ৩) #access_token= / #refresh_token= থেকে সরাসরি সেশন বানানো
+    if (!session && cb.accessToken && cb.refreshToken) {
+        try {
+            const { data, error: sErr } = await supabase.auth.setSession({
+                access_token: cb.accessToken,
+                refresh_token: cb.refreshToken
+            });
+            if (sErr) error = error || sErr.message || 'session_failed';
+            else session = data && data.session;
+        } catch (e) { error = error || (e && e.message) || 'session_failed'; }
+    }
+
+    if (session) clearAuthCallbackUrl();
+    else if (error) {
+        try { sessionStorage.setItem('cvnova-oauth-error', error); } catch (e) {}
+    }
+    return { session, error, fromCallback: true };
+}
+
 // ৬. সেশন চেক (যেসব পেজে লগইন বাধ্যতামূলক)
 export async function checkSession() {
+    // Google/Facebook থেকে ফিরে আসা লিংক হলে আগে সেটা থেকে সেশন নিন
+    if (hasAuthCallbackParams()) {
+        const cb = await finishAuthCallback();
+        if (cb.session) return cb.session;
+        if (cb.error) { window.location.href = 'login'; return null; }
+    }
     let { data: { session }, error } = await supabase.auth.getSession();
     // Google/Facebook থেকে ফিরে আসার সময় সেশন তৈরি হতে একটু দেরি হতে পারে
     if ((!session || error) && /access_token=|id_token=/.test(window.location.hash || '')) {
@@ -120,6 +223,10 @@ export function takeOAuthError() {
 // ৬খ. লগইন করা থাকলে সরাসরি ড্যাশবোর্ডে পাঠানো
 export async function redirectIfSignedIn() {
     try {
+        if (hasAuthCallbackParams()) {
+            const cb = await finishAuthCallback();
+            if (cb.session) { window.location.href = 'dashboard'; return true; }
+        }
         const { data: { session } } = await supabase.auth.getSession();
         if (session) { window.location.href = 'dashboard'; return true; }
     } catch (e) {}
@@ -248,5 +355,6 @@ export function authErrorMessage(message = '') {
     if (/unable to exchange external code|unexpected_failure|server_error/i.test(m)) return 'Sign-in with this provider failed. Please try again, or use email and password.';
     if (/provider is not enabled|unsupported provider/i.test(m)) return 'This sign-in option is not turned on yet. Please use email and password.';
     if (/redirect.*not allowed|redirect_uri/i.test(m)) return 'Sign-in redirect is not set correctly. Please check the site settings.';
+    if (/code verifier|code challenge|pkce/i.test(m)) return 'Sign-in link expired. Please try again.';
     return m || 'Something went wrong. Please try again.';
 }

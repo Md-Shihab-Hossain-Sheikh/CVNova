@@ -428,10 +428,31 @@
         bindDrawer();
 
         import(AUTH_URL)
-            .then(({ getCurrentUser }) => getCurrentUser())
-            .then(user => {
+            .then(async (mod) => {
+                let user = null;
+                let fromCallback = false;
+                let callbackError = '';
+                try {
+                    const cb = await mod.finishAuthCallback();
+                    if (cb && cb.session) { user = cb.session.user; fromCallback = true; }
+                    else if (cb && cb.error) callbackError = cb.error;
+                } catch (e) {}
+                // Google/Facebook এরর নিয়ে ফিরলে লগইন পেজে বার্তা দেখান
+                if (callbackError) {
+                    if (currentPage !== 'login' && currentPage !== 'register') {
+                        window.location.replace('login');
+                        return;
+                    }
+                }
+                if (!user) {
+                    try { user = await mod.getCurrentUser(); } catch (e) { user = null; }
+                }
                 applyAuthState(user || null);
                 recordLoginOnce(user);
+                // Google/Facebook লগইন সফল হলে যেকোনো পেজ থেকে ড্যাশবোর্ডে যান
+                if (fromCallback && currentPage !== 'dashboard') {
+                    window.location.replace('dashboard');
+                }
             })
             .catch(() => { /* offline: keep cached state */ });
     }
