@@ -92,6 +92,9 @@ export function a4FitScript(selector, { minScale = 0.2 } = {}) {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.__cvA4Fit(); });
   else window.__cvA4Fit();
+  // Re-fit at the exact moment the print dialog builds the pages, so the paper
+  // stays on ONE A4 page even if fonts or print styles changed the layout.
+  window.addEventListener('beforeprint', function () { window.__cvA4Fit(); });
 })();
 <\/script>`;
 }

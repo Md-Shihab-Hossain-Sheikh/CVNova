@@ -17,12 +17,12 @@ const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;6
 
 const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// Real text watermark across the whole document height. Rows every 38mm cover
-// about 15 A4 pages; the layer is clipped to the content height, so every
-// printed page shows watermark text (not only the first page).
+// Real text watermark across the page. Every CV is fitted to ONE A4 page
+// (297 mm tall), so 8 rows every 38 mm cover the whole page. More rows made
+// the browser print extra blank pages, so keep this small.
 function watermarkHtml() {
   let spans = '';
-  const ROWS = 120;
+  const ROWS = 8;
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < 3; c++) {
       const top = 6 + r * 38 + (c === 1 ? 8 : 0);
@@ -39,7 +39,7 @@ function watermarkHtml() {
  * Internal on purpose: callers go through exportResumePdf(), which checks the
  * server token before a clean (watermark-free) document is built.
  */
-function buildResumeHtml(resume, { watermark = true } = {}) {
+export function buildResumeHtml(resume, { watermark = true } = {}) {
   const { template, design, state } = resolveResumeDesign(resume);
   if (!state) return '';
   const inner = renderArchetype(design.archetype || template.archetype, state, design, template);
@@ -62,6 +62,7 @@ function buildResumeHtml(resume, { watermark = true } = {}) {
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { position: relative; }
+  @media print { html, body { height: auto !important; min-height: 0 !important; overflow: hidden !important; } }
   .resume-print-root { width: 210mm; margin: 0 auto; }
   .resume-print-root .cv-archetype {
     width: 100% !important;

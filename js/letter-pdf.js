@@ -14,7 +14,7 @@ const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;6
 
 const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function buildLetterPdfHtml(t, data) {
+export function buildLetterPdfHtml(t, data) {
   const cssHref = new URL('css/letters.css', window.location.href).href;
   const fontsCss = new URL('css/fonts.css', window.location.href).href;
   const title = escAttr(t.name || 'Letter');
@@ -31,6 +31,7 @@ function buildLetterPdfHtml(t, data) {
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media print { html, body { height: auto !important; min-height: 0 !important; overflow: hidden !important; } }
   .lt-pdf-root { width: 210mm; margin: 0 auto; }
   .lt-pdf-root .lt-doc { box-shadow: none !important; margin: 0 !important; min-height: 296.5mm !important; }
   @media screen { body { background: #eef2f7; padding: 16px 0; } }
