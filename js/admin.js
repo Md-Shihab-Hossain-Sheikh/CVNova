@@ -5,6 +5,7 @@
 import { supabase } from './supabaseClient.js';
 import {
   getMyAccess, adminListUsers, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
+  adminListGallery, adminGetGalleryItem,
   formatDateTime, formatRemaining
 } from './access.js';
 
@@ -19,6 +20,11 @@ let requests = [];
 let logins = [];
 let loginsError = '';
 let loginsSetupMissing = false;
+let gallery = [];
+let galleryError = '';
+let gallerySetupMissing = false;
+let galleryQuery = '';
+let galleryDetailOpen = false;
 let reqFilter = 'pending';
 let userQuery = '';
 let loginQuery = '';
@@ -361,7 +367,9 @@ $('blockModal').addEventListener('click', (e) => {
   if (e.target === $('blockModal')) closeBlockModal();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modalOpen) closeBlockModal();
+  if (e.key !== 'Escape') return;
+  if (modalOpen) closeBlockModal();
+  if (galleryDetailOpen) closeGalleryModal();
 });
 
 $('blockConfirm').addEventListener('click', async () => {
@@ -487,12 +495,188 @@ $('loginSearch').addEventListener('input', (e) => {
   renderLogins();
 });
 
+/* ---------------- CV Gallery ---------------- */
+
+function gallerySectionHtml(sec) {
+  if (!sec || typeof sec !== 'object') return '';
+  const title = esc(sec.title || sec.type || 'Section');
+  const plainTypes = ['summary', 'declaration', 'skills', 'interests'];
+  if (plainTypes.includes(sec.type)) {
+    let content = String(sec.content || '').trim();
+    if (sec.type === 'skills' && content) {
+      content = content.split(',').map(x => x.trim()).filter(Boolean).join(' · ');
+    }
+    return `<div class="gm-section"><h4>${title}</h4><p class="gm-item">${content ? esc(content) : '<span class="gm-sub">—</span>'}</p></div>`;
+  }
+  const items = Array.isArray(sec.items) ? sec.items : [];
+  if (!items.length) return `<div class="gm-section"><h4>${title}</h4><p class="gm-item gm-sub">—</p></div>`;
+  const rows = items.map((it) => {
+    if (!it || typeof it !== 'object') return `<p class="gm-item">${esc(String(it))}</p>`;
+    const main = it.role || it.degree || it.name || it.title || it.label || it.designation || '';
+    const sub = [
+      it.company || it.school || it.institution || it.issuer || it.organization || it.subtitle || '',
+      it.location || '',
+      it.dates || ''
+    ].filter(Boolean).join(' · ');
+    const extra = [it.description, it.details, it.link, it.email, it.phone, it.journal, it.authors]
+      .filter(Boolean).join(' · ');
+    const bullets = String(it.bullets || '').split('\n')
+      .map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+    return `<p class="gm-item"><strong>${esc(main || '—')}</strong>${sub ? `<span class="gm-sub">${esc(sub)}</span>` : ''}${extra ? `<span class="gm-sub">${esc(extra)}</span>` : ''}${bullets.length ? `<ul>${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</p>`;
+  }).join('');
+  return `<div class="gm-section"><h4>${title}</h4>${rows}</div>`;
+}
+
+function renderGallery() {
+  const host = $('galleryList');
+  if (!host) return;
+  $('galleryTabBadge').textContent = gallery.length;
+
+  if (gallerySetupMissing) {
+    host.innerHTML = `
+      <div class="gallery-setup">
+        <div class="gs-ico" aria-hidden="true">🖼️</div>
+        <h3>CV Gallery is not set up yet</h3>
+        <p>Run one SQL file in Supabase to turn this tab on. It takes about a minute.</p>
+        <ol style="text-align:left;max-width:460px;margin:0 auto 12px;font-size:0.9rem;">
+          <li>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+          <li>Paste the whole file <code>supabase/cv-gallery.sql</code> (or <code>supabase/setup.sql</code>).</li>
+          <li>Click <strong>Run</strong>.</li>
+          <li>Come back here and click <strong>Check again</strong>.</li>
+        </ol>
+        <button type="button" class="btn btn-primary btn-sm" id="galleryRetryBtn">↻ Check again</button>
+      </div>`;
+    const retry = $('galleryRetryBtn');
+    if (retry) retry.addEventListener('click', () => loadAll());
+    return;
+  }
+
+  if (galleryError) {
+    host.innerHTML = `<div class="admin-empty">${esc(galleryError)}</div>`;
+    return;
+  }
+
+  if (!gallery.length) {
+    host.innerHTML = `
+      <div class="gallery-setup">
+        <div class="gs-ico" aria-hidden="true">📄</div>
+        <h3>No CVs in the gallery yet</h3>
+        <p>Open the builder and create or edit a CV. It appears here by serial number with the name, contact, photo and full details — even if the visitor did not sign in.</p>
+      </div>`;
+    return;
+  }
+
+  const q = galleryQuery.trim().toLowerCase();
+  const list = q
+    ? gallery.filter((g) => [g.id, g.full_name, g.email, g.phone, g.job_title, g.resume_name, g.template_name, g.language]
+        .some((v) => String(v ?? '').toLowerCase().includes(q)))
+    : gallery;
+  if (!list.length) {
+    host.innerHTML = `<div class="admin-empty">No CV matches “${esc(galleryQuery.trim())}”.</div>`;
+    return;
+  }
+
+  host.innerHTML = list.map((g) => {
+    const name = g.full_name || 'No name yet';
+    const contact = [g.email, g.phone].filter(Boolean).join(' · ');
+    const meta = [
+      contact,
+      g.resume_name ? 'Resume: ' + g.resume_name : '',
+      g.template_name ? 'Template: ' + g.template_name : '',
+      g.language === 'bn' ? 'বাংলা' : 'English',
+      g.has_photo ? 'Photo ✓' : 'No photo',
+      'Updated ' + timeAgo(g.updated_at || g.created_at)
+    ].filter(Boolean).join(' · ');
+    const accountPill = g.is_guest ? pill('guest', 'Guest (no login)') : pill('active', 'Signed in');
+    const langPill = g.language === 'bn' ? pill('bn', 'বাংলা') : '';
+    return `<div class="admin-row gallery-row" data-gallery-id="${esc(g.id)}">
+      <div class="ar-main">
+        <div class="ar-title">#${esc(g.id)} · ${esc(name)} ${accountPill} ${langPill}</div>
+        <div class="ar-meta">${esc(meta)}</div>
+      </div>
+      <div class="ar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-gallery-view="${esc(g.id)}">View details</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function openGalleryItem(id) {
+  galleryDetailOpen = true;
+  const modal = $('galleryModal');
+  const body = $('galleryModalBody');
+  $('galleryModalTitle').textContent = 'CV #' + id; 
+  body.innerHTML = '<div class="admin-empty">Loading CV details…</div>';
+  modal.hidden = false;
+  try {
+    const item = await adminGetGalleryItem(id);
+    const data = (item && item.data) || {};
+    const p = data.personal || {};
+    const sections = Array.isArray(data.sections) ? data.sections : [];
+    $('galleryModalTitle').textContent = 'CV #' + item.id + ' — ' + (p.fullName || item.full_name || 'CV');
+    const photo = item.photo
+      ? `<img class="gm-photo" src="${esc(item.photo)}" alt="Photo of ${esc(p.fullName || item.full_name || 'candidate')}">`
+      : '<div class="gm-photo-empty" aria-hidden="true">👤</div>';
+    const personalRows = [
+      ['Full name', p.fullName || item.full_name], ['Job title', p.title || item.job_title],
+      ['Email', p.email || item.email], ['Phone', p.phone || item.phone],
+      ['Location', p.location || item.location], ['LinkedIn', p.linkedin],
+      ['GitHub', p.github], ['Website', p.website]
+    ].filter(([, v]) => String(v || '').trim());
+    const kv = personalRows.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
+    const infoRows = [
+      ['Resume name', item.resume_name], ['Template', item.template_name || item.template_id],
+      ['Template ID', item.template_id], ['Language', item.language === 'bn' ? 'বাংলা (Bangla)' : 'English'],
+      ['Account', item.user_id ? 'Signed in (' + (item.email || item.user_id) + ')' : 'Guest (no login)'],
+      ['First saved', formatDateTime(item.created_at)], ['Last updated', formatDateTime(item.updated_at)]
+    ].filter(([, v]) => String(v || '').trim());
+    const infoKv = infoRows.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
+    const sectionsHtml = sections.map(gallerySectionHtml).join('');
+    body.innerHTML = `
+      <div class="gm-top">
+        ${photo}
+        <div class="gm-meta">
+          <div class="gm-name">${esc(p.fullName || item.full_name || 'No name yet')}</div>
+          <div class="gm-line">${esc([p.title || item.job_title, p.email || item.email, p.phone || item.phone].filter(Boolean).join(' · ') || 'No contact details yet')}</div>
+          <div class="gm-line">Resume: ${esc(item.resume_name || '—')} · Template: ${esc(item.template_name || item.template_id || '—')}</div>
+        </div>
+      </div>
+      <div class="gm-section"><h4>Contact &amp; personal</h4><div class="gm-kv">${kv || '<div>—</div>'}</div></div>
+      <div class="gm-section"><h4>CV details</h4><div class="gm-kv">${infoKv}</div></div>
+      ${sectionsHtml || '<div class="gm-section"><h4>CV content</h4><p class="gm-item gm-sub">No sections saved yet.</p></div>'}`;
+  } catch (err) {
+    body.innerHTML = `<div class="admin-empty">${esc(adminError(err))}</div>`;
+  }
+}
+
+function closeGalleryModal() {
+  galleryDetailOpen = false;
+  $('galleryModal').hidden = true;
+}
+
+$('galleryList').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-gallery-view]');
+  if (!btn) return;
+  openGalleryItem(btn.dataset.galleryView);
+});
+
+$('gallerySearch').addEventListener('input', (e) => {
+  galleryQuery = e.target.value;
+  renderGallery();
+});
+
+$('galleryModalClose').addEventListener('click', closeGalleryModal);
+$('galleryModal').addEventListener('click', (e) => {
+  if (e.target === $('galleryModal')) closeGalleryModal();
+});
+
 /* ---------------- Tabs / refresh / boot ---------------- */
 
 const TAB_IDS = {
   requests: { btn: 'tabBtnRequests', panel: 'tabRequests' },
   users: { btn: 'tabBtnUsers', panel: 'tabUsers' },
-  logins: { btn: 'tabBtnLogins', panel: 'tabLogins' }
+  logins: { btn: 'tabBtnLogins', panel: 'tabLogins' },
+  gallery: { btn: 'tabBtnGallery', panel: 'tabGallery' }
 };
 
 function setTab(tab) {
@@ -508,6 +692,7 @@ function setTab(tab) {
 $('tabBtnRequests').addEventListener('click', () => setTab('requests'));
 $('tabBtnUsers').addEventListener('click', () => setTab('users'));
 $('tabBtnLogins').addEventListener('click', () => setTab('logins'));
+$('tabBtnGallery').addEventListener('click', () => setTab('gallery'));
 
 function renderAll() {
   const active = users.filter((u) => userStatus(u) === 'active').length;
@@ -522,6 +707,7 @@ function renderAll() {
   renderRequests();
   renderUsers();
   renderLogins();
+  renderGallery();
 }
 
 function isMissingFunction(err) {
@@ -536,16 +722,21 @@ async function loadAll({ silent = false } = {}) {
   if (!silent && btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
   try {
     let loginErr = null;
-    const [u, r, l] = await Promise.all([
+    let galleryErr = null;
+    const [u, r, l, g] = await Promise.all([
       adminListUsers(),
       adminListRequests(''),
-      adminListLogins().catch((err) => { loginErr = err; return null; })
+      adminListLogins().catch((err) => { loginErr = err; return null; }),
+      adminListGallery().catch((err) => { galleryErr = err; return null; })
     ]);
     users = u;
     requests = r;
     logins = l || [];
     loginsSetupMissing = l === null && isMissingFunction(loginErr);
     loginsError = (l === null && !loginsSetupMissing) ? 'Could not load login records. ' + adminError(loginErr) : '';
+    gallery = g || [];
+    gallerySetupMissing = g === null && isMissingFunction(galleryErr);
+    galleryError = (g === null && !gallerySetupMissing) ? 'Could not load CV Gallery. ' + adminError(galleryErr) : '';
     renderAll();
     if (!silent) showNotice('');
   } catch (err) {
@@ -602,7 +793,7 @@ async function boot() {
   await loadAll();
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = setInterval(() => {
-    if (!document.hidden && !modalOpen && !blockTarget) loadAll({ silent: true });
+    if (!document.hidden && !modalOpen && !blockTarget && !galleryDetailOpen) loadAll({ silent: true });
   }, 12000);
 }
 

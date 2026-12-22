@@ -1,7 +1,9 @@
 // js/templates-data.js
-// CVNova — 200 unique CV designs across 8 categories.
-// Every template has its own name, archetype, accent color, font and paper tint.
+// CVNova — 1,200 unique CV designs across 8 categories (200 original + 1,000 new:
+// 500 English and 500 Bangla). Every template has its own name, archetype,
+// accent color, font and paper tint.
 import { defaultDesignFor } from './design-presets.js';
+import { EXTRA_TEMPLATES } from './templates-extra.js';
 
 const STYLE_MAP = {
   modern: 't-modern', professional: 't-pro', minimal: 't-minimal',
@@ -17,7 +19,8 @@ const mk = (id, name, category, tags, description, popularity, archetype = 'side
   id, name, category,
   categoryLabel: LABEL[category],
   styleClass: STYLE_MAP[category],
-  tags, description, popularity, archetype
+  tags, description, popularity, archetype,
+  lang: 'en', langLabel: 'English'
 });
 
 export const CATEGORIES = [
@@ -31,7 +34,7 @@ export const CATEGORIES = [
   { id: 'ats',          label: 'ATS-Friendly', icon: '🤖', desc: 'Simplest layout — maximum parser compatibility.',        heading: 'ATS-Friendly Templates', longDesc: 'No columns, no graphics — pure text structure.' }
 ];
 
-export const TEMPLATES = [
+const BASE_TEMPLATES = [
   // ---------- Modern (16) ----------
   mk('aurora','Aurora','modern',['tech','minimal','gradient'],'Clean modern layout with soft gradient accents.',98,'sidebar-left'),
   mk('indigo-wave','Indigo Wave','modern',['tech','gradient','creative'],'Indigo gradient header with clean body.',94,'banner-split'),
@@ -265,10 +268,22 @@ export const TEMPLATES = [
   mk('scan-pro','Scan Pro','ats',['ats','tech','corporate'],'Clean single column, easy to parse.',86,'ats-pure')
 ];
 
+// Add 1,000 new templates (500 English + 500 Bangla) with category labels.
+const EXTRA_MAPPED = EXTRA_TEMPLATES.map(t => ({
+  ...t,
+  categoryLabel: LABEL[t.category],
+  styleClass: STYLE_MAP[t.category],
+  lang: t.lang || 'en',
+  langLabel: t.lang === 'bn' ? 'বাংলা' : 'English'
+}));
+
+export const TEMPLATES = [...BASE_TEMPLATES, ...EXTRA_MAPPED];
+
 /* ============================================================
    UNIQUE LOOK PER TEMPLATE
    18 accents × 17 fonts × 6 paper tints rotate across the list, so
    every template has its own colors, font and archetype.
+   Bangla templates always get a Bangla web font.
    ============================================================ */
 const ACCENTS = [
   '#4f46e5', '#0d9488', '#db2777', '#ea580c', '#7c3aed', '#0f172a',
@@ -288,15 +303,19 @@ const TINTS = [
   { bg: '#f5fbf8', canvas: '#d8efe7' },
   { bg: '#fdf6f9', canvas: '#f6dee8' }
 ];
+const BANGLA_FONTS = ['hind', 'notobangla', 'notoserifbangla', 'baloo', 'anek', 'tirobangla'];
 
 TEMPLATES.forEach((t, i) => {
+  const isBn = t.lang === 'bn';
   const look = {
     accent: ACCENTS[i % ACCENTS.length],
-    font: FONTS[(i * 7) % FONTS.length]
+    font: isBn ? BANGLA_FONTS[i % BANGLA_FONTS.length] : FONTS[(i * 7) % FONTS.length]
   };
-  const cases = (t.category === 'ats' || t.category === 'academic')
-    ? ['uppercase']
-    : ['uppercase', 'capitalize', 'none'];
+  const cases = isBn
+    ? ['none']
+    : (t.category === 'ats' || t.category === 'academic')
+      ? ['uppercase']
+      : ['uppercase', 'capitalize', 'none'];
   look.headingCase = cases[i % cases.length];
   if (t.category !== 'ats') Object.assign(look, TINTS[i % TINTS.length]);
   t.look = look;
@@ -311,6 +330,7 @@ const LAYOUT_BY_ARCH = {
 /** Full design for a template: category defaults + this template's own look. */
 export function designForTemplate(t) {
   const d = defaultDesignFor(t.category);
+  if (t && t.lang === 'bn') d.font = 'hind';
   const out = { ...d, ...(t.look || {}) };
   out.archetype = t.archetype;
   out.layout = LAYOUT_BY_ARCH[t.archetype] || 'single';

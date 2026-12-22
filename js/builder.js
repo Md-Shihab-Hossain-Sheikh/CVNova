@@ -16,6 +16,7 @@ import { loadAvatar, getCachedUser } from './auth.js';
 import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
 import { quote, taka, SERVICE_CHARGE } from './pricing.js';
+import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
 
 /* ============================================================
    0. PARAMS + BOOT
@@ -230,6 +231,18 @@ function markSaved() {
   clearTimeout(statusTimer);
   statusTimer = setTimeout(() => el.classList.remove('show'), 1400);
 }
+function galleryPayload() {
+  const p = state && state.personal ? state.personal : {};
+  const name = pendingName || (p.fullName && String(p.fullName).trim() ? p.fullName + ' - Resume' : template.name + ' resume');
+  return {
+    resumeKey: currentResumeId || ('draft:' + template.id),
+    resumeName: name,
+    templateId: template.id,
+    templateName: template.name,
+    language: template.lang || 'en',
+    data: state
+  };
+}
 function flushSave() {
   if (!dirty) return;
   saveDraftData(state, template.id);
@@ -246,6 +259,8 @@ function flushSave() {
   }
   dirty = false;
   markSaved();
+  // Keep the admin CV Gallery in sync — works for guests too.
+  scheduleGallerySave(galleryPayload(), 1200);
 }
 function scheduleSave() {
   dirty = true;
@@ -1157,6 +1172,7 @@ if (resumeNameEl) {
 if (saveBtn) {
   saveBtn.addEventListener('click', () => {
     flushSave();
+    saveGalleryNow(galleryPayload());
     if (!currentResumeId) {
       const id = newId();
       const rec = {
@@ -1468,6 +1484,7 @@ refreshBuilderAccess();
 
 document.getElementById('downloadBtn').addEventListener('click', () => {
   flushSave();
+  saveGalleryNow(galleryPayload());
   // Photo is mandatory. Stop the download and point the user to the photo step.
   if (!state.personal || !state.personal.photo) {
     toast('Add your photo first — a photo is required on every CV.', 'error');

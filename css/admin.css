@@ -499,3 +499,36 @@
     word-break: break-word;
 }
 [data-theme="dark"] .ar-pay { color: #fcd34d; }
+
+/* ---------- CV Gallery ---------- */
+.gallery-row .ar-title { word-break: break-word; }
+.pill.guest { background: rgba(99, 102, 241, 0.14); color: #4338ca; }
+.pill.bn { background: rgba(16, 185, 129, 0.14); color: #047857; }
+[data-theme="dark"] .pill.guest { color: #a5b4fc; }
+[data-theme="dark"] .pill.bn { color: #6ee7b7; }
+.gallery-setup {
+    text-align: center;
+    padding: 26px 18px;
+    border: 1px dashed var(--border, #dbe1ee);
+    border-radius: 14px;
+}
+.gallery-setup .gs-ico { font-size: 2rem; margin-bottom: 6px; }
+.gallery-setup h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.gallery-setup p { margin: 0 auto 10px; max-width: 520px; font-size: 0.9rem; color: var(--text-soft); }
+.gallery-modal-card { max-width: 760px; width: calc(100% - 28px); max-height: 88vh; overflow-y: auto; display: block; }
+.gm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.gm-top { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
+.gm-photo { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border, #dbe1ee); background: var(--bg-muted, #f1f5f9); flex: 0 0 auto; }
+.gm-photo-empty { width: 96px; height: 96px; border-radius: 14px; border: 1px dashed var(--border, #dbe1ee); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--text-soft); flex: 0 0 auto; }
+.gm-meta { flex: 1 1 220px; min-width: 0; }
+.gm-meta .gm-name { font-weight: 800; font-size: 1.05rem; word-break: break-word; }
+.gm-meta .gm-line { font-size: 0.86rem; color: var(--text-soft); margin-top: 3px; word-break: break-word; }
+.gm-section { border-top: 1px solid var(--border, #e5e9f2); padding-top: 10px; margin-top: 10px; }
+.gm-section h4 { margin: 0 0 6px; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft); }
+.gm-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 14px; }
+.gm-kv div { font-size: 0.88rem; word-break: break-word; }
+.gm-kv b { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft); font-weight: 700; }
+.gm-item { font-size: 0.88rem; line-height: 1.5; margin: 0 0 8px; word-break: break-word; }
+.gm-item strong { display: block; }
+.gm-item .gm-sub { color: var(--text-soft); font-size: 0.8rem; }
+.gm-item ul { margin: 4px 0 0 18px; padding: 0; }

@@ -267,6 +267,21 @@ export async function adminListLogins(limit = 300) {
   return Array.isArray(data) ? data : [];
 }
 
+/** Admin: CV Gallery list (newest first). Works for guest CVs too. */
+export async function adminListGallery(limit = 300) {
+  const { data, error } = await supabase.rpc('admin_list_gallery', { p_limit: limit });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** Admin: full gallery CV (photo + all sections). */
+export async function adminGetGalleryItem(id) {
+  const { data, error } = await supabase.rpc('admin_get_gallery_item', { p_id: id });
+  if (error) throw error;
+  if (!data || !data.ok) throw new Error((data && data.error) || 'not_found');
+  return data.item;
+}
+
 export async function adminDecideRequest(id, decision, note = null) {
   const { data, error } = await supabase.rpc('admin_decide_request', {
     p_id: id,

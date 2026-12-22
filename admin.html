@@ -93,6 +93,9 @@
             <button type="button" class="admin-tab" id="tabBtnLogins" data-tab="logins" role="tab" aria-selected="false" aria-controls="tabLogins">
                 🔐 Logins <span class="admin-badge muted" id="loginTabBadge">0</span>
             </button>
+            <button type="button" class="admin-tab" id="tabBtnGallery" data-tab="gallery" role="tab" aria-selected="false" aria-controls="tabGallery">
+                🖼️ CV Gallery <span class="admin-badge muted" id="galleryTabBadge">0</span>
+            </button>
         </div>
 
         <!-- Requests -->
@@ -129,6 +132,16 @@
             <p class="admin-help">Email, login method (Email, Google or Facebook) and last login time for each user. Passwords are never shown here.</p>
             <div class="admin-list" id="loginList" aria-live="polite"></div>
         </section>
+
+        <!-- CV Gallery -->
+        <section class="app-card admin-panel-card" id="tabGallery" role="tabpanel" aria-labelledby="tabBtnGallery" hidden>
+            <div class="admin-toolbar">
+                <h2>CV Gallery</h2>
+                <input type="search" id="gallerySearch" placeholder="Search serial, name, email, phone or template" aria-label="Search gallery CVs" autocomplete="off" />
+            </div>
+            <p class="admin-help">Every CV created on the site is saved here by serial number — name, contact, photo and full CV details. This includes CVs made by visitors who did not sign in (Guest). Tap <strong>View details</strong> to see everything.</p>
+            <div class="admin-list" id="galleryList" aria-live="polite"></div>
+        </section>
     </div>
 </main>
 
@@ -163,6 +176,17 @@
 </div>
 
 <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+<!-- CV Gallery detail modal -->
+<div class="admin-modal" id="galleryModal" hidden>
+    <div class="admin-modal-card gallery-modal-card" role="dialog" aria-modal="true" aria-labelledby="galleryModalTitle">
+        <div class="gm-head">
+            <h3 id="galleryModalTitle">CV details</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="galleryModalClose" aria-label="Close">✕</button>
+        </div>
+        <div id="galleryModalBody"></div>
+    </div>
+</div>
 
 <script src="js/main.js"></script>
 <script>CVNova.init('admin');</script>

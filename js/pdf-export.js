@@ -26,11 +26,11 @@ function watermarkHtml() {
     for (let c = 0; c < 3; c++) {
       const top = 6 + r * 38 + (c === 1 ? 8 : 0);
       const left = -10 + c * 38 + (r % 2 ? 7 : 0);
-      spans += `<span style="top:${top}mm;left:${left}%">CVNova · Free CV</span>`;
+      spans += `<span style="top:${top}mm;left:${left}%">CVNova by Shihab</span>`;
     }
   }
   return `<div class="cvnova-watermark" aria-hidden="true">${spans}</div>
-    <div class="cvnova-watermark-foot" aria-hidden="true">Free CV — CVNova watermark</div>`;
+    <div class="cvnova-watermark-foot" aria-hidden="true">Free CV — CVNova by Shihab</div>`;
 }
 
 /**

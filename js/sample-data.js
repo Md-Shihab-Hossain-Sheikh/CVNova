@@ -265,11 +265,254 @@ export const SAMPLE_STATES = {
   })
 };
 
-/** Deep-cloned sample CV for a template's category. */
+/* ============================================================
+   BANGLA SAMPLES (বাংলা সিভি নমুনা) — used by Bangla templates
+   ============================================================ */
+export const DEFAULT_LABELS_BN = {
+  bannerResumeOf: 'জীবনবৃত্তান্ত',
+  contact: 'যোগাযোগ',
+  email: 'ইমেইল', phone: 'মোবাইল', address: 'ঠিকানা', linkedin: 'লিংকডইন', github: 'গিটহাব', website: 'ওয়েবসাইট',
+  tel: 'টেলিফোন',
+  eduExam: 'পরীক্ষা / ডিগ্রি', eduInstitute: 'প্রতিষ্ঠান / বোর্ড', eduResult: 'ফলাফল / বিবরণ', eduYear: 'সাল',
+  declDate: 'তারিখ', declPlace: 'স্থান', declSign: 'স্বাক্ষর'
+};
+
+export const SAMPLE_STATES_BN = {
+  modern: mkSample({
+    personal: {
+      fullName: 'আরিফ হাসান', title: 'ফুল স্ট্যাক ডেভেলপার',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/arifhasan',
+      github: 'github.com/arifhasan', website: 'arifhasan.dev'
+    },
+    summaryTitle: 'সারসংক্ষেপ',
+    summary: '৫ বছরের অভিজ্ঞতাসম্পন্ন ফুল স্ট্যাক ডেভেলপার। React, Node.js ও PostgreSQL দিয়ে দ্রুত ও নির্ভরযোগ্য ওয়েব অ্যাপ তৈরি করি। নতুন আইডিয়াকে কাজের সফটওয়্যারে রূপ দিতে ভালোবাসি।',
+    experienceTitle: 'কর্মঅভিজ্ঞতা',
+    experience: [
+      {
+        role: 'সিনিয়র সফটওয়্যার ইঞ্জিনিয়ার', company: 'ক্লাউডনেস্ট', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
+        bullets: 'React ও Node.js দিয়ে কাস্টমার পোর্টাল নতুন করে তৈরি করেছি, পেজ লোড সময় ৪৫% কমেছে।\n৩টি মোবাইল অ্যাপের জন্য REST API ডিজাইন করেছি, মাসে ৪০ হাজার ব্যবহারকারী সেবা নিচ্ছেন।\n২ জন জুনিয়র ডেভেলপারকে প্রশিক্ষণ দিয়েছি এবং কোড রিভিউ নিয়ম চালু করেছি।'
+      },
+      {
+        role: 'সফটওয়্যার ইঞ্জিনিয়ার', company: 'পিক্সেলওয়ার্কস', location: 'রিমোট', dates: '২০১৯ – ২০২২',
+        bullets: 'বুকিং ফ্লো ও পেমেন্ট ইন্টিগ্রেশন তৈরি করেছি, চেকআউট সফলতা ১৮% বেড়েছে।\nDocker ও GitHub Actions দিয়ে ডিপ্লয়মেন্ট স্বয়ংক্রিয় করেছি।'
+      }
+    ],
+    projects: [
+      { name: 'ফিনট্র্যাক', role: 'লিড ডেভেলপার', dates: '২০২৩', description: 'ওপেন-সোর্স বাজেট ড্যাশবোর্ড — চার্ট, CSV ইমপোর্ট ও অফলাইন সুবিধাসহ।', link: 'github.com/arifhasan/fintrack' }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'বিএসসি ইন কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং', school: 'বুয়েট', location: 'ঢাকা', dates: '২০১৫ – ২০১৯', details: 'সিজিপিএ ৩.৭৫ / ৪.০০' }
+    ],
+    skills: 'JavaScript, TypeScript, React, Node.js, Express, PostgreSQL, Docker, REST API, Git',
+    certifications: [{ name: 'AWS Certified Developer', issuer: 'Amazon Web Services', dates: '২০২২', id: '' }],
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'দক্ষ' }]
+  }),
+
+  professional: mkSample({
+    personal: {
+      fullName: 'নাদিয়া করিম', title: 'হিউম্যান রিসোর্স ম্যানেজার',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'চট্টগ্রাম, বাংলাদেশ', linkedin: 'linkedin.com/in/nadiakarim',
+      github: '', website: ''
+    },
+    summaryTitle: 'পেশাগত পরিচিতি',
+    summary: '৭ বছরের অভিজ্ঞতাসম্পন্ন মানবসম্পদ পেশাদার। নিয়োগ, কর্মচারী সম্পর্ক ও নীতিমালা প্রণয়নে দক্ষ। প্রতিষ্ঠানের কর্মসংস্কৃতি উন্নয়নে কাজ করি।',
+    experienceTitle: 'কর্মঅভিজ্ঞতা',
+    experience: [
+      {
+        role: 'সিনিয়র এইচআর অফিসার', company: 'গ্রীন টেক্সটাইল লিমিটেড', location: 'চট্টগ্রাম', dates: '২০২১ – বর্তমান',
+        bullets: '৬ মাসে ১২০ জন নতুন কর্মী নিয়োগ সম্পন্ন করেছি।\nকর্মচারী টার্নওভার ১৫% কমিয়েছি নতুন নীতিমালার মাধ্যমে।'
+      },
+      {
+        role: 'এইচআর এক্সিকিউটিভ', company: 'মেঘনা গ্রুপ', location: 'ঢাকা', dates: '২০১৮ – ২০২১',
+        bullets: 'মাসিক বেতন ও উপস্থিতি প্রক্রিয়া স্বয়ংক্রিয় করেছি।'
+      }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'এমবিএ ইন এইচআর ম্যানেজমেন্ট', school: 'ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০১৬ – ২০১৮', details: 'সিজিপিএ ৩.৬০ / ৪.০০' },
+      { degree: 'বিবিএ', school: 'চট্টগ্রাম বিশ্ববিদ্যালয়', location: 'চট্টগ্রাম', dates: '২০১২ – ২০১৬', details: 'সিজিপিএ ৩.৫০ / ৪.০০' }
+    ],
+    skills: 'নিয়োগ ও নির্বাচন, কর্মচারী সম্পর্ক, শ্রম আইন, বেতন ব্যবস্থাপনা, MS Office, যোগাযোগ',
+    certifications: [{ name: 'HR Analytics', issuer: 'Coursera', dates: '২০২৩', id: '' }],
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'দক্ষ' }]
+  }),
+
+  minimal: mkSample({
+    personal: {
+      fullName: 'সাদিয়া ইসলাম', title: 'কনটেন্ট রাইটার',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/sadiaislam',
+      github: '', website: 'sadiaislam.com'
+    },
+    summaryTitle: 'সারসংক্ষেপ',
+    summary: 'সহজ ও প্রাঞ্জল ভাষায় কনটেন্ট লেখেন। ব্লগ, ওয়েবসাইট ও সোশ্যাল মিডিয়ার জন্য গবেষণাভিত্তিক লেখা তৈরি করেন।',
+    experienceTitle: 'কর্মঅভিজ্ঞতা',
+    experience: [
+      {
+        role: 'কনটেন্ট রাইটার', company: 'ডিজিটাল বাংলা', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
+        bullets: 'মাসে ২০টির বেশি ব্লগ পোস্ট লিখি।\nগুগল সার্চে ওয়েবসাইটের ভিজিটর ৩০% বাড়িয়েছি।'
+      }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'বিএ ইন ইংরেজি', school: 'জাহাঙ্গীরনগর বিশ্ববিদ্যালয়', location: 'সাভার', dates: '২০১৬ – ২০২০', details: 'সিজিপিএ ৩.৫৫ / ৪.০০' }
+    ],
+    skills: 'কনটেন্ট রাইটিং, SEO, এডিটিং, গবেষণা, অনুবাদ',
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'দক্ষ' }]
+  }),
+
+  creative: mkSample({
+    personal: {
+      fullName: 'আয়েশা রহমান', title: 'গ্রাফিক ডিজাইনার',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/ayesharahman',
+      github: '', website: 'behance.net/ayesha'
+    },
+    summaryTitle: 'সৃজনশীল পরিচিতি',
+    summary: 'ব্র্যান্ডিং ও ডিজিটাল ডিজাইনে অভিজ্ঞ। লোগো, পোস্টার ও সোশ্যাল মিডিয়া কনটেন্ট বানাই। রঙ, টাইপোগ্রাফি ও গল্প বলার কৌশলে বিশ্বাসী।',
+    experienceTitle: 'কর্মঅভিজ্ঞতা',
+    experience: [
+      {
+        role: 'সিনিয়র গ্রাফিক ডিজাইনার', company: 'স্টুডিও কালার', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
+        bullets: '৪০টির বেশি ব্র্যান্ডের লোগো ও আইডেন্টিটি ডিজাইন করেছি।\nসোশ্যাল মিডিয়া কনটেন্টের এনগেজমেন্ট ৫০% বাড়িয়েছি।'
+      }
+    ],
+    projects: [
+      { name: 'ব্র্যান্ড কিট', role: 'ডিজাইনার', dates: '২০২৩', description: 'ছোট ব্যবসার জন্য রঙিন ব্র্যান্ড কিট।', link: '' }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'বিএফএ ইন অ্যাপ্লাইড আর্ট', school: 'ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০১৭ – ২০২১', details: 'প্রথম শ্রেণি' }
+    ],
+    skills: 'Adobe Illustrator, Photoshop, Figma, ব্র্যান্ডিং, টাইপোগ্রাফি, সোশ্যাল মিডিয়া ডিজাইন',
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'ভালো' }]
+  }),
+
+  executive: mkSample({
+    personal: {
+      fullName: 'রফিক আহমেদ', title: 'ব্যবস্থাপনা পরিচালক',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/rafiqahmed',
+      github: '', website: ''
+    },
+    summaryTitle: 'নেতৃত্বের সারসংক্ষেপ',
+    summary: '১২ বছরের অভিজ্ঞতাসম্পন্ন ব্যবসায়িক নেতা। দল গঠন, বাজার সম্প্রসারণ ও আর্থিক পরিকল্পনায় দক্ষ।',
+    experienceTitle: 'কর্মঅভিজ্ঞতা',
+    experience: [
+      {
+        role: 'ব্যবস্থাপনা পরিচালক', company: 'নর্দার্ন ট্রেডার্স লিমিটেড', location: 'ঢাকা', dates: '২০১৯ – বর্তমান',
+        bullets: 'বার্ষিক আয় ৩৫% বাড়িয়েছি নতুন বাজার সম্প্রসারণে।\n১৫০ জন কর্মীর দল পরিচালনা করছি।'
+      },
+      {
+        role: 'জেনারেল ম্যানেজার', company: 'ইস্টার্ন ফুডস', location: 'চট্টগ্রাম', dates: '২০১৪ – ২০১৯',
+        bullets: 'উৎপাদন খরচ ২০% কমিয়েছি নতুন সরবরাহ শৃঙ্খল চালু করে।'
+      }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'এমবিএ', school: 'ইনস্টিটিউট অব বিজনেস অ্যাডমিনিস্ট্রেশন, ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০১০ – ২০১২', details: 'সিজিপিএ ৩.৭০ / ৪.০০' }
+    ],
+    skills: 'কৌশলগত পরিকল্পনা, নেতৃত্ব, আর্থিক ব্যবস্থাপনা, বিক্রয়, দল গঠন',
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'দক্ষ' }]
+  }),
+
+  student: mkSample({
+    personal: {
+      fullName: 'তানভীর আলম', title: 'কম্পিউটার সায়েন্স শিক্ষার্থী',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/tanviralalm',
+      github: 'github.com/tanviralalm', website: ''
+    },
+    summaryTitle: 'সারসংক্ষেপ',
+    summary: 'কম্পিউটার সায়েন্সের শেষ বর্ষের শিক্ষার্থী। ওয়েব ডেভেলপমেন্টে আগ্রহী, ছোট প্রজেক্ট ও প্রতিযোগিতায় অংশ নিয়েছি। নতুন কিছু শিখতে ও দলে কাজ করতে ভালোবাসি।',
+    experienceTitle: 'ইন্টার্নশিপ',
+    experience: [
+      {
+        role: 'ওয়েব ডেভেলপমেন্ট ইন্টার্ন', company: 'টেকনো সফট', location: 'ঢাকা', dates: '২০২৪',
+        bullets: 'HTML, CSS ও JavaScript দিয়ে ৫টি ল্যান্ডিং পেজ তৈরি করেছি।\nবাগ ফিক্স করে ৩০টি ইস্যু বন্ধ করেছি।'
+      }
+    ],
+    projects: [
+      { name: 'ক্যাম্পাস বাস', role: 'টিম লিড', dates: '২০২৪', description: 'শিক্ষার্থীদের জন্য বাসের সময়সূচি দেখার ওয়েব অ্যাপ।', link: 'github.com/tanviralalm' }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'বিএসসি ইন কম্পিউটার সায়েন্স', school: 'নর্থ সাউথ ইউনিভার্সিটি', location: 'ঢাকা', dates: '২০২১ – বর্তমান', details: 'সিজিপিএ ৩.৬৫ / ৪.০০' },
+      { degree: 'এইচএসসি (বিজ্ঞান)', school: 'ঢাকা রেসিডেনসিয়াল মডেল কলেজ', location: 'ঢাকা', dates: '২০১৮ – ২০২০', details: 'জিপিএ ৫.০০' }
+    ],
+    skills: 'HTML, CSS, JavaScript, React, Python, Git, দলগত কাজ',
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'ভালো' }]
+  }),
+
+  academic: mkSample({
+    personal: {
+      fullName: 'ফারহানা রহমান', title: 'গবেষক ও প্রভাষক',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/farhanarahman',
+      github: '', website: ''
+    },
+    summaryTitle: 'গবেষণা সারসংক্ষেপ',
+    summary: 'অর্থনীতি ও উন্নয়ন গবেষণায় আগ্রহী। গ্রামীণ ঋণ ও পরিবারের সুরক্ষা নিয়ে কাজ করেছি। শিক্ষাদান ও গবেষণা প্রকল্প পরিচালনায় অভিজ্ঞ।',
+    experienceTitle: 'অভিজ্ঞতা ও শিক্ষাদান',
+    experience: [
+      {
+        role: 'প্রভাষক', company: 'ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০২১ – বর্তমান',
+        bullets: 'স্নাতক পর্যায়ে অর্থনীতির কোর্স পড়াই।\n২টি গবেষণা প্রকল্পে সহ-গবেষক হিসেবে কাজ করছি।'
+      }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'পিএইচডি ইন ইকোনমিক্স', school: 'ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০১৭ – ২০২২', details: 'রিসার্চ ফেলোশিপ' },
+      { degree: 'এমএসএস ইন ইকোনমিক্স', school: 'ঢাকা বিশ্ববিদ্যালয়', location: 'ঢাকা', dates: '২০১৫ – ২০১৬', details: 'সিজিপিএ ৩.৮০ / ৪.০০' }
+    ],
+    publications: [
+      { title: 'বাংলাদেশে গ্রামীণ ঋণ ও পরিবারের সুরক্ষা', authors: 'রহমান, ফ., ও ইসলাম, এম.', journal: 'জার্নাল অব ডেভেলপমেন্ট স্টাডিজ', dates: '২০২৩', link: '' }
+    ],
+    awards: [
+      { name: 'শ্রেষ্ঠ তরুণ গবেষক পুরস্কার', issuer: 'বাংলাদেশ ইকোনমিক অ্যাসোসিয়েশন', dates: '২০২২', description: '' }
+    ],
+    skills: 'গবেষণা পদ্ধতি, পরিসংখ্যান বিশ্লেষণ, SPSS, STATA, একাডেমিক লেখা, শিক্ষাদান',
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'দক্ষ' }]
+  }),
+
+  ats: mkSample({
+    personal: {
+      fullName: 'মেহেদী হাসান', title: 'সফটওয়্যার ইঞ্জিনিয়ার',
+      email: 'example@email.com', phone: '01700000000',
+      location: 'ঢাকা, বাংলাদেশ', linkedin: 'linkedin.com/in/mehedihasan',
+      github: 'github.com/mehedihasan', website: ''
+    },
+    summaryTitle: 'সারসংক্ষেপ',
+    summary: '৪ বছরের অভিজ্ঞতাসম্পন্ন সফটওয়্যার ইঞ্জিনিয়ার। Python, SQL ও ক্লাউড ডিপ্লয়মেন্টে দক্ষ। নির্ভরযোগ্য সিস্টেম ও পরিষ্কার ডকুমেন্টেশনে মনোযোগী।',
+    experienceTitle: 'কর্মঅভিজ্ঞতা',
+    experience: [
+      {
+        role: 'সফটওয়্যার ইঞ্জিনিয়ার', company: 'ডাটাব্রিজ লিমিটেড', location: 'ঢাকা', dates: '২০২২ – বর্তমান',
+        bullets: 'Python ও Django দিয়ে ৮টি অভ্যন্তরীণ টুল তৈরি করেছি, মাসে ১২০ ঘণ্টা কাজ বেঁচেছে।\nSQL ড্যাশবোর্ডে পুরোনো রিপোর্ট সরিয়েছি, ৬০ জন কর্মী এটি ব্যবহার করেন।'
+      }
+    ],
+    educationTitle: 'শিক্ষাগত যোগ্যতা',
+    education: [
+      { degree: 'বিএসসি ইন কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং', school: 'এশিয়ান ইউনিভার্সিটি অব বাংলাদেশ', location: 'ঢাকা', dates: '২০১৬ – ২০২০', details: 'সিজিপিএ ৩.৫৫ / ৪.০০' }
+    ],
+    skills: 'Python, Django, SQL, PostgreSQL, AWS, Docker, Git, REST API, Linux',
+    certifications: [{ name: 'AWS Cloud Practitioner', issuer: 'Amazon Web Services', dates: '২০২৩', id: '' }],
+    languages: [{ name: 'বাংলা', level: 'মাতৃভাষা' }, { name: 'ইংরেজি', level: 'দক্ষ' }]
+  })
+};
+
+/** Deep-cloned sample CV for a template's category (Bangla or English). */
 export function sampleStateFor(template) {
   const cat = template && template.category;
-  const base = SAMPLE_STATES[cat] || SAMPLE_STATES.modern;
-  return JSON.parse(JSON.stringify(base));
+  const isBn = !!template && template.lang === 'bn';
+  const table = isBn ? SAMPLE_STATES_BN : SAMPLE_STATES;
+  const base = table[cat] || table.modern;
+  const clone = JSON.parse(JSON.stringify(base));
+  if (isBn) clone.labels = { ...DEFAULT_LABELS_BN };
+  return clone;
 }
 
 /** Read the signed-in user's profile without network (cached token + profile cache). */
