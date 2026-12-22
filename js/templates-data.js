@@ -1,7 +1,7 @@
 // js/templates-data.js
-// CVNova — 1,200 unique CV designs across 8 categories (200 original + 1,000 new:
-// 500 English and 500 Bangla). Every template has its own name, archetype,
-// accent color, font and paper tint.
+// CVNova — 700 unique English CV designs across 8 categories (200 original +
+// 500 new). Every template has its own name, archetype, accent color, font and
+// paper tint.
 import { defaultDesignFor } from './design-presets.js';
 import { EXTRA_TEMPLATES } from './templates-extra.js';
 
@@ -268,7 +268,7 @@ const BASE_TEMPLATES = [
   mk('scan-pro','Scan Pro','ats',['ats','tech','corporate'],'Clean single column, easy to parse.',86,'ats-pure')
 ];
 
-// Add 1,000 new templates (500 English + 500 Bangla) with category labels.
+// Add 500 new English templates with category labels.
 const EXTRA_MAPPED = EXTRA_TEMPLATES.map(t => ({
   ...t,
   categoryLabel: LABEL[t.category],

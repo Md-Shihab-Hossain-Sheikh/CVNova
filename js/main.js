@@ -471,7 +471,7 @@
                             <span class="brand-mark">CV</span>
                             <span>CVNova</span>
                         </div>
-                        <p>Build a clean, professional CV with 1,200 English and Bangla templates. Edit every line and download an A4 PDF from your phone.</p>
+                        <p>Build a clean, professional CV with 700 English templates. Edit every line and download an A4 PDF from your phone.</p>
                     </div>
                     <div class="footer-col">
                         <h4>Product</h4>
