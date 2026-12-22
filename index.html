@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/styles.css" />
 <link rel="stylesheet" href="css/cv-archetypes.css" />
 <link rel="stylesheet" href="css/cv-demo.css" />
+<link rel="stylesheet" href="css/cv-tour.css" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
 <link rel="manifest" href="manifest.json" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -43,6 +44,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
                 <a href="templates" class="btn btn-secondary btn-lg">Browse 700 templates</a>
+                <button type="button" class="btn btn-ghost btn-lg tour-open-btn" id="openTourBtn"><span class="tour-open-ic" aria-hidden="true">▶</span> Watch 1-min demo</button>
             </div>
             <div class="hero-trust">
                 <span>700 templates</span>
@@ -251,9 +253,200 @@
     </div>
 </section>
 
+
+<!-- 1-MINUTE FULL WEBSITE DEMO (code-built player, opens from hero button) -->
+<div class="tour-overlay" id="cvTour" hidden>
+  <div class="tour-panel" role="dialog" aria-modal="true" aria-label="CVNova 1-minute demo video">
+    <div class="tour-head">
+      <span class="tour-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="tour-title">CVNova — full demo in 60 seconds</span>
+      <button type="button" class="tour-close" id="tourClose" aria-label="Close demo">×</button>
+    </div>
+    <div class="tour-stage">
+      <div class="tour-browser">
+        <div class="tour-urlbar"><span id="tourUrl">md-shihab-hossain-sheikh.github.io/CVNova/</span></div>
+        <div class="tour-screen" id="tourScreen" aria-hidden="true">
+
+          <!-- Scene 1: Home -->
+          <section class="tour-scene tour-home" data-scene="home">
+            <div class="th-nav">
+              <span class="th-logo">CV</span><strong>CVNova</strong>
+              <span class="th-links"><span>Home</span><span>Templates</span><span>Letters</span><span>Pricing</span></span>
+              <span class="th-btn">Start free</span>
+            </div>
+            <div class="th-hero">
+              <div>
+                <span class="th-eyebrow">700 TEMPLATES · LIVE EDITING · A4 PDF</span>
+                <h3>Build a <em>job-winning CV</em> in minutes.</h3>
+                <p>Pick one of 700 designs, edit each line, and download an A4 PDF.</p>
+                <div class="th-actions">
+                  <span class="th-btn primary" id="tourHomeStart">Start building free →</span>
+                  <span class="th-btn ghost">Browse 700 templates</span>
+                </div>
+              </div>
+              <div class="th-cv">
+                <div class="th-cv-head"><i></i><div><b>Your Name</b><small>Job title</small></div></div>
+                <span class="th-line w80"></span><span class="th-line w90"></span>
+                <span class="th-line w60"></span><span class="th-line w70"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Scene 2: Templates -->
+          <section class="tour-scene tour-tpls" data-scene="templates">
+            <div class="tt-head">
+              <h3>700 Templates</h3>
+              <span class="tt-pills"><span class="on">All</span><span>Modern</span><span>Professional</span><span>Minimal</span><span>ATS</span></span>
+            </div>
+            <div class="tt-grid">
+              <div class="tt-card"><div class="tt-thumb t1"><i></i><span></span><span></span><span></span><span></span></div><b>Nova</b><small>Modern</small></div>
+              <div class="tt-card"><div class="tt-thumb t2"><i></i><span></span><span></span><span></span><span></span></div><b>Pulse</b><small>Creative</small></div>
+              <div class="tt-card" id="tourTplCard"><div class="tt-thumb t3"><i></i><span></span><span></span><span></span><span></span></div><b>Aurora</b><small>Modern</small><span class="tt-use" id="tourUseBtn">Use template →</span></div>
+              <div class="tt-card"><div class="tt-thumb t4"><i></i><span></span><span></span><span></span><span></span></div><b>Classic Pro</b><small>Professional</small></div>
+              <div class="tt-card"><div class="tt-thumb t5"><i></i><span></span><span></span><span></span><span></span></div><b>Vertex</b><small>Minimal</small></div>
+              <div class="tt-card"><div class="tt-thumb t6"><i></i><span></span><span></span><span></span><span></span></div><b>Slate</b><small>Executive</small></div>
+            </div>
+          </section>
+
+          <!-- Scene 3: Builder -->
+          <section class="tour-scene tour-builder" data-scene="builder">
+            <div class="tb-top">
+              <span class="tb-back">← Templates</span>
+              <b class="tb-name">Aurora</b>
+              <span class="tb-tag">Modern</span>
+              <span class="tb-spacer"></span>
+              <span class="tb-btn">💾 Save</span>
+              <span class="tb-btn" id="tourStyleBtn">🎨 Style &amp; colors</span>
+              <span class="tb-btn primary" id="tourDownload">Download PDF</span>
+              <span class="tb-btn">🖨 Print</span>
+            </div>
+            <div class="tb-body">
+              <aside class="tb-form">
+                <div class="tb-block">
+                  <div class="tb-btitle"><i>1</i> Personal details</div>
+                  <label class="tb-field" data-f="name"><span>Full name</span><b id="tourFName" class="ph">Type your name…</b></label>
+                  <label class="tb-field" data-f="title"><span>Job title</span><b id="tourFTitle" class="ph">Your job title…</b></label>
+                  <label class="tb-field" data-f="email"><span>Email</span><b id="tourFEmail" class="ph">you@email.com</b></label>
+                  <label class="tb-field" data-f="summary"><span>Summary</span><b id="tourFSummary" class="ph">Write 2 lines about yourself…</b></label>
+                </div>
+                <div class="tb-block tb-reveal" data-r="exp">
+                  <div class="tb-btitle"><i>2</i> Experience</div>
+                  <div class="tb-item"><b>Senior Software Engineer</b><small>CloudNest · 2022 – Present</small></div>
+                  <div class="tb-item"><b>Software Engineer</b><small>PixelWorks · 2019 – 2022</small></div>
+                </div>
+                <div class="tb-block tb-reveal" data-r="edu">
+                  <div class="tb-btitle"><i>3</i> Education</div>
+                  <div class="tb-item"><b>BSc in Computer Science</b><small>BUET · 2015 – 2019</small></div>
+                </div>
+                <div class="tb-block tb-reveal" data-r="skills">
+                  <div class="tb-btitle"><i>4</i> Skills</div>
+                  <div class="tb-skills"><span>React</span><span>Node.js</span><span>TypeScript</span><span>PostgreSQL</span></div>
+                </div>
+                <div class="tb-block tb-reveal" data-r="proj">
+                  <div class="tb-btitle"><i>5</i> Projects</div>
+                  <div class="tb-item"><b>FinTrack</b><small>Budgeting dashboard · React</small></div>
+                </div>
+                <div class="tb-add" id="tourAddSection">＋ Add section</div>
+              </aside>
+              <div class="tb-prev">
+                <div class="tb-paper" id="tourPaper">
+                  <div class="tb-p-head">
+                    <div class="tb-p-ava">SH</div>
+                    <div>
+                      <b id="tourDocName">Your Name</b>
+                      <small id="tourDocRole">Job title</small>
+                      <em id="tourDocEmail">you@email.com · Dhaka, Bangladesh</em>
+                    </div>
+                  </div>
+                  <div class="tb-p-sec">Summary</div>
+                  <p class="tb-p-text" id="tourDocSummary">Your summary appears here as you type.</p>
+                  <div class="tb-p-sec tb-reveal" data-r="exp">Experience</div>
+                  <div class="tb-p-item tb-reveal" data-r="exp"><b>Senior Software Engineer · CloudNest</b><small>2022 – Present</small><span>Led the rebuild of the customer portal and cut load time by 45%.</span></div>
+                  <div class="tb-p-item tb-reveal" data-r="exp"><b>Software Engineer · PixelWorks</b><small>2019 – 2022</small><span>Built booking and payment flows used by 40k users.</span></div>
+                  <div class="tb-p-sec tb-reveal" data-r="edu">Education</div>
+                  <div class="tb-p-item tb-reveal" data-r="edu"><b>BSc in Computer Science &amp; Engineering</b><small>BUET · 2015 – 2019</small></div>
+                  <div class="tb-p-sec tb-reveal" data-r="skills">Skills</div>
+                  <div class="tb-p-chips tb-reveal" data-r="skills"><span>React</span><span>Node.js</span><span>TypeScript</span><span>PostgreSQL</span></div>
+                  <div class="tb-p-sec tb-reveal" data-r="proj">Projects</div>
+                  <div class="tb-p-item tb-reveal" data-r="proj"><b>FinTrack</b><small>Open-source budgeting dashboard</small></div>
+                </div>
+
+                <div class="tour-style-panel" id="tourStylePanel">
+                  <div class="tsp-head"><b>Style &amp; Colors</b><span class="tsp-close" id="tourStyleClose">×</span></div>
+                  <div class="tsp-label">Quick styles</div>
+                  <div class="tsp-looks">
+                    <span class="tsp-look" data-look="1"><i style="background:#4f46e5"></i>Classic</span>
+                    <span class="tsp-look" data-look="2" id="tourLook2"><i style="background:#0d9488"></i>Teal fresh</span>
+                    <span class="tsp-look" data-look="3"><i style="background:#1d4ed8"></i>Navy</span>
+                    <span class="tsp-look" data-look="4"><i style="background:#b45309"></i>Warm</span>
+                  </div>
+                  <div class="tsp-label">Accent color</div>
+                  <div class="tsp-swatches">
+                    <span class="tsp-swatch" data-c="#6366f1" style="--sw:#6366f1"></span>
+                    <span class="tsp-swatch" data-c="#0d9488" id="tourSwatchTeal" style="--sw:#0d9488"></span>
+                    <span class="tsp-swatch" data-c="#2563eb" style="--sw:#2563eb"></span>
+                    <span class="tsp-swatch" data-c="#e11d48" style="--sw:#e11d48"></span>
+                    <span class="tsp-swatch" data-c="#b45309" style="--sw:#b45309"></span>
+                  </div>
+                  <div class="tsp-label">Font</div>
+                  <div class="tsp-fonts"><span class="on">Inter</span><span>Poppins</span><span>Lora</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Download dialog inside builder -->
+          <div class="tour-dl" id="tourDlDialog">
+            <div class="tour-dl-card">
+              <div class="tour-dl-title">Choose how to download</div>
+              <div class="tour-dl-opts">
+                <div class="tour-dl-opt free">
+                  <b>Free download <i>৳0</i></b>
+                  <small>PDF with a CVNova watermark. No payment. Opens right away.</small>
+                  <span class="tour-dl-btn" id="tourDlFree">Download free</span>
+                </div>
+                <div class="tour-dl-opt paid">
+                  <b>Paid clean <i>৳55</i></b>
+                  <small>Clean PDF without watermark. Pay by bKash, admin approves.</small>
+                  <span class="tour-dl-btn ghost">Pay &amp; download</span>
+                </div>
+              </div>
+              <div class="tour-dl-done">
+                <span class="tour-dl-check">✓</span>
+                <b>PDF ready!</b>
+                <small>Free A4 PDF with watermark — saved to your device.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- End card -->
+          <div class="tour-end" id="tourEnd">
+            <span class="tour-end-ico">✓</span>
+            <strong>Your CV is ready</strong>
+            <span>Template, color, text and download — done in about a minute.</span>
+            <a href="builder?t=aurora" class="tour-end-btn">Try the builder →</a>
+          </div>
+
+          <svg class="tour-cursor" id="tourCursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L10.5 19z" fill="#fff" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="tour-ripple" id="tourRipple"></span>
+        </div>
+      </div>
+      <div class="tour-caption" id="tourCaption" aria-live="polite">Step 1 · Start on CVNova — building a CV is free</div>
+    </div>
+    <div class="tour-controls">
+      <button type="button" class="tour-ctrl" id="tourPlay" aria-label="Play demo">▶</button>
+      <div class="tour-bar" id="tourBar" role="slider" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <div class="tour-fill" id="tourFill"></div>
+      </div>
+      <span class="tour-time" id="tourTime">0:00 / 1:00</span>
+    </div>
+  </div>
+</div>
+
 <script src="js/main.js"></script>
 <script src="js/polish.js"></script>
 <script src="js/cv-demo.js"></script>
+<script src="js/cv-tour.js"></script>
 <script>CVNova.init('index');</script>
 
 <script>
