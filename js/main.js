@@ -477,8 +477,6 @@
                             <li><a href="features">Features</a></li>
                             <li><a href="templates">Templates</a></li>
                             <li><a href="companies">Companies</a></li>
-                            <li><a href="pricing">Pricing</a></li>
-                            <li><a href="faq">FAQ</a></li>
                         </ul>
                     </div>
                     <div class="footer-col">
