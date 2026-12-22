@@ -429,10 +429,13 @@
         applyAuthState(readCachedUser());
         bindDrawer();
 
-        import(AUTH_URL)
-            .then(async (mod) => {
-                let user = null;
-                let fromCallback = false;
+                        import(AUTH_URL)
+                    .then(async (mod) => {
+                        // The reset-password page handles its own recovery link.
+                        // Do not redirect away before the user sets a new password.
+                        if (currentPage === 'reset-password') return;
+                        let user = null;
+                        let fromCallback = false;
                 let callbackError = '';
                 try {
                     const cb = await mod.finishAuthCallback();
