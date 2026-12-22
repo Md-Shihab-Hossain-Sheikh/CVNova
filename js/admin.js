@@ -6,7 +6,9 @@ import { supabase } from './supabaseClient.js';
 import {
   getMyAccess, adminListUsers, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
   adminListAccounts, adminListGallery, adminGetGalleryItem,
-  adminGrantFreeAccess,
+  adminGrantFreeAccess, adminSetFreeItems,
+  adminRevokeRequest, adminDeleteRequest, adminDeleteGalleryItem,
+  adminListAdmins, adminAddAdmin, adminRemoveAdmin, adminListLogs,
   formatDateTime, formatRemaining
 } from './access.js';
 
@@ -31,6 +33,14 @@ let gallerySetupMissing = false;
 let galleryQuery = '';
 let galleryDetailOpen = false;
 let reqFilter = 'pending';
+let reqQuery = '';
+let admins = [];
+let adminsError = '';
+let adminsSetupMissing = false;
+let logs = [];
+let logsError = '';
+let logsSetupMissing = false;
+let galleryOpenId = null;
 let userQuery = '';
 let loginQuery = '';
 let loading = false;
@@ -69,8 +79,17 @@ function adminError(err) {
   if (/admin only|42501/i.test(m)) return 'Admin access is required.';
   if (/future/i.test(m)) return 'Unblock time must be in the future.';
   if (/already decided/i.test(m)) return 'This request was already decided.';
+  if (/invalid input syntax for type uuid/i.test(m)) return 'Enter a valid user ID (UUID) or an email.';
+  if (/user not found/i.test(m)) return 'No user found with that ID or email.';
+  if (/already downloaded/i.test(m)) return 'This request was already downloaded. It cannot be revoked.';
+  if (/owner admin emails/i.test(m)) return 'Owner admin emails cannot be removed.';
+  if (/your own admin access/i.test(m)) return 'You cannot remove your own admin access.';
+  if (/not in the added admin list/i.test(m)) return 'That email is not in the added admin list.';
+  if (/valid email address/i.test(m)) return 'Enter a valid email address.';
+  if (/request not found|not approved/i.test(m)) return 'This request was not found or is not approved.';
+  if (/cv not found/i.test(m)) return 'That CV was already deleted.';
   if (/could not find the function|schema cache|does not exist|PGRST202/i.test(m)) {
-    return 'Admin database is not set up. Run supabase/setup.sql in Supabase SQL Editor.';
+    return 'Admin database is not set up. Run supabase/setup.sql (or supabase/free-items.sql) in Supabase SQL Editor.';
   }
   if (/network|fetch|failed to fetch/i.test(m)) return 'Network problem. Check your connection and try again.';
   return m || 'Something went wrong. Please try again.';
@@ -106,7 +125,11 @@ function statusPill(status) {
 function renderRequests() {
   const host = $('reqList');
   if (!host) return;
-  const list = requests.filter((r) => reqFilter === 'all' || r.status === reqFilter);
+  const rq = reqQuery.trim().toLowerCase();
+  const list = requests.filter((r) =>
+    (reqFilter === 'all' || r.status === reqFilter) &&
+    (!rq || [r.email, r.user_name, r.resume_name, r.template_name, r.bkash_trx, r.admin_note, r.email]
+      .some((v) => String(v ?? '').toLowerCase().includes(rq))));
   const pendingCount = requests.filter((r) => r.status === 'pending').length;
   const badge = $('reqTabBadge');
   badge.textContent = pendingCount;
@@ -140,16 +163,20 @@ function renderRequests() {
       : '';
 
     let actions = '';
+    const delBtn = `<button type="button" class="btn btn-ghost btn-sm admin-reject" data-req-act="delete" data-id="${esc(r.id)}">Delete</button>`;
     if (r.status === 'pending') {
       actions = `<button type="button" class="btn btn-primary btn-sm" data-req-act="approved" data-id="${esc(r.id)}">Accept</button>
-        <button type="button" class="btn btn-secondary btn-sm admin-reject" data-req-act="rejected" data-id="${esc(r.id)}">Reject</button>`;
+        <button type="button" class="btn btn-secondary btn-sm admin-reject" data-req-act="rejected" data-id="${esc(r.id)}">Reject</button>${delBtn}`;
     } else {
       const bits = [];
       if (r.status === 'approved') bits.push(r.used_at ? 'Downloaded ' + formatDateTime(r.used_at) : 'Not downloaded yet');
       if (r.decided_at) bits.push((r.status === 'approved' ? 'Accepted ' : 'Rejected ') + formatDateTime(r.decided_at));
       if (r.decided_by === 'auto') bits.push('auto-approved (no admin approval needed)');
       else if (r.decided_by) bits.push('by ' + r.decided_by);
-      actions = `<div class="admin-decision">${esc(bits.join(' · '))}</div>`;
+      const revokeBtn = (r.status === 'approved' && !r.used_at)
+        ? `<button type="button" class="btn btn-secondary btn-sm admin-block-btn" data-req-act="revoke" data-id="${esc(r.id)}">Revoke</button>`
+        : '';
+      actions = `<div class="admin-decision">${esc(bits.join(' · '))}</div>${revokeBtn}${delBtn}`;
     }
 
     return `<div class="admin-row" data-req-id="${esc(r.id)}">
@@ -169,6 +196,29 @@ $('reqList').addEventListener('click', async (e) => {
   if (!btn) return;
   const id = btn.dataset.id;
   const decision = btn.dataset.reqAct;
+  if (decision === 'revoke' || decision === 'delete') {
+    const isRevoke = decision === 'revoke';
+    if (!window.confirm(isRevoke
+      ? 'Revoke this approved request? The user will need to pay again to download.'
+      : 'Delete this request permanently?')) return;
+    const row = btn.closest('.admin-row');
+    const oldLabel = btn.textContent;
+    if (row) row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    btn.textContent = isRevoke ? 'Revoking…' : 'Deleting…';
+    try {
+      if (isRevoke) await adminRevokeRequest(id);
+      else await adminDeleteRequest(id);
+      toast(isRevoke ? 'Request revoked.' : 'Request deleted.');
+      await loadAll({ silent: true });
+    } catch (err) {
+      toast(adminError(err), 'error');
+      if (row && row.isConnected) {
+        row.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+        btn.textContent = oldLabel;
+      }
+    }
+    return;
+  }
   let note = null;
   if (decision === 'rejected') {
     note = window.prompt('Reason for rejecting this download (optional):', '');
@@ -199,6 +249,11 @@ $('reqFilters').addEventListener('click', (e) => {
   if (!btn) return;
   reqFilter = btn.dataset.filter;
   $('reqFilters').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+  renderRequests();
+});
+
+$('reqSearch').addEventListener('input', (e) => {
+  reqQuery = e.target.value;
   renderRequests();
 });
 
@@ -234,6 +289,18 @@ function userMeta(u) {
   return bits.join(' · ');
 }
 
+const FREE_ITEM_LABELS = {
+  cv: 'CV',
+  templates: 'Paid templates',
+  appointment: 'Appointment letter',
+  application: 'Application letter'
+};
+
+function freeItemsText(items) {
+  if (!items || typeof items !== 'object') return [];
+  return Object.keys(FREE_ITEM_LABELS).filter((k) => items[k]).map((k) => FREE_ITEM_LABELS[k]);
+}
+
 function userActions(u) {
   if (me && u.user_id === (me.id || me.user_id)) {
     return '<span class="admin-you">This is you</span>';
@@ -253,6 +320,7 @@ function userActions(u) {
     buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-user-act="restricted" data-id="${id}">Restrict</button>`);
   }
   buttons.push(`<button type="button" class="btn btn-secondary btn-sm admin-block-btn" data-user-act="block" data-id="${id}">${st === 'blocked' ? 'Change time' : 'Block…'}</button>`);
+  buttons.push(`<button type="button" class="btn btn-ghost btn-sm" data-user-act="pick" data-id="${id}">Use ID ↑</button>`);
   return buttons.join('');
 }
 
@@ -280,10 +348,15 @@ function renderUsers() {
     const meta = userMeta(u);
     const reason = u.reason && userStatus(u) !== 'active'
       ? `<div class="ar-note">Reason: ${esc(u.reason)}</div>` : '';
+    const freeList = (!u.free_access && u.free_items) ? freeItemsText(u.free_items) : [];
+    const freeLine = freeList.length
+      ? `<div class="ar-meta">Free items: ${esc(freeList.join(', '))}</div>` : '';
     return `<div class="admin-row" data-user-id="${esc(u.user_id)}">
       <div class="ar-main">
         <div class="ar-title">${esc(title)} ${userStatusPill(u)} ${u.free_access ? pill('approved', 'Free access') : ''}</div>
         <div class="ar-meta">${esc(meta)}</div>
+        <div class="ar-meta" style="font-family:monospace;font-size:0.76rem;">User ID: ${esc(u.user_id)}</div>
+        ${freeLine}
         ${reason}
       </div>
       <div class="ar-actions">${userActions(u)}</div>
@@ -297,6 +370,17 @@ $('userList').addEventListener('click', async (e) => {
   const id = btn.dataset.id;
   const act = btn.dataset.userAct;
   const user = users.find((u) => u.user_id === id);
+
+  if (act === 'pick') {
+    const input = $('freeAccessUserId');
+    if (input) {
+      input.value = id;
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus({ preventScroll: true });
+      toast('User ID added above. Tick the free items or click an action.');
+    }
+    return;
+  }
 
   if (act === 'free-on' || act === 'free-off') {
     const free = act === 'free-on';
@@ -710,6 +794,7 @@ function renderGallery() {
       </div>
       <div class="ar-actions">
         <button type="button" class="btn btn-secondary btn-sm" data-gallery-view="${esc(g.id)}">View details</button>
+        <button type="button" class="btn btn-ghost btn-sm admin-reject" data-gallery-delete="${esc(g.id)}">Delete</button>
       </div>
     </div>`;
   }).join('');
@@ -717,6 +802,7 @@ function renderGallery() {
 
 async function openGalleryItem(id) {
   galleryDetailOpen = true;
+  galleryOpenId = String(id);
   const modal = $('galleryModal');
   const body = $('galleryModalBody');
   $('galleryModalTitle').textContent = 'CV #' + id; 
@@ -765,14 +851,32 @@ async function openGalleryItem(id) {
 
 function closeGalleryModal() {
   galleryDetailOpen = false;
+  galleryOpenId = null;
   $('galleryModal').hidden = true;
 }
 
-$('galleryList').addEventListener('click', (e) => {
+async function deleteGalleryById(id) {
+  if (!id) return;
+  if (!window.confirm('Delete CV #' + id + ' permanently? This cannot be undone.')) return;
+  try {
+    await adminDeleteGalleryItem(id);
+    toast('CV #' + id + ' deleted.');
+    if (galleryDetailOpen) closeGalleryModal();
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(adminError(err), 'error');
+  }
+}
+
+$('galleryList').addEventListener('click', async (e) => {
+  const del = e.target.closest('[data-gallery-delete]');
+  if (del) { await deleteGalleryById(del.dataset.galleryDelete); return; }
   const btn = e.target.closest('[data-gallery-view]');
   if (!btn) return;
   openGalleryItem(btn.dataset.galleryView);
 });
+
+$('galleryModalDelete').addEventListener('click', () => deleteGalleryById(galleryOpenId));
 
 $('gallerySearch').addEventListener('input', (e) => {
   galleryQuery = e.target.value;
@@ -784,6 +888,143 @@ $('galleryModal').addEventListener('click', (e) => {
   if (e.target === $('galleryModal')) closeGalleryModal();
 });
 
+/* ---------------- Admins ---------------- */
+
+function renderAdmins() {
+  const host = $('adminList');
+  if (!host) return;
+  $('adminTabBadge').textContent = admins.length;
+
+  if (adminsSetupMissing) {
+    host.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">🛡️</div>
+        <h3>Admin list is not set up yet</h3>
+        <p>Run one SQL file in Supabase to turn this tab on.</p>
+        <ol>
+          <li>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+          <li>Paste the whole file <code>supabase/admin-complete.sql</code> (or <code>supabase/setup.sql</code>).</li>
+          <li>Click <strong>Run</strong>.</li>
+          <li>Come back here and click <strong>↻ Refresh</strong>.</li>
+        </ol>
+      </div>`;
+    return;
+  }
+  if (adminsError) {
+    host.innerHTML = `<div class="admin-empty">${esc(adminsError)}</div>`;
+    return;
+  }
+  if (!admins.length) {
+    host.innerHTML = '<div class="admin-empty">No admins found.</div>';
+    return;
+  }
+  host.innerHTML = admins.map((a) => {
+    const isOwner = a.source === 'owner';
+    return `<div class="admin-row" data-admin-email="${esc(a.email)}">
+      <div class="ar-main">
+        <div class="ar-title">${esc(a.email)} ${isOwner ? pill('approved', 'Owner') : pill('active', 'Admin')}</div>
+        <div class="ar-meta">${isOwner
+          ? 'Built-in owner email — always admin, cannot be removed.'
+          : 'Added ' + (a.created_at ? formatDateTime(a.created_at) : '')}</div>
+      </div>
+      <div class="ar-actions">${isOwner ? '' : `<button type="button" class="btn btn-secondary btn-sm admin-reject" data-admin-remove="${esc(a.email)}">Remove</button>`}</div>
+    </div>`;
+  }).join('');
+}
+
+$('adminList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-admin-remove]');
+  if (!btn) return;
+  const email = btn.dataset.adminRemove;
+  if (!window.confirm('Remove admin access from ' + email + '?')) return;
+  btn.disabled = true;
+  btn.textContent = 'Removing…';
+  try {
+    await adminRemoveAdmin(email);
+    toast(email + ' is no longer an admin.');
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(adminError(err), 'error');
+    btn.disabled = false;
+    btn.textContent = 'Remove';
+  }
+});
+
+async function addAdminFromInput() {
+  const input = $('adminEmailInput');
+  const email = (input.value || '').trim();
+  if (!email) { toast('Enter an email address.', 'error'); return; }
+  const btn = $('adminAddBtn');
+  btn.disabled = true;
+  btn.textContent = 'Adding…';
+  try {
+    const res = await adminAddAdmin(email);
+    toast(res && res.already ? 'That email is already an admin.' : email + ' is now an admin.');
+    input.value = '';
+    await loadAll({ silent: true });
+  } catch (err) {
+    toast(adminError(err), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Add admin';
+  }
+}
+
+$('adminAddBtn').addEventListener('click', addAdminFromInput);
+$('adminEmailInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addAdminFromInput(); }
+});
+
+/* ---------------- Activity logs ---------------- */
+
+const LOG_ACTIONS = {
+  set_status: 'Access changed',
+  grant_free_access: 'Free access changed',
+  set_free_items: 'Free items changed',
+  decide_request: 'Request decided',
+  revoke_request: 'Request revoked',
+  delete_request: 'Request deleted',
+  delete_gallery_cv: 'Gallery CV deleted',
+  add_admin: 'Admin added',
+  remove_admin: 'Admin removed'
+};
+
+function renderLogs() {
+  const host = $('logList');
+  if (!host) return;
+  $('logTabBadge').textContent = logs.length;
+
+  if (logsSetupMissing) {
+    host.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">🕘</div>
+        <h3>Activity logs are not set up yet</h3>
+        <p>Run <code>supabase/admin-complete.sql</code> (or <code>supabase/setup.sql</code>) in Supabase SQL Editor, then click ↻ Refresh.</p>
+      </div>`;
+    return;
+  }
+  if (logsError) {
+    host.innerHTML = `<div class="admin-empty">${esc(logsError)}</div>`;
+    return;
+  }
+  if (!logs.length) {
+    host.innerHTML = '<div class="admin-empty">No admin actions recorded yet.</div>';
+    return;
+  }
+  host.innerHTML = logs.map((l) => {
+    const action = LOG_ACTIONS[l.action] || l.action;
+    const target = l.target_email || l.target_user_id || '';
+    const details = l.details && Object.keys(l.details).length ? JSON.stringify(l.details) : '';
+    return `<div class="admin-row" data-log-id="${esc(l.id)}">
+      <div class="ar-main">
+        <div class="ar-title">${esc(action)}${target ? ` → ${esc(target)}` : ''}</div>
+        <div class="ar-meta">by ${esc(l.admin_email || 'admin')} · ${esc(timeAgo(l.created_at))}</div>
+        ${details ? `<div class="log-details">${esc(details)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
 /* ---------------- Tabs / refresh / boot ---------------- */
 
 const TAB_IDS = {
@@ -791,7 +1032,9 @@ const TAB_IDS = {
   users: { btn: 'tabBtnUsers', panel: 'tabUsers' },
   logins: { btn: 'tabBtnLogins', panel: 'tabLogins' },
   accounts: { btn: 'tabBtnAccounts', panel: 'tabAccounts' },
-  gallery: { btn: 'tabBtnGallery', panel: 'tabGallery' }
+  gallery: { btn: 'tabBtnGallery', panel: 'tabGallery' },
+  admins: { btn: 'tabBtnAdmins', panel: 'tabAdmins' },
+  logs: { btn: 'tabBtnLogs', panel: 'tabLogs' }
 };
 
 function setTab(tab) {
@@ -809,6 +1052,8 @@ $('tabBtnUsers').addEventListener('click', () => setTab('users'));
 $('tabBtnLogins').addEventListener('click', () => setTab('logins'));
 $('tabBtnAccounts').addEventListener('click', () => setTab('accounts'));
 $('tabBtnGallery').addEventListener('click', () => setTab('gallery'));
+$('tabBtnAdmins').addEventListener('click', () => setTab('admins'));
+$('tabBtnLogs').addEventListener('click', () => setTab('logs'));
 
 function renderAll() {
   const active = users.filter((u) => userStatus(u) === 'active').length;
@@ -825,6 +1070,8 @@ function renderAll() {
   renderLogins();
   renderAccounts();
   renderGallery();
+  renderAdmins();
+  renderLogs();
 }
 
 function isMissingFunction(err) {
@@ -841,12 +1088,16 @@ async function loadAll({ silent = false } = {}) {
     let loginErr = null;
     let accountsErr = null;
     let galleryErr = null;
-    const [u, r, l, a, g] = await Promise.all([
+    let adminsErr = null;
+    let logsErr = null;
+    const [u, r, l, a, g, ad, lg] = await Promise.all([
       adminListUsers(),
       adminListRequests(''),
       adminListLogins().catch((err) => { loginErr = err; return null; }),
       adminListAccounts().catch((err) => { accountsErr = err; return null; }),
-      adminListGallery().catch((err) => { galleryErr = err; return null; })
+      adminListGallery().catch((err) => { galleryErr = err; return null; }),
+      adminListAdmins().catch((err) => { adminsErr = err; return null; }),
+      adminListLogs().catch((err) => { logsErr = err; return null; })
     ]);
     users = u;
     requests = r;
@@ -859,6 +1110,12 @@ async function loadAll({ silent = false } = {}) {
     gallery = g || [];
     gallerySetupMissing = g === null && isMissingFunction(galleryErr);
     galleryError = (g === null && !gallerySetupMissing) ? 'Could not load CV Gallery. ' + adminError(galleryErr) : '';
+    admins = ad || [];
+    adminsSetupMissing = ad === null && isMissingFunction(adminsErr);
+    adminsError = (ad === null && !adminsSetupMissing) ? 'Could not load admins. ' + adminError(adminsErr) : '';
+    logs = lg || [];
+    logsSetupMissing = lg === null && isMissingFunction(logsErr);
+    logsError = (lg === null && !logsSetupMissing) ? 'Could not load activity logs. ' + adminError(logsErr) : '';
     renderAll();
     if (!silent) showNotice('');
   } catch (err) {
@@ -922,14 +1179,35 @@ async function boot() {
 function wireFreeAccessControl() {
   const input = $('freeAccessUserId');
   if (!input) return;
+  const resolveId = (raw) => {
+    const v = String(raw || '').trim();
+    if (!v) return { error: 'Enter a user ID or email.' };
+    const found = users.find((u) => u.user_id === v || (u.email && u.email.toLowerCase() === v.toLowerCase()));
+    if (found) return { id: found.user_id };
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) return { id: v };
+    return { error: 'Enter a valid user ID (UUID) or an email from the Users list.' };
+  };
   const run = async (fn, okMsg) => {
-    const id = (input.value || '').trim();
-    if (!id) { toast('Enter a user ID.', 'error'); return; }
-    try { await fn(id); toast(okMsg); await loadAll({ silent: true }); }
+    const resolved = resolveId(input.value);
+    if (resolved.error) { toast(resolved.error, 'error'); return; }
+    try { await fn(resolved.id); toast(okMsg); await loadAll({ silent: true }); }
     catch (err) { toast(adminError(err), 'error'); }
   };
+  const selectedItems = () => {
+    const out = {};
+    document.querySelectorAll('#freeAccessItems [data-free-item]').forEach((cb) => {
+      out[cb.dataset.freeItem] = !!cb.checked;
+    });
+    return out;
+  };
   const grantBtn = $('freeAccessGrantBtn');
-  if (grantBtn) grantBtn.addEventListener('click', () => run((id) => adminGrantFreeAccess(id, true), 'Free access granted.'));
+  if (grantBtn) grantBtn.addEventListener('click', () => run((id) => {
+    const items = selectedItems();
+    if (!Object.values(items).some(Boolean)) {
+      return Promise.reject(new Error('Tick at least one free item, or use Make free on a user row.'));
+    }
+    return adminSetFreeItems(id, items);
+  }, 'Free items saved for this user.'));
   const revokeBtn = $('freeAccessRevokeBtn');
   if (revokeBtn) revokeBtn.addEventListener('click', () => run((id) => adminGrantFreeAccess(id, false), 'Free access revoked.'));
   const activeBtn = $('freeAccessActivateBtn');

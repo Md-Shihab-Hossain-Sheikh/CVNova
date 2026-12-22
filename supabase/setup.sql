@@ -97,6 +97,8 @@ create table if not exists public.template_prices (
 );
 -- Keep older installs in sync: add free_access column if missing.
 alter table public.user_access add column if not exists free_access boolean not null default false;
+-- Per-item free grants: {"cv":true,"templates":true,"appointment":true,"application":true}
+alter table public.user_access add column if not exists free_items jsonb not null default '{}'::jsonb;
 
 -- Keep older installs in sync with the ৳30–৳300 range.
 alter table public.template_prices drop constraint if exists template_prices_price_check;
@@ -422,7 +424,10 @@ begin
     'status', rec.status,
     'blocked_until', rec.blocked_until,
     'reason', rec.reason,
-    'free_access', rec.free_access,
+    'free_access', (coalesce(rec.free_access, false) or v_is_admin),
+    'free_items', case when v_is_admin
+      then '{"cv":true,"templates":true,"appointment":true,"application":true}'::jsonb
+      else coalesce(rec.free_items, '{}'::jsonb) end,
     'is_admin', v_is_admin,
     'pending_requests', v_pending,
     'server_now', now()
@@ -534,7 +539,7 @@ begin
     from auth.users u where u.id = v_uid;
 
   rec := public.sync_user_access(v_uid, v_email, v_name);
-  v_free := coalesce(rec.free_access, false);
+  v_free := coalesce(rec.free_access, false) or public.is_admin();
 
   if rec.status = 'blocked' then
     return jsonb_build_object('ok', false, 'error', 'blocked', 'status', 'blocked',
@@ -571,12 +576,20 @@ begin
     end if;
   end if;
 
+  if not v_free then
+    v_free := coalesce((rec.free_items ->> 'cv')::boolean, false)
+           or coalesce((rec.free_items ->> 'templates')::boolean, false);
+  end if;
+
   -- Simple rate limit: stop spam and bot floods (max 6 requests per 15 minutes).
-  select count(*) into v_recent
-    from public.download_requests
-   where user_id = v_uid and created_at > now() - interval '15 minutes';
-  if v_recent >= 6 then
-    return jsonb_build_object('ok', false, 'error', 'rate_limited');
+  -- Free downloads (admin / free access) are not limited.
+  if not v_free then
+    select count(*) into v_recent
+      from public.download_requests
+     where user_id = v_uid and created_at > now() - interval '15 minutes';
+    if v_recent >= 6 then
+      return jsonb_build_object('ok', false, 'error', 'rate_limited');
+    end if;
   end if;
 
   if v_free then
@@ -688,6 +701,8 @@ $$;
 
 -- 4. Admin RPCs (admin email check inside every function) -----
 
+drop function if exists public.admin_list_users();
+
 create or replace function public.admin_list_users()
 returns table (
   user_id uuid,
@@ -697,6 +712,7 @@ returns table (
   blocked_until timestamptz,
   reason text,
   free_access boolean,
+  free_items jsonb,
   joined_at timestamptz,
   last_sign_in_at timestamptz,
   updated_at timestamptz
@@ -731,6 +747,7 @@ begin
       else ''
     end as reason,
     coalesce(ua.free_access, false) as free_access,
+    coalesce(ua.free_items, '{}'::jsonb) as free_items,
     u.created_at as joined_at,
     u.last_sign_in_at,
     ua.updated_at
@@ -902,14 +919,17 @@ begin
     raise exception 'User not found';
   end if;
 
-  insert into public.user_access (user_id, email, full_name, status, free_access, updated_at, updated_by)
+  insert into public.user_access (user_id, email, full_name, status, free_access, free_items, updated_at, updated_by)
   select u.id, u.email,
          coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', ''),
-         'active', v_free, now(), v_admin
+         'active', v_free,
+         case when v_free then '{"cv":true,"templates":true,"appointment":true,"application":true}'::jsonb else '{}'::jsonb end,
+         now(), v_admin
     from auth.users u
    where u.id = p_user_id
   on conflict (user_id) do update
     set free_access = excluded.free_access,
+        free_items = excluded.free_items,
         updated_at = now(),
         updated_by = v_admin;
 
@@ -918,6 +938,60 @@ begin
           jsonb_build_object('free_access', v_free));
 
   return jsonb_build_object('ok', true, 'user_id', p_user_id, 'free_access', v_free);
+end;
+$$;
+
+create or replace function public.admin_set_free_items(
+  p_user_id uuid,
+  p_items jsonb default '{}'::jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_admin text := public.current_email();
+  v_email text;
+  v_items jsonb;
+  v_all boolean;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  select u.email into v_email from auth.users u where u.id = p_user_id;
+  if v_email is null then
+    raise exception 'User not found';
+  end if;
+
+  v_items := jsonb_build_object(
+    'cv', coalesce((p_items ->> 'cv')::boolean, false),
+    'templates', coalesce((p_items ->> 'templates')::boolean, false),
+    'appointment', coalesce((p_items ->> 'appointment')::boolean, false),
+    'application', coalesce((p_items ->> 'application')::boolean, false)
+  );
+  v_all := coalesce((v_items ->> 'cv')::boolean, false)
+       and coalesce((v_items ->> 'templates')::boolean, false)
+       and coalesce((v_items ->> 'appointment')::boolean, false)
+       and coalesce((v_items ->> 'application')::boolean, false);
+
+  insert into public.user_access (user_id, email, full_name, status, free_access, free_items, updated_at, updated_by)
+  select u.id, u.email,
+         coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', ''),
+         'active', v_all, v_items, now(), v_admin
+    from auth.users u
+   where u.id = p_user_id
+  on conflict (user_id) do update
+    set free_access = excluded.free_access,
+        free_items = excluded.free_items,
+        updated_at = now(),
+        updated_by = v_admin;
+
+  insert into public.admin_logs (admin_email, action, target_user_id, target_email, details)
+  values (v_admin, 'set_free_items', p_user_id, v_email, v_items);
+
+  return jsonb_build_object('ok', true, 'user_id', p_user_id, 'free_access', v_all, 'free_items', v_items);
 end;
 $$;
 
@@ -992,6 +1066,8 @@ grant execute on function public.admin_list_requests(text, int) to authenticated
 grant execute on function public.admin_set_status(uuid, text, timestamptz, text) to authenticated;
 grant execute on function public.admin_decide_request(uuid, text, text) to authenticated;
 grant execute on function public.admin_grant_free_access(uuid, boolean) to authenticated;
+revoke all on function public.admin_set_free_items(uuid, jsonb) from public, anon;
+grant execute on function public.admin_set_free_items(uuid, jsonb) to authenticated;
 
 -- 6. Your admin email -----------------------------------------
 -- Run this whole file once in Supabase SQL Editor. The two owner emails below
@@ -3626,7 +3702,7 @@ begin
     from auth.users u where u.id = v_uid;
 
   rec := public.sync_user_access(v_uid, v_email, v_name);
-  v_free := coalesce(rec.free_access, false);
+  v_free := coalesce(rec.free_access, false) or public.is_admin();
 
   if rec.status = 'blocked' then
     return jsonb_build_object('ok', false, 'error', 'blocked', 'status', 'blocked',
@@ -3652,6 +3728,10 @@ begin
   end if;
 
   if not v_free then
+    v_free := coalesce((rec.free_items ->> case when v_auto then 'application' else 'appointment' end)::boolean, false);
+  end if;
+
+  if not v_free then
     if v_trx = '' then
       return jsonb_build_object('ok', false, 'error', 'payment_required');
     end if;
@@ -3665,12 +3745,14 @@ begin
     end if;
   end if;
 
-  -- Simple rate limit: max 6 requests per 15 minutes.
-  select count(*) into v_recent
-    from public.download_requests
-   where user_id = v_uid and created_at > now() - interval '15 minutes';
-  if v_recent >= 6 then
-    return jsonb_build_object('ok', false, 'error', 'rate_limited');
+  -- Simple rate limit: max 6 requests per 15 minutes. Free downloads are not limited.
+  if not v_free then
+    select count(*) into v_recent
+      from public.download_requests
+     where user_id = v_uid and created_at > now() - interval '15 minutes';
+    if v_recent >= 6 then
+      return jsonb_build_object('ok', false, 'error', 'rate_limited');
+    end if;
   end if;
 
   if v_free then
@@ -4078,5 +4160,280 @@ $$;
 
 revoke all on function public.admin_list_accounts(int) from public, anon;
 grant execute on function public.admin_list_accounts(int) to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ============================================================
+-- CVNova — Admin panel: remaining features
+-- Run this once in Supabase Dashboard -> SQL Editor -> New query -> Run.
+-- Safe to run again (idempotent). Fresh installs get it from setup.sql.
+--
+-- Adds:
+--   • Revoke / delete download requests
+--   • Delete a CV from the gallery
+--   • Add / remove admins (owner emails stay admin always)
+--   • Admin activity logs list
+-- ============================================================
+
+-- 1. Requests: revoke an approved (not yet downloaded) request -------
+
+create or replace function public.admin_revoke_request(p_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_admin text := public.current_email();
+  req public.download_requests;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  update public.download_requests r
+     set status = 'rejected',
+         admin_note = coalesce(nullif(left(trim(coalesce(r.admin_note, '')), 300), ''), 'Revoked by admin'),
+         decided_at = now(),
+         decided_by = v_admin
+   where r.id = p_id and r.status = 'approved' and r.used_at is null
+  returning * into req;
+
+  if req.id is null then
+    if exists (select 1 from public.download_requests d where d.id = p_id and d.status = 'approved' and d.used_at is not null) then
+      raise exception 'Request was already downloaded and cannot be revoked';
+    end if;
+    raise exception 'Request not found or not approved';
+  end if;
+
+  insert into public.admin_logs (admin_email, action, target_user_id, target_email, details)
+  values (v_admin, 'revoke_request', req.user_id, req.email,
+          jsonb_build_object('request_id', req.id, 'resume_name', req.resume_name));
+
+  return jsonb_build_object('ok', true, 'id', req.id, 'status', 'rejected');
+end;
+$$;
+
+-- 2. Requests: delete one request ------------------------------------
+
+create or replace function public.admin_delete_request(p_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_admin text := public.current_email();
+  req public.download_requests;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  delete from public.download_requests d where d.id = p_id returning * into req;
+  if req.id is null then
+    raise exception 'Request not found';
+  end if;
+
+  insert into public.admin_logs (admin_email, action, target_user_id, target_email, details)
+  values (v_admin, 'delete_request', req.user_id, req.email,
+          jsonb_build_object('request_id', req.id, 'resume_name', req.resume_name, 'status', req.status));
+
+  return jsonb_build_object('ok', true, 'id', req.id);
+end;
+$$;
+
+-- 3. Gallery: delete one CV ------------------------------------------
+
+create or replace function public.admin_delete_gallery_item(p_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_admin text := public.current_email();
+  g public.cv_gallery;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  delete from public.cv_gallery c where c.id = p_id returning * into g;
+  if g.id is null then
+    raise exception 'CV not found';
+  end if;
+
+  insert into public.admin_logs (admin_email, action, target_user_id, target_email, details)
+  values (v_admin, 'delete_gallery_cv', g.user_id, g.email,
+          jsonb_build_object('gallery_id', g.id, 'full_name', coalesce(g.full_name, '')));
+
+  return jsonb_build_object('ok', true, 'id', g.id);
+end;
+$$;
+
+-- 4. Admins list: owner emails + added admins -----------------------
+
+create or replace function public.admin_list_admins()
+returns table (
+  email text,
+  source text,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = public, auth
+as $$
+#variable_conflict use_column
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  return query
+  select x.email, x.source, x.created_at
+  from (
+    select e::text as email, 'owner'::text as source, null::timestamptz as created_at
+    from unnest(array['mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com']) as e
+    union all
+    select lower(a.email)::text as email, 'added'::text as source, a.created_at
+    from public.admin_users a
+    where lower(a.email) not in ('mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com')
+  ) x
+  order by (x.source = 'owner') desc, x.email;
+end;
+$$;
+
+-- 5. Add an admin by email -------------------------------------------
+
+create or replace function public.admin_add_admin(p_email text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_admin text := public.current_email();
+  v_email text := lower(nullif(trim(coalesce(p_email, '')), ''));
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  if v_email is null or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    raise exception 'Enter a valid email address';
+  end if;
+
+  if lower(v_email) in ('mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com')
+     or exists (select 1 from public.admin_users a where lower(a.email) = v_email) then
+    return jsonb_build_object('ok', true, 'email', v_email, 'already', true);
+  end if;
+
+  insert into public.admin_users (email) values (v_email)
+  on conflict (email) do nothing;
+
+  insert into public.admin_logs (admin_email, action, target_email, details)
+  values (v_admin, 'add_admin', v_email, jsonb_build_object('email', v_email));
+
+  return jsonb_build_object('ok', true, 'email', v_email, 'already', false);
+end;
+$$;
+
+-- 6. Remove an added admin (owner emails and yourself are protected) --
+
+create or replace function public.admin_remove_admin(p_email text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_admin text := public.current_email();
+  v_email text := lower(nullif(trim(coalesce(p_email, '')), ''));
+  v_removed text;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  if v_email is null then
+    raise exception 'Enter an email address';
+  end if;
+
+  if v_email in ('mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com') then
+    raise exception 'Owner admin emails cannot be removed';
+  end if;
+
+  if v_email = lower(coalesce(v_admin, '')) then
+    raise exception 'You cannot remove your own admin access';
+  end if;
+
+  delete from public.admin_users a where lower(a.email) = v_email returning a.email into v_removed;
+  if v_removed is null then
+    raise exception 'That email is not in the added admin list';
+  end if;
+
+  insert into public.admin_logs (admin_email, action, target_email, details)
+  values (v_admin, 'remove_admin', v_removed, jsonb_build_object('email', v_removed));
+
+  return jsonb_build_object('ok', true, 'email', v_removed);
+end;
+$$;
+
+-- 7. Admin activity logs ---------------------------------------------
+
+create or replace function public.admin_list_logs(p_limit int default 200)
+returns table (
+  id bigint,
+  admin_email text,
+  action text,
+  target_user_id uuid,
+  target_email text,
+  details jsonb,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = public, auth
+as $$
+#variable_conflict use_column
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  return query
+  select
+    l.id,
+    coalesce(l.admin_email, '')::text as admin_email,
+    l.action,
+    l.target_user_id,
+    coalesce(l.target_email, '')::text as target_email,
+    coalesce(l.details, '{}'::jsonb) as details,
+    l.created_at
+  from public.admin_logs l
+  order by l.id desc
+  limit least(coalesce(p_limit, 200), 1000);
+end;
+$$;
+
+-- 8. Permissions -----------------------------------------------------
+
+revoke all on function public.admin_revoke_request(uuid) from public, anon;
+grant execute on function public.admin_revoke_request(uuid) to authenticated;
+revoke all on function public.admin_delete_request(uuid) from public, anon;
+grant execute on function public.admin_delete_request(uuid) to authenticated;
+revoke all on function public.admin_delete_gallery_item(bigint) from public, anon;
+grant execute on function public.admin_delete_gallery_item(bigint) to authenticated;
+revoke all on function public.admin_list_admins() from public, anon;
+grant execute on function public.admin_list_admins() to authenticated;
+revoke all on function public.admin_add_admin(text) from public, anon;
+grant execute on function public.admin_add_admin(text) to authenticated;
+revoke all on function public.admin_remove_admin(text) from public, anon;
+grant execute on function public.admin_remove_admin(text) to authenticated;
+revoke all on function public.admin_list_logs(int) from public, anon;
+grant execute on function public.admin_list_logs(int) to authenticated;
 
 notify pgrst, 'reload schema';

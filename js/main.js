@@ -239,21 +239,27 @@
     }
 
     // -------- Marketing CTAs follow the login state --------
+    // Signed-in users never see "Create free account" / "Start free": primary
+    // CTAs open the dashboard and extra signup buttons are hidden.
     function syncCtas() {
         const signedIn = !!currentUser;
-        document.querySelectorAll('a[href="register"], a[href="/register"], a[href="login"], a[href="/login"]').forEach(link => {
+        document.querySelectorAll('a[href="register"], a[href="/register"]').forEach(link => {
             if (link.closest('#appSidebar')) return;
-            const text = link.textContent.trim();
-            if (link.getAttribute('href').replace('/', '') === 'register') {
-                link.dataset.guestHref = 'register';
-                link.dataset.guestLabel = text;
-                if (signedIn && /start building free|get started/i.test(text)) {
+            if (!link.dataset.guestLabel) {
+                link.dataset.guestLabel = link.textContent.trim();
+            }
+            if (signedIn) {
+                if (/start building free|get started|start free/i.test(link.dataset.guestLabel)) {
                     link.href = 'dashboard';
                     link.textContent = 'Open dashboard';
-                } else if (!signedIn && link.dataset.guestHref) {
-                    link.href = 'register';
-                    link.textContent = link.dataset.guestLabel;
+                    link.hidden = false;
+                } else {
+                    link.hidden = true;
                 }
+            } else {
+                link.href = 'register';
+                link.textContent = link.dataset.guestLabel;
+                link.hidden = false;
             }
         });
     }
@@ -367,11 +373,16 @@
             return;
         }
         currentUser = user || null;
+        document.body.classList.toggle('is-signed-in', !!currentUser);
+        document.body.classList.toggle('is-guest', !currentUser);
         renderNavLinks();
         renderSidebarFoot();
         syncCtas();
         startAccessWatch(currentUser);
         if (!currentUser) renderAccessBanner();
+        try {
+            window.dispatchEvent(new CustomEvent('cvnova:auth-state', { detail: { signedIn: !!currentUser } }));
+        } catch (e) {}
     }
 
     // Auth pages must not show the bottom tab bar: it covers the Google/Facebook buttons on phones.
@@ -560,18 +571,33 @@
         });
     }
 
-    // -------- Sidebar drawer (mobile) --------
+    // -------- Sidebar drawer (mobile): swipe from left edge + 2s auto-close --------
+    const SB_AUTO_CLOSE_MS = 2000;
     function bindDrawer() {
         const sidebar = document.getElementById('appSidebar');
         const toggle = document.getElementById('sbToggle');
         const closeBtn = document.getElementById('sbClose');
         const backdrop = document.getElementById('sbBackdrop');
         if (!sidebar) return;
+        const isMobile = () => !!(window.matchMedia && window.matchMedia('(max-width: 960px)').matches);
+        let autoTimer = null;
+        const clearAuto = () => {
+            if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+        };
+        const scheduleAuto = () => {
+            clearAuto();
+            if (!isMobile()) return;
+            autoTimer = setTimeout(() => {
+                if (sidebar.classList.contains('open')) close();
+            }, SB_AUTO_CLOSE_MS);
+        };
         const open = () => {
             sidebar.classList.add('open');
             if (backdrop) backdrop.classList.add('open');
+            scheduleAuto();
         };
         const close = () => {
+            clearAuto();
             sidebar.classList.remove('open');
             if (backdrop) backdrop.classList.remove('open');
         };
@@ -583,7 +609,49 @@
             if (e.target.closest('[data-menu]')) open();
         });
         sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') close();
+            else if (sidebar.classList.contains('open')) scheduleAuto();
+        });
+
+        // Any touch / scroll inside the sidebar keeps it open for another 2 seconds.
+        ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'scroll', 'wheel'].forEach((ev) => {
+            sidebar.addEventListener(ev, () => {
+                if (sidebar.classList.contains('open')) scheduleAuto();
+            }, { passive: true });
+        });
+
+        // Swipe from the left edge to the right -> open. Swipe left inside -> close.
+        let swipeStart = null;
+        const edge = 28;
+        document.addEventListener('touchstart', (e) => {
+            swipeStart = null;
+            if (!isMobile() || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const onField = e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]');
+            if (!sidebar.classList.contains('open') && t.clientX <= edge && !onField) {
+                swipeStart = { x: t.clientX, y: t.clientY, mode: 'open' };
+            } else if (sidebar.classList.contains('open') && e.target && e.target.closest && e.target.closest('#appSidebar')) {
+                swipeStart = { x: t.clientX, y: t.clientY, mode: 'close' };
+                scheduleAuto();
+            }
+        }, { passive: true });
+        document.addEventListener('touchmove', (e) => {
+            if (!swipeStart || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const dx = t.clientX - swipeStart.x;
+            const dy = t.clientY - swipeStart.y;
+            if (Math.abs(dy) > Math.abs(dx) + 12) { swipeStart = null; return; }
+            if (swipeStart.mode === 'open' && dx > 42 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                swipeStart = null;
+                open();
+            } else if (swipeStart.mode === 'close' && dx < -46 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                swipeStart = null;
+                close();
+            }
+        }, { passive: true });
+        document.addEventListener('touchend', () => { swipeStart = null; }, { passive: true });
+        document.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
     }
 
     // -------- Scroll animations --------

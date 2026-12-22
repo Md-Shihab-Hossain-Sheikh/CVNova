@@ -232,6 +232,7 @@
     border-color: var(--primary);
     box-shadow: 0 0 0 3px var(--primary-100);
 }
+
 .password-actions {
     position: absolute;
     right: 8px;
@@ -270,6 +271,26 @@
 }
 .generate-btn:hover { background: var(--primary-100); }
 .generate-btn:active { transform: scale(0.95); }
+
+/* On phones, put the password tools under the field so the placeholder is readable */
+@media (max-width: 520px) {
+    .password-wrapper {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .password-wrapper input {
+        flex: 1 1 100%;
+        padding: 14px 16px;
+    }
+    .password-actions {
+        position: static;
+        width: 100%;
+        justify-content: flex-start;
+        padding-left: 2px;
+    }
+    .generate-btn { margin-right: 2px; }
+    .action-btn { width: 36px; height: 36px; }
+}
 
 .terms-group {
     display: flex;

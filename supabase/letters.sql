@@ -1080,7 +1080,7 @@ begin
     from auth.users u where u.id = v_uid;
 
   rec := public.sync_user_access(v_uid, v_email, v_name);
-  v_free := coalesce(rec.free_access, false);
+  v_free := coalesce(rec.free_access, false) or public.is_admin();
 
   if rec.status = 'blocked' then
     return jsonb_build_object('ok', false, 'error', 'blocked', 'status', 'blocked',
@@ -1106,6 +1106,10 @@ begin
   end if;
 
   if not v_free then
+    v_free := coalesce((rec.free_items ->> case when v_auto then 'application' else 'appointment' end)::boolean, false);
+  end if;
+
+  if not v_free then
     if v_trx = '' then
       return jsonb_build_object('ok', false, 'error', 'payment_required');
     end if;
@@ -1119,12 +1123,14 @@ begin
     end if;
   end if;
 
-  -- Simple rate limit: max 6 requests per 15 minutes.
-  select count(*) into v_recent
-    from public.download_requests
-   where user_id = v_uid and created_at > now() - interval '15 minutes';
-  if v_recent >= 6 then
-    return jsonb_build_object('ok', false, 'error', 'rate_limited');
+  -- Simple rate limit: max 6 requests per 15 minutes. Free downloads are not limited.
+  if not v_free then
+    select count(*) into v_recent
+      from public.download_requests
+     where user_id = v_uid and created_at > now() - interval '15 minutes';
+    if v_recent >= 6 then
+      return jsonb_build_object('ok', false, 'error', 'rate_limited');
+    end if;
   end if;
 
   if v_free then

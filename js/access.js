@@ -127,6 +127,7 @@ export async function getMyAccess({ force = false } = {}) {
     reason: data.reason || '',
     is_admin: !!data.is_admin,
     free_access: !!data.free_access,
+    free_items: (data.free_items && typeof data.free_items === 'object') ? data.free_items : {},
     pending_requests: Number(data.pending_requests) || 0,
     fetchedAt: Date.now(),
     not_setup: false,
@@ -151,9 +152,24 @@ function cachedFallback(uid, user, allowOld) {
     blocked_until: null,
     reason: '',
     is_admin: false,
+    free_access: false,
+    free_items: {},
     pending_requests: 0,
     fetchedAt: Date.now()
   };
+}
+
+/**
+ * True when this access can download the given item for free.
+ * kind: 'cv' | 'templates' | 'appointment' | 'application'
+ * free_access (all free) and admin always count as free.
+ */
+export function freeFor(access, kind = 'cv') {
+  if (!access) return false;
+  if (access.free_access || access.is_admin) return true;
+  const items = access.free_items || {};
+  if (kind === 'cv') return !!(items.cv || items.templates);
+  return !!items[kind];
 }
 
 export function clearAccessCache() {
@@ -322,6 +338,15 @@ export async function adminGrantFreeAccess(userId, free = true) {
   return data || { ok: true };
 }
 
+export async function adminSetFreeItems(userId, items = {}) {
+  const { data, error } = await supabase.rpc('admin_set_free_items', {
+    p_user_id: userId,
+    p_items: items || {}
+  });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
 export async function adminDecideRequest(id, decision, note = null) {
   const { data, error } = await supabase.rpc('admin_decide_request', {
     p_id: id,
@@ -330,4 +355,46 @@ export async function adminDecideRequest(id, decision, note = null) {
   });
   if (error) throw error;
   return data || { ok: true };
+}
+
+export async function adminRevokeRequest(id) {
+  const { data, error } = await supabase.rpc('admin_revoke_request', { p_id: id });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+export async function adminDeleteRequest(id) {
+  const { data, error } = await supabase.rpc('admin_delete_request', { p_id: id });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+export async function adminDeleteGalleryItem(id) {
+  const { data, error } = await supabase.rpc('admin_delete_gallery_item', { p_id: id });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+export async function adminListAdmins() {
+  const { data, error } = await supabase.rpc('admin_list_admins');
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+export async function adminAddAdmin(email) {
+  const { data, error } = await supabase.rpc('admin_add_admin', { p_email: email });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+export async function adminRemoveAdmin(email) {
+  const { data, error } = await supabase.rpc('admin_remove_admin', { p_email: email });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+export async function adminListLogs(limit = 200) {
+  const { data, error } = await supabase.rpc('admin_list_logs', { p_limit: limit });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
 }

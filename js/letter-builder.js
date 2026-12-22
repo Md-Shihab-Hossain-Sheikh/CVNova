@@ -303,6 +303,7 @@ function init() {
       priceLabel: isApp ? 'Application letter (fixed price)' : 'Appointment letter template price',
       skipChoose: true,
       autoApprove: isApp,
+      category: isApp ? 'application' : 'appointment',
       requestFn: requestLetterDownload,
       onApproved: async (token) => {
         const ok = await exportLetterPdf(template, data, { token });

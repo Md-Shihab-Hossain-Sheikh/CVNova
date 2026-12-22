@@ -233,10 +233,20 @@
         `;
         document.body.appendChild(bar);
         let visible = false;
+        let signedIn = document.body.classList.contains('is-signed-in');
+        const hideBar = () => {
+            visible = false;
+            bar.classList.remove('show');
+            document.body.classList.remove('sticky-cta-visible');
+        };
         window.addEventListener('scroll', () => {
-            const show = window.scrollY > 700 && window.scrollY < (document.body.scrollHeight - 1200);
+            const show = !signedIn && window.scrollY > 700 && window.scrollY < (document.body.scrollHeight - 1200);
             if (show !== visible) { visible = show; bar.classList.toggle('show', show); document.body.classList.toggle('sticky-cta-visible', show); }
         }, { passive: true });
+        window.addEventListener('cvnova:auth-state', (e) => {
+            signedIn = !!(e.detail && e.detail.signedIn);
+            if (signedIn) hideBar();
+        });
     }
 
     // -------- Parallax --------

@@ -6,7 +6,7 @@
 
 import { supabase } from './supabaseClient.js';
 import {
-  getMyAccess, requestDownload, getDownloadStatus, completeDownload, formatDateTime
+  getMyAccess, freeFor, requestDownload, getDownloadStatus, completeDownload, formatDateTime
 } from './access.js';
 import { BKASH_NUMBER_FULL, FACEBOOK_URL, SERVICE_CHARGE, taka } from './pricing.js';
 
@@ -427,7 +427,7 @@ function startPolling(id) {
  *   onFree runs for the free watermarked download; onApproved(token) runs for the
  *   paid clean download and receives the server-issued one-time token.
  */
-export async function gatedDownload({ resumeName, templateName, templateId, design, quote, onApproved, onFree, skipChoose = false, autoApprove = false, requestFn = null, priceLabel = '' } = {}) {
+export async function gatedDownload({ resumeName, templateName, templateId, design, quote, onApproved, onFree, skipChoose = false, autoApprove = false, requestFn = null, priceLabel = '', category = 'cv' } = {}) {
   if (busy) return;
   busy = true;
   active = {
@@ -444,7 +444,8 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
     skipChoose: !!skipChoose,
     autoApprove: !!autoApprove,
     requestFn: typeof requestFn === 'function' ? requestFn : null,
-    priceLabel: priceLabel || ''
+    priceLabel: priceLabel || '',
+    category: category || 'cv'
   };
 
   ensureOverlay().hidden = false;
@@ -472,7 +473,7 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
       return;
     }
   }
-  if (active) active.freeAccess = !!(access && access.free_access);
+  if (active) active.freeAccess = freeFor(access, active.category);
 
   // Paid-only products (appointment / application letters): no free option.
   if (active.skipChoose) {
@@ -486,6 +487,13 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
       return;
     }
     showGate('pay', { name: active.resumeName });
+    return;
+  }
+
+  // Admin gave this user free access to CV / paid templates: open the clean
+  // PDF right away, no payment and no admin approval.
+  if (active.freeAccess && session) {
+    await startFreePaidDownload();
     return;
   }
 

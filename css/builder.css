@@ -1055,11 +1055,13 @@
   .resume-name-input { width: auto; max-width: none; flex: 1 1 auto; min-width: 0; }
   .btb-save { flex: 0 0 auto; }
   .save-status { display: none; }
-  /* Actions wrap onto extra rows so no button label is cut off at the right edge. */
+  /* Actions sit in one swipeable strip so the topbar stays 3 rows tall on phones. */
   .builder-topbar .btb-actions {
-    width: 100%; flex-wrap: wrap; justify-content: flex-start;
-    gap: 6px;
+    width: 100%; flex-wrap: nowrap; justify-content: flex-start;
+    gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 2px;
   }
+  .builder-topbar .btb-actions::-webkit-scrollbar { display: none; }
   .builder-topbar .btb-actions > * { flex: 0 0 auto; max-width: 100%; }
   .builder-topbar .btb-actions .btn { white-space: nowrap; }
   /* My resumes dropdown becomes a bottom sheet so it never clips at the screen edge. */

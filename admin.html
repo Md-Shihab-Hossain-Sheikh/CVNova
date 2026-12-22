@@ -118,12 +118,19 @@
             <button type="button" class="admin-tab" id="tabBtnGallery" data-tab="gallery" role="tab" aria-selected="false" aria-controls="tabGallery">
                 🖼️ CV Gallery <span class="admin-badge muted" id="galleryTabBadge">0</span>
             </button>
+            <button type="button" class="admin-tab" id="tabBtnAdmins" data-tab="admins" role="tab" aria-selected="false" aria-controls="tabAdmins">
+                🛡️ Admins <span class="admin-badge muted" id="adminTabBadge">0</span>
+            </button>
+            <button type="button" class="admin-tab" id="tabBtnLogs" data-tab="logs" role="tab" aria-selected="false" aria-controls="tabLogs">
+                🕘 Activity logs <span class="admin-badge muted" id="logTabBadge">0</span>
+            </button>
         </div>
 
         <!-- Requests -->
         <section class="app-card admin-panel-card" id="tabRequests" role="tabpanel" aria-labelledby="tabBtnRequests">
             <div class="admin-toolbar">
                 <h2>Download requests</h2>
+                <input type="search" id="reqSearch" placeholder="Search email, name or resume" aria-label="Search download requests" autocomplete="off" />
                 <div class="admin-filters" id="reqFilters" role="group" aria-label="Filter requests">
                     <button type="button" data-filter="pending" class="active">Pending</button>
                     <button type="button" data-filter="approved">Approved</button>
@@ -142,14 +149,21 @@
                 <input type="search" id="userSearch" placeholder="Search by name or email" aria-label="Search users" autocomplete="off" />
             </div>
             <div class="admin-free-control" style="margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <input type="text" id="freeAccessUserId" placeholder="Enter any user ID (UUID)" aria-label="User ID" autocomplete="off" style="flex:1;min-width:220px;" />
-                <button type="button" class="btn btn-primary btn-sm" id="freeAccessGrantBtn">Grant free access</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRevokeBtn">Revoke free</button>
+                <input type="text" id="freeAccessUserId" placeholder="Enter user ID (UUID) or email" aria-label="User ID or email" autocomplete="off" style="flex:1;min-width:220px;" />
+                <button type="button" class="btn btn-primary btn-sm" id="freeAccessGrantBtn">Grant selected free</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRevokeBtn">Revoke all free</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="freeAccessActivateBtn">Set active</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRestrictBtn">Restrict</button>
                 <button type="button" class="btn btn-secondary btn-sm admin-block-btn" id="freeAccessBlockBtn">Block 24h</button>
             </div>
-            <p class="admin-help"><strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal.</p>
+            <div class="admin-free-items" id="freeAccessItems" style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px;font-size:0.86rem;">
+                <strong>Free items:</strong>
+                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="cv" checked /> CV (clean PDF)</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="templates" checked /> Paid templates</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="appointment" checked /> Appointment letter</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="application" checked /> Application letter</label>
+            </div>
+            <p class="admin-help"><strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal. Enter a user ID above and tick the items to give free — no bKash payment and no approval for that user. The admin account always uses every CV and letter free.</p>
             <div class="admin-list" id="userList" aria-live="polite"></div>
         </section>
 
@@ -179,8 +193,30 @@
                 <h2>CV Gallery</h2>
                 <input type="search" id="gallerySearch" placeholder="Search serial, name, email, phone or template" aria-label="Search gallery CVs" autocomplete="off" />
             </div>
-            <p class="admin-help">Every CV created on the site is saved here by serial number — name, contact, photo and full CV details. This includes CVs made by visitors who did not sign in (Guest). Editing the same CV updates its row instead of adding a new one. Each browser keeps at most 5 CVs, so the gallery cannot be flooded. Tap <strong>View details</strong> to see everything.</p>
+            <p class="admin-help">Every CV created on the site is saved here by serial number — name, contact, photo and full CV details. This includes CVs made by visitors who did not sign in (Guest). Editing the same CV updates its row instead of adding a new one. Each browser keeps at most 5 CVs, so the gallery cannot be flooded. Tap <strong>View details</strong> to see everything, or <strong>Delete CV</strong> to remove one.</p>
             <div class="admin-list" id="galleryList" aria-live="polite"></div>
+        </section>
+
+        <!-- Admins -->
+        <section class="app-card admin-panel-card" id="tabAdmins" role="tabpanel" aria-labelledby="tabBtnAdmins" hidden>
+            <div class="admin-toolbar">
+                <h2>Admins</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <input type="email" id="adminEmailInput" placeholder="Add admin by email" aria-label="Admin email" autocomplete="off" inputmode="email" />
+                    <button type="button" class="btn btn-primary btn-sm" id="adminAddBtn">Add admin</button>
+                </div>
+            </div>
+            <p class="admin-help">Every email in this list can open this admin panel and use every CV and letter free. Owner emails are always admin and cannot be removed. An added admin can be removed with <strong>Remove</strong>.</p>
+            <div class="admin-list" id="adminList" aria-live="polite"></div>
+        </section>
+
+        <!-- Activity logs -->
+        <section class="app-card admin-panel-card" id="tabLogs" role="tabpanel" aria-labelledby="tabBtnLogs" hidden>
+            <div class="admin-toolbar">
+                <h2>Activity logs</h2>
+            </div>
+            <p class="admin-help">Recent admin actions: access changes, free access grants, request decisions, gallery deletes and admin list changes. Passwords are never stored here.</p>
+            <div class="admin-list" id="logList" aria-live="polite"></div>
         </section>
     </div>
 </main>
@@ -225,6 +261,9 @@
             <button type="button" class="btn btn-ghost btn-sm" id="galleryModalClose" aria-label="Close">✕</button>
         </div>
         <div id="galleryModalBody"></div>
+        <div class="gm-foot" style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-secondary btn-sm admin-reject" id="galleryModalDelete">🗑 Delete CV</button>
+        </div>
     </div>
 </div>
 
