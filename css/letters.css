@@ -1,0 +1,520 @@
+/* ============================================================
+   CVNova — Letters (appointment letters + application letters)
+   Letter paper styles + catalog + preview + builder helpers.
+   The .lt-doc paper is ALWAYS white with dark text, in both themes,
+   and inside the PDF print frame.
+   ============================================================ */
+
+/* ---------- A4 letter paper ---------- */
+.lt-doc {
+  --lt-accent: #0f2a4a;
+  --lt-font: 'Inter', Arial, sans-serif;
+  --lt-lh: 1.55;
+  width: 210mm;
+  min-height: 297mm;
+  box-sizing: border-box;
+  padding: 15mm 17mm 14mm;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: var(--lt-font);
+  font-size: 10.3pt;
+  line-height: 1.55;
+  position: relative;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.lt-doc p { margin: 0 0 3.2mm; text-align: justify; }
+.lt-doc b, .lt-doc strong { font-weight: 700; }
+.lt-doc .lt-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  flex-wrap: wrap;
+  font-size: 9.6pt;
+  margin: 4.5mm 0 4mm;
+}
+.lt-doc .lt-to { margin: 0 0 4.2mm; line-height: 1.5; }
+.lt-doc .lt-lbl {
+  display: block;
+  font-size: 7.8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  margin-bottom: 0.8mm;
+  font-weight: 700;
+}
+.lt-doc .lt-subject { margin: 0 0 4.2mm; font-size: 10.9pt; line-height: 1.45; }
+.lt-doc .lt-yours { margin: 2.5mm 0 1.5mm !important; text-align: left !important; }
+.lt-doc .lt-sign { font-size: 9.8pt; line-height: 1.55; }
+.lt-doc .lt-sign-line { width: 55mm; max-width: 70%; border-bottom: 0.35mm solid #111827; margin-bottom: 1.5mm; height: 11mm; }
+
+/* ---------- Appointment letter: shared body ---------- */
+.lt-kind-appointment .lt-subject {
+  border-left: 1.2mm solid var(--lt-accent);
+  background: #f8fafc;
+  padding: 2mm 3.5mm;
+}
+.lt-kind-appointment .lt-subject b { color: var(--lt-accent); }
+.lt-kind-appointment .lt-terms-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1mm 0 4.5mm;
+  font-size: 9.7pt;
+}
+.lt-kind-appointment .lt-terms-table th,
+.lt-kind-appointment .lt-terms-table td {
+  border: 0.3mm solid #d1d5db;
+  padding: 1.6mm 3mm;
+  text-align: left;
+  vertical-align: top;
+}
+.lt-kind-appointment .lt-terms-table th {
+  width: 34%;
+  font-weight: 700;
+  color: var(--lt-accent);
+  background: #f3f4f6;
+}
+.lt-kind-appointment .lt-terms-intro { margin-top: 1mm; }
+.lt-kind-appointment .lt-terms-list {
+  margin: 0 0 4.2mm 5.5mm;
+  padding: 0;
+  font-size: 9.9pt;
+}
+.lt-kind-appointment .lt-terms-list li { margin-bottom: 1.8mm; line-height: 1.5; text-align: justify; }
+.lt-kind-appointment .lt-ack {
+  margin-top: 7mm;
+  border: 0.35mm dashed #9ca3af;
+  padding: 4mm 4.5mm;
+  font-size: 9.3pt;
+}
+.lt-kind-appointment .lt-ack-title { font-weight: 800; margin-bottom: 1.5mm; color: var(--lt-accent); }
+.lt-kind-appointment .lt-ack p { margin-bottom: 3mm; text-align: left; }
+.lt-kind-appointment .lt-ack-row { display: flex; justify-content: space-between; gap: 6mm; flex-wrap: wrap; }
+.lt-kind-appointment .lt-copy {
+  margin-top: 5mm;
+  padding-top: 2.5mm;
+  border-top: 0.3mm solid #d1d5db;
+  font-size: 8.8pt;
+  color: #374151;
+}
+
+/* ---------- Appointment letter: company letterheads ---------- */
+.lt-doc .lt-head { margin-bottom: 5.5mm; position: relative; }
+.lt-doc .lt-logo-mark {
+  width: 14mm;
+  height: 14mm;
+  border-radius: 2mm;
+  background: var(--lt-accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 11pt;
+  line-height: 1;
+  flex: none;
+}
+.lt-doc .lt-co-name { font-size: 17pt; font-weight: 800; line-height: 1.15; color: var(--lt-accent); }
+.lt-doc .lt-co-addr { font-size: 8.4pt; color: #4b5563; margin-top: 1mm; line-height: 1.4; }
+.lt-doc .lt-contact { display: flex; flex-direction: column; gap: 0.6mm; font-size: 8.2pt; color: #4b5563; line-height: 1.4; }
+
+/* 1. Top colour band (full bleed) */
+.lt-style-band .lt-head-band {
+  background: var(--lt-accent);
+  color: #ffffff;
+  margin: -15mm -17mm 5.5mm;
+  padding: 6mm 17mm 4.5mm;
+}
+.lt-style-band .lt-band-main { display: flex; align-items: center; gap: 5mm; }
+.lt-style-band .lt-logo-mark {
+  border: 1mm solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  border-radius: 2.5mm;
+}
+.lt-style-band .lt-co-name { color: #ffffff; font-size: 17.5pt; letter-spacing: 0.02em; }
+.lt-style-band .lt-co-addr { color: rgba(255, 255, 255, 0.9); }
+.lt-style-band .lt-band-contact {
+  margin-top: 3.5mm;
+  padding-top: 2.5mm;
+  border-top: 0.4mm solid rgba(255, 255, 255, 0.38);
+  font-size: 8.2pt;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* 2. Classic centred letterhead */
+.lt-style-classic .lt-head-classic {
+  text-align: center;
+  padding-bottom: 4.5mm;
+  border-bottom: 1.2mm double var(--lt-accent);
+}
+.lt-style-classic .lt-crest-ring {
+  width: 15mm;
+  height: 15mm;
+  border: 0.9mm solid var(--lt-accent);
+  border-radius: 50%;
+  margin: 0 auto 2.5mm;
+  display: grid;
+  place-items: center;
+  color: var(--lt-accent);
+  font-weight: 800;
+  font-size: 10pt;
+}
+.lt-style-classic .lt-co-name { font-size: 19pt; letter-spacing: 0.03em; }
+.lt-style-classic .lt-co-addr { margin-top: 1.6mm; }
+.lt-style-classic .lt-co-contact { font-size: 8.2pt; color: #4b5563; margin-top: 1mm; }
+
+/* 3. Split letterhead */
+.lt-style-split .lt-head-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+  padding-bottom: 4mm;
+  border-bottom: 1mm solid var(--lt-accent);
+}
+.lt-style-split .lt-split-left { min-width: 0; }
+.lt-style-split .lt-co-name { font-size: 17pt; }
+.lt-style-split .lt-split-right { text-align: right; flex: none; }
+.lt-style-split .lt-contact { align-items: flex-end; }
+
+/* 4. Boxed letterhead */
+.lt-style-boxed .lt-head-boxed {
+  display: flex;
+  border: 0.5mm solid var(--lt-accent);
+  align-items: stretch;
+}
+.lt-style-boxed .lt-box-cell { padding: 3.5mm 4mm; display: flex; flex-direction: column; justify-content: center; }
+.lt-style-boxed .lt-box-logo {
+  background: var(--lt-accent);
+  width: 22mm;
+  flex: none;
+  align-items: center;
+}
+.lt-style-boxed .lt-box-logo .lt-logo-mark { background: transparent; border: 0.9mm solid rgba(255, 255, 255, 0.85); width: 13mm; height: 13mm; }
+.lt-style-boxed .lt-box-co { flex: 1; min-width: 0; }
+.lt-style-boxed .lt-co-name { font-size: 16pt; }
+.lt-style-boxed .lt-box-contact { width: 58mm; flex: none; border-left: 0.4mm solid var(--lt-accent); }
+.lt-style-boxed .lt-box-contact .lt-contact { font-size: 7.9pt; }
+
+/* 5. Left capability bar */
+.lt-style-leftbar { padding-left: 23mm; }
+.lt-style-leftbar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5.5mm;
+  background: var(--lt-accent);
+}
+.lt-style-leftbar .lt-head-leftbar {
+  display: flex;
+  align-items: center;
+  gap: 4.5mm;
+  padding-bottom: 4mm;
+  border-bottom: 0.6mm solid var(--lt-accent);
+}
+.lt-style-leftbar .lt-co { flex: 1; min-width: 0; }
+.lt-style-leftbar .lt-head-leftbar > .lt-contact { text-align: right; flex: none; align-items: flex-end; }
+.lt-style-leftbar .lt-co-name { font-size: 16.5pt; }
+
+/* 6. Crest letterhead */
+.lt-style-crest .lt-head-crest {
+  text-align: center;
+  padding-bottom: 4.5mm;
+  border-bottom: 1.2mm double var(--lt-accent);
+}
+.lt-style-crest .lt-crest-mark {
+  width: 16mm;
+  height: 16mm;
+  border-radius: 50%;
+  background: var(--lt-accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 2.5mm;
+  font-weight: 800;
+  font-size: 11pt;
+}
+.lt-style-crest .lt-co-name { font-size: 18pt; letter-spacing: 0.06em; text-transform: uppercase; }
+.lt-style-crest .lt-co-addr { margin-top: 1.5mm; }
+.lt-style-crest .lt-co-contact { font-size: 8.2pt; color: #4b5563; margin-top: 1mm; }
+
+/* 7. Modern letterhead */
+.lt-style-modern .lt-head-modern {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6mm;
+  padding-bottom: 4mm;
+  border-bottom: 1.2mm solid var(--lt-accent);
+}
+.lt-style-modern .lt-modern-left { display: flex; align-items: center; gap: 4mm; min-width: 0; }
+.lt-style-modern .lt-logo-round { border-radius: 50%; }
+.lt-style-modern .lt-co-name { font-size: 17pt; color: #0f172a; }
+.lt-style-modern .lt-head-modern > .lt-contact { text-align: right; flex: none; align-items: flex-end; }
+
+/* 8. Executive letterhead */
+.lt-style-executive .lt-head-executive {
+  border-top: 1mm solid var(--lt-accent);
+  padding-top: 2.5mm;
+}
+.lt-style-executive .lt-exec-top {
+  text-align: right;
+  font-size: 8pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b7280;
+  margin-bottom: 2mm;
+}
+.lt-style-executive .lt-exec-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+  padding: 2.5mm 0 4mm;
+  border-bottom: 0.3mm solid var(--lt-accent);
+}
+.lt-style-executive .lt-co-name { font-size: 18pt; }
+.lt-style-executive .lt-exec-main > .lt-contact { text-align: right; flex: none; align-items: flex-end; }
+
+/* 9. Monogram letterhead */
+.lt-style-monogram .lt-head-monogram {
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  padding-bottom: 4mm;
+  border-bottom: 0.8mm solid var(--lt-accent);
+}
+.lt-style-monogram .lt-mono-box {
+  width: 22mm;
+  height: 22mm;
+  border: 1mm solid var(--lt-accent);
+  color: var(--lt-accent);
+  display: grid;
+  place-items: center;
+  font-size: 16pt;
+  font-weight: 800;
+  flex: none;
+  line-height: 1;
+}
+.lt-style-monogram .lt-co-name { font-size: 18pt; }
+.lt-style-monogram .lt-co-contact { font-size: 8.2pt; color: #4b5563; margin-top: 1mm; }
+
+/* 10. Minimal corporate letterhead */
+.lt-style-minimal .lt-head-minimal {
+  display: flex;
+  align-items: flex-start;
+  gap: 3.5mm;
+  padding-bottom: 4mm;
+  border-bottom: 0.3mm solid #cbd5e1;
+}
+.lt-style-minimal .lt-minimal-mark { width: 4mm; height: 4mm; background: var(--lt-accent); margin-top: 1.8mm; flex: none; }
+.lt-style-minimal .lt-minimal-co { flex: 1; min-width: 0; }
+.lt-style-minimal .lt-co-name { font-size: 15.5pt; letter-spacing: 0.08em; text-transform: uppercase; }
+.lt-style-minimal .lt-head-minimal > .lt-contact { text-align: right; flex: none; align-items: flex-end; }
+
+/* ---------- Application letter: plain black & white, no colour ---------- */
+.lt-kind-application {
+  color: #111111;
+  background: #ffffff;
+  padding: 17mm 18mm 16mm;
+}
+.lt-kind-application p { line-height: var(--lt-lh, 1.55); margin-bottom: 3.4mm; }
+.lt-kind-application .lt-lbl { color: #111111; }
+.lt-kind-application .lt-app-head {
+  margin-bottom: 5mm;
+  line-height: 1.5;
+  font-size: 9.8pt;
+}
+.lt-kind-application .lt-app-name { font-size: 13pt; font-weight: 800; margin-bottom: 1mm; }
+.lt-kind-application .lt-app-date { justify-content: flex-end; margin: 0 0 4mm; }
+.lt-kind-application .lt-to { margin-bottom: 4.5mm; }
+.lt-kind-application .lt-subject { margin: 0 0 4.5mm; font-size: 10.6pt; }
+.lt-kind-application .lt-yours { margin-top: 4mm !important; }
+.lt-kind-application .lt-app-sign { margin-top: 1mm; font-size: 10.2pt; }
+.lt-kind-application .lt-enclosure { margin-top: 6mm; font-size: 9.3pt; line-height: 1.5; }
+
+.lt-style-plain-formal { padding: 18mm 19mm 16mm; }
+.lt-style-plain-simple { padding: 16mm 18mm 15mm; }
+.lt-style-plain-standard { padding: 16mm 17mm 15mm; }
+.lt-style-plain-standard .lt-app-subject { text-decoration: underline; text-underline-offset: 2px; }
+.lt-style-plain-clean { padding: 15mm 16mm 14mm; }
+.lt-style-plain-clean .lt-app-head { border-bottom: 0.35mm solid #111111; padding-bottom: 3mm; }
+.lt-style-plain-compact { padding: 13mm 15mm 13mm; font-size: 9.7pt; }
+.lt-style-plain-compact .lt-app-head { margin-bottom: 4mm; }
+
+/* ============================================================
+   CATALOG PAGE (letters.html) — reuses template page classes
+   ============================================================ */
+.lt-price-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.lt-price-box {
+  flex: 1 1 280px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.lt-price-box strong { display: block; font-size: 0.95rem; margin-bottom: 2px; color: var(--text-main); }
+.lt-price-box span { color: var(--text-muted); }
+.lt-price-box.corporate { border-left: 4px solid #0f2a4a; }
+.lt-price-box.plain { border-left: 4px solid #111111; }
+
+.lt-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  background: #e8edf3;
+  border-bottom: 1px solid var(--border);
+}
+.lt-thumb-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210mm;
+  transform-origin: top left;
+  transform: scale(0.3);
+  pointer-events: none;
+  user-select: none;
+}
+.lt-thumb-inner .lt-doc { box-shadow: none; min-height: 297mm; }
+.lt-thumb-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f2a4a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+.lt-thumb-badge.plain { color: #111111; }
+.lt-card-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+.lt-card-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2, #f1f5f9);
+  color: var(--text-muted);
+}
+.lt-card-badge.bn { background: rgba(16, 185, 129, 0.14); color: #047857; }
+.lt-card-badge.appointment { background: rgba(15, 42, 74, 0.12); color: #0f2a4a; }
+.lt-card-badge.application { background: rgba(17, 17, 17, 0.1); color: #111111; }
+[data-theme="dark"] .lt-card-badge.appointment { color: #c7d2fe; background: rgba(99, 102, 241, 0.2); }
+[data-theme="dark"] .lt-card-badge.application { color: #e2e8f0; background: rgba(148, 163, 184, 0.2); }
+.template-card:hover .lt-thumb-inner { filter: brightness(1.01); }
+
+/* Large letter preview modal */
+.lt-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(2, 6, 23, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.lt-modal-overlay[hidden] { display: none; }
+.lt-modal-panel {
+  width: min(900px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  color: var(--text-main, #0f172a);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 30px 70px rgba(2, 6, 23, 0.45);
+}
+.lt-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.lt-modal-head h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+.lt-modal-head p { margin: 3px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+.lt-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
+.lt-paper-scroll { background: #e8edf3; border-radius: 12px; padding: 14px; overflow: auto; }
+.lt-paper-scroll .lt-scale-wrap { margin: 0 auto; position: relative; }
+.lt-paper-scroll .lt-doc { box-shadow: 0 12px 34px rgba(15, 23, 42, 0.22); transform-origin: top left; border-radius: 0; }
+
+/* ============================================================
+   LETTER BUILDER (letter-builder.html) — uses css/builder.css
+   ============================================================ */
+.lt-build-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--primary-50, #eef2ff);
+  color: var(--primary-700, #4338ca);
+  white-space: nowrap;
+}
+.lt-build-badge.plain { background: #f3f4f6; color: #111111; }
+.lt-preview-frame { min-width: 0; width: 100%; }
+.lt-preview-stage {
+  position: relative;
+  width: 210mm;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+}
+.lt-preview-stage .lt-doc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210mm;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  transform-origin: top left;
+  border-radius: 0;
+  margin: 0;
+}
+/* Letter builder reuses builder.css: never let the 210mm paper widen the grid. */
+.page-letter-builder .builder-layout { min-width: 0; }
+.page-letter-builder .builder-form,
+.page-letter-builder .builder-preview-wrap { min-width: 0; }
+.lt-form-note {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+.lt-form-note b { color: var(--text-main); }
+.lt-builder-download-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.lt-preview-frame {
+  width: 100%;
+  display: grid;
+  place-items: start center;
+}
+.lt-builder-error {
+  margin: 30px auto;
+  max-width: 520px;
+  text-align: center;
+  padding: 26px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+@media (max-width: 720px) {
+  .lt-modal-panel { padding: 14px; border-radius: 14px; }
+  .lt-thumb-badge { font-size: 0.55rem; padding: 3px 7px; }
+}

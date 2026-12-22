@@ -83,7 +83,7 @@ ${useWatermark ? watermarkHtml() : ''}
 </html>`;
 }
 
-function openPrintFrame(html) {
+export function openPrintFrame(html) {
   return new Promise((resolve) => {
     const old = document.getElementById('cvnovaPrintFrame');
     if (old) old.remove();

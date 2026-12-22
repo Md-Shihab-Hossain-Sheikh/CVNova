@@ -188,6 +188,30 @@ export async function requestDownload(resumeName, templateName, payment = {}) {
   }
 }
 
+/**
+ * Paid download request for an appointment letter or application letter.
+ * The server decides the price from the letter template: appointment letters
+ * need admin approval; application letters (৳20) are approved right away.
+ */
+export async function requestLetterDownload(resumeName, templateName, payment = {}) {
+  try {
+    const { data, error } = await supabase.rpc('request_letter_download', {
+      p_resume_name: resumeName || 'Letter',
+      p_template_name: templateName || '',
+      p_template_id: payment.templateId || null,
+      p_bkash_trx: payment.trx || null,
+      p_bkash_from: payment.from || null
+    });
+    if (error) {
+      if (isMissingFunction(error)) return { ok: false, error: 'unavailable' };
+      return { ok: false, error: 'network', message: error.message || '' };
+    }
+    return data && typeof data === 'object' ? data : { ok: false, error: 'network' };
+  } catch (err) {
+    return { ok: false, error: 'network', message: (err && err.message) || '' };
+  }
+}
+
 /** Poll one of the caller's own requests. Returns null on error / not found. */
 export async function getDownloadStatus(id) {
   if (!id) return null;

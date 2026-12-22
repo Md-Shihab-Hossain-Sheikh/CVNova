@@ -60,6 +60,7 @@
             links: [
                 { href: 'dashboard', page: 'dashboard', label: 'Dashboard', icon: '📊' },
                 { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
+                { href: 'letters', page: 'letters', label: 'Letters & Applications', icon: '📝' },
                 { href: 'builder', page: 'builder', label: 'Resume Builder', icon: '✏️' }
             ]
         },
@@ -78,6 +79,7 @@
             links: [
                 { href: './', page: 'index', label: 'Home', icon: '🏠' },
                 { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
+                { href: 'letters', page: 'letters', label: 'Letters', icon: '📝' },
                 { href: 'builder', page: 'builder', label: 'Builder', icon: '✏️' },
                 { href: 'pricing', page: 'pricing', label: 'Pricing', icon: '💳' }
             ]
@@ -476,6 +478,7 @@
                         <ul>
                             <li><a href="features">Features</a></li>
                             <li><a href="templates">Templates</a></li>
+                            <li><a href="letters">Letters &amp; Applications</a></li>
                             <li><a href="companies">Companies</a></li>
                         </ul>
                     </div>

@@ -142,7 +142,8 @@ function renderRequests() {
       const bits = [];
       if (r.status === 'approved') bits.push(r.used_at ? 'Downloaded ' + formatDateTime(r.used_at) : 'Not downloaded yet');
       if (r.decided_at) bits.push((r.status === 'approved' ? 'Accepted ' : 'Rejected ') + formatDateTime(r.decided_at));
-      if (r.decided_by) bits.push('by ' + r.decided_by);
+      if (r.decided_by === 'auto') bits.push('auto-approved (no admin approval needed)');
+      else if (r.decided_by) bits.push('by ' + r.decided_by);
       actions = `<div class="admin-decision">${esc(bits.join(' · '))}</div>`;
     }
 

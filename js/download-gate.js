@@ -83,8 +83,11 @@ function showGate(state, opts = {}) {
     html = `${iconBox('loading')}<h2 id="dlGateTitle">Sending request…</h2>
       <p class="dl-gate-text">Contacting the admin panel.</p>`;
   } else if (state === 'signin') {
+    const auto = !!(active && active.autoApprove);
     html = `${iconBox('signin')}<h2 id="dlGateTitle">Sign in for a paid download</h2>
-      <p class="dl-gate-text">Paid downloads (no watermark, admin approved) are linked to your account. Sign in, then click <strong>Download PDF</strong> again. Free download with a watermark works without sign in.</p>
+      <p class="dl-gate-text">${auto
+        ? 'Paid downloads are linked to your account so the PDF opens safely. Sign in, then click <strong>Download PDF</strong> again.'
+        : 'Paid downloads (no watermark, admin approved) are linked to your account. Sign in, then click <strong>Download PDF</strong> again. Free download with a watermark works without sign in.'}</p>
       <div class="dl-gate-actions">
         <a class="btn btn-primary btn-sm" href="login">Sign in</a>
         <button type="button" class="btn btn-ghost btn-sm" data-gate-close>Close</button>
@@ -132,8 +135,8 @@ function showGate(state, opts = {}) {
       <p class="dl-gate-text" style="text-align:center;">Resume: <strong>“${esc(q.name)}”</strong></p>
       <div class="dl-pay-box">
         <div class="dl-pay-rows">
-          <div class="dl-pay-row"><span>Template / design price</span><span>${taka(q.price)}</span></div>
-          <div class="dl-pay-row"><span>Service charge</span><span>${taka(q.service)}</span></div>
+          <div class="dl-pay-row"><span>${esc((active && active.priceLabel) || 'Template / design price')}</span><span>${taka(q.price)}</span></div>
+          ${q.service ? `<div class="dl-pay-row"><span>Service charge</span><span>${taka(q.service)}</span></div>` : ''}
           <div class="dl-pay-row total"><span>Total to send</span><span>${taka(q.total)}</span></div>
         </div>
       </div>
@@ -141,7 +144,7 @@ function showGate(state, opts = {}) {
         <li>Open bKash → <strong>Send Money</strong>.</li>
         <li>Send <strong>${taka(q.total)}</strong> to <span class="dl-pay-number">${esc(BKASH_NUMBER_FULL)}</span></li>
         <li>Copy the <strong>TrxID</strong> from bKash and enter it below.</li>
-        <li>The admin checks the payment and approves. Your PDF opens by itself.</li>
+        <li>${active && active.autoApprove ? 'Submit the TrxID. Your PDF opens right away — no admin approval is needed.' : 'The admin checks the payment and approves. Your PDF opens by itself.'}</li>
       </ol>
       <form id="bkashPayForm" novalidate>
         <label class="dl-pay-field">bKash TrxID
@@ -251,7 +254,8 @@ function bindPayForm(host) {
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Checking TrxID…';
-    const res = await requestDownload(active.resumeName, active.templateName, {
+    const reqFn = typeof active.requestFn === 'function' ? active.requestFn : requestDownload;
+    const res = await reqFn(active.resumeName, active.templateName, {
       templateId: active.templateId, design: active.design, trx, from
     });
 
@@ -396,7 +400,7 @@ function startPolling(id) {
  *   onFree runs for the free watermarked download; onApproved(token) runs for the
  *   paid clean download and receives the server-issued one-time token.
  */
-export async function gatedDownload({ resumeName, templateName, templateId, design, quote, onApproved, onFree } = {}) {
+export async function gatedDownload({ resumeName, templateName, templateId, design, quote, onApproved, onFree, skipChoose = false, autoApprove = false, requestFn = null, priceLabel = '' } = {}) {
   if (busy) return;
   busy = true;
   active = {
@@ -409,7 +413,11 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
     price: quote ? quote.price : 0,
     service: quote ? quote.service : SERVICE_CHARGE,
     onApproved,
-    onFree
+    onFree,
+    skipChoose: !!skipChoose,
+    autoApprove: !!autoApprove,
+    requestFn: typeof requestFn === 'function' ? requestFn : null,
+    priceLabel: priceLabel || ''
   };
 
   ensureOverlay().hidden = false;
@@ -435,6 +443,17 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
       showGate('restricted', { access });
       return;
     }
+  }
+
+  // Paid-only products (appointment / application letters): no free option.
+  if (active.skipChoose) {
+    if (!session) {
+      busy = false;
+      showGate('signin');
+      return;
+    }
+    showGate('pay', { name: active.resumeName });
+    return;
   }
 
   showGate('choose', { name: active.resumeName });

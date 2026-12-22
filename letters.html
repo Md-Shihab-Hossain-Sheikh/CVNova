@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+<title>Appointment &amp; Application Letters — CVNova</title>
+<meta name="description" content="500 appointment letters for big-company letterheads and 500 plain black & white application letters for Bangladesh standard jobs. English + বাংলা. Application letter ৳20; appointment letters from ৳115." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Lora:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/fonts.css" />
+<link rel="stylesheet" href="css/letters.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CVNova" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+</head>
+<body>
+
+<section class="page-header">
+    <div class="container">
+        <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Letters</span></nav>
+        <span class="eyebrow">500 appointment letters + 500 application letters · English + বাংলা · Bangladesh standard jobs</span>
+        <h1 class="mt-4">Appointment &amp; <span class="gradient-text">Application Letters</span></h1>
+        <p>Pick a letter, fill your details with a live A4 preview, and download a clean PDF. Appointment letters look like big-company letterheads and need admin approval. Application letters are plain black &amp; white and cost only ৳20 — no admin approval needed.</p>
+    </div>
+</section>
+
+<section class="section section-sm">
+    <div class="container">
+        <div class="tpl-searchbar" role="search">
+            <span class="tpl-search-ico" aria-hidden="true">🔍</span>
+            <input type="search" id="letterSearch" placeholder="Search job, e.g. Software Engineer, Accountant, Nurse…" aria-label="Search letters by job title or template name" autocomplete="off" spellcheck="false" />
+            <button type="button" class="tpl-search-clear" id="letterSearchClear" hidden aria-label="Clear search">×</button>
+        </div>
+
+        <div class="lt-price-banner">
+            <div class="lt-price-box corporate">
+                <strong>📄 Appointment Letters — 500 templates</strong>
+                <span>Big-company letterhead styles for Bangladesh standard jobs. Each template has its own price (৳115–৳235) + ৳5 service. Pay by bKash and the admin approves the clean PDF.</span>
+            </div>
+            <div class="lt-price-box plain">
+                <strong>✉️ Application Letters — 500 templates</strong>
+                <span>Plain black &amp; white, simple and to the point — no colour. Fixed price <strong>৳20 only</strong> (no service charge). Pay by bKash and the PDF opens right away — no admin approval needed.</span>
+            </div>
+        </div>
+
+        <div class="tpl-filters" id="letterKindFilters" role="group" aria-label="Filter by letter type"></div>
+        <div class="tpl-filters" id="letterLangFilters" role="group" aria-label="Filter by language"></div>
+        <p class="tpl-count" id="letterCount"></p>
+        <div class="template-grid" id="letterGrid"></div>
+        <div class="tpl-empty" id="letterEmpty" hidden>
+            <strong>No letters match.</strong>
+            <p>Try another job title like “Accountant”, “Sales Executive” or “Nurse”, or clear the search.</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="letterResetAll">Clear search &amp; filters</button>
+        </div>
+        <nav class="tpl-pager" id="letterPager" aria-label="Letter pages" hidden></nav>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta-band cta-live">
+            <span class="cta-orb o1" aria-hidden="true"></span>
+            <span class="cta-orb o2" aria-hidden="true"></span>
+            <h2>Need a matching CV too?</h2>
+            <p>Pick one of 1,200 CV templates and build your resume with the same details.</p>
+            <div class="cta-actions">
+                <a href="templates" class="btn btn-primary btn-lg">Browse CV templates →</a>
+                <a href="builder" class="btn btn-secondary btn-lg">Open resume builder</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Full letter preview modal -->
+<div class="lt-modal-overlay" id="letterModal" hidden>
+    <div class="lt-modal-panel" role="dialog" aria-modal="true" aria-labelledby="letterModalTitle">
+        <div class="lt-modal-head">
+            <div>
+                <h2 id="letterModalTitle">Letter preview</h2>
+                <p id="letterModalMeta"></p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="letterModalClose" aria-label="Close preview">✕</button>
+        </div>
+        <div class="lt-paper-scroll" id="letterModalPaper"></div>
+        <div class="lt-modal-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="letterModalClose2">Close</button>
+            <a href="#" class="btn btn-primary btn-sm" id="letterModalUse">Use this template →</a>
+        </div>
+    </div>
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/polish.js"></script>
+
+<script type="module">
+import { LETTER_TEMPLATES, letterSampleFor, letterPriceInfo, letterTaka, LETTER_SERVICE_CHARGE } from './js/letters-data.js';
+import { renderLetterHtml } from './js/letters-render.js';
+
+const PAGE_SIZE = 12;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const gridEl = document.getElementById('letterGrid');
+const kindEl = document.getElementById('letterKindFilters');
+const langEl = document.getElementById('letterLangFilters');
+const pagerEl = document.getElementById('letterPager');
+const countEl = document.getElementById('letterCount');
+const emptyEl = document.getElementById('letterEmpty');
+const searchEl = document.getElementById('letterSearch');
+const clearEl = document.getElementById('letterSearchClear');
+const modal = document.getElementById('letterModal');
+const modalPaper = document.getElementById('letterModalPaper');
+const modalTitle = document.getElementById('letterModalTitle');
+const modalMeta = document.getElementById('letterModalMeta');
+const modalUse = document.getElementById('letterModalUse');
+
+const params = new URLSearchParams(location.search);
+const KINDS = [
+  { id: 'all', label: 'All letters' },
+  { id: 'appointment', label: '📄 Appointment letters' },
+  { id: 'application', label: '✉️ Application letters' }
+];
+const LANGS = [
+  { id: 'all', label: 'All languages' },
+  { id: 'en', label: 'English' },
+  { id: 'bn', label: 'বাংলা' }
+];
+let activeKind = params.get('kind') || 'all';
+if (!KINDS.some(k => k.id === activeKind)) activeKind = 'all';
+let activeLang = params.get('lang') || 'all';
+if (!LANGS.some(l => l.id === activeLang)) activeLang = 'all';
+let query = '';
+let page = 1;
+let searchTimer = null;
+
+const APPT_COUNT = LETTER_TEMPLATES.filter(t => t.kind === 'appointment').length;
+const APP_COUNT = LETTER_TEMPLATES.filter(t => t.kind === 'application').length;
+
+function fitThumbs(root = gridEl) {
+  root.querySelectorAll('.lt-thumb').forEach((thumb) => {
+    const inner = thumb.querySelector('.lt-thumb-inner');
+    if (!inner) return;
+    const w = thumb.clientWidth;
+    if (!w) return;
+    inner.style.transform = `scale(${w / 794})`;
+  });
+}
+
+function priceLine(t) {
+  const info = letterPriceInfo(t);
+  if (t.kind === 'application') {
+    return { price: letterTaka(info.total), note: 'fixed price · plain black & white · no admin approval' };
+  }
+  return { price: letterTaka(info.price), note: `+ ${letterTaka(LETTER_SERVICE_CHARGE)} service · admin approval` };
+}
+
+function letterCard(t) {
+  const p = priceLine(t);
+  const kindLabel = t.kind === 'appointment' ? 'Appointment' : 'Application';
+  return `
+  <article class="template-card lt-card" data-id="${esc(t.id)}" data-preview-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Preview ${esc(t.name)}">
+    <div class="lt-thumb">
+      <span class="lt-thumb-badge ${t.kind === 'application' ? 'plain' : ''}">${kindLabel}</span>
+      <div class="lt-thumb-inner">${renderLetterHtml(t, letterSampleFor(t))}</div>
+    </div>
+    <div class="template-info">
+      <div>
+        <div class="name">${esc(t.name)}</div>
+        <div class="lt-card-meta">${esc(t.roleEn)}${t.lang === 'bn' ? ' · বাংলা' : ' · English'} · ${esc(t.styleName)}</div>
+      </div>
+      <span class="lt-card-badge ${t.kind}">${t.kind === 'appointment' ? 'Big company' : 'Plain'}</span>
+    </div>
+    <div class="tpl-price-row">
+      <span class="tpl-price">${esc(p.price)}</span>
+      <span class="tpl-price-note">${esc(p.note)}</span>
+    </div>
+    <div class="template-cta">
+      <button type="button" class="btn btn-secondary btn-sm" data-preview-id="${esc(t.id)}">Preview</button>
+      <a href="letter-builder?t=${encodeURIComponent(t.id)}" class="btn btn-primary btn-sm">Use template</a>
+    </div>
+  </article>`;
+}
+
+function normalize(s) {
+  return String(s || '').toLowerCase().replace(/[\u2013\u2014]/g, '-');
+}
+
+function currentPool() {
+  const tokens = normalize(query).trim().split(/\s+/).filter(Boolean);
+  return LETTER_TEMPLATES.filter((t) => {
+    if (activeKind !== 'all' && t.kind !== activeKind) return false;
+    if (activeLang !== 'all' && t.lang !== activeLang) return false;
+    if (!tokens.length) return true;
+    const languageWords = t.lang === 'bn' ? 'bangla bengali বাংলা' : 'english';
+    const hay = normalize([t.name, t.roleEn, t.roleBn, t.dept, t.styleName, t.categoryLabel, languageWords, (t.tags || []).join(' ')].join(' '));
+    return tokens.every(tok => hay.includes(tok));
+  });
+}
+
+function renderFilters() {
+  const counts = { all: LETTER_TEMPLATES.length, appointment: APPT_COUNT, application: APP_COUNT };
+  kindEl.innerHTML = KINDS.map(k =>
+    `<button type="button" class="tpl-filter${activeKind === k.id ? ' active' : ''}" data-kind="${esc(k.id)}">${esc(k.label)} <span>${counts[k.id] || 0}</span></button>`
+  ).join('');
+  const langCounts = {
+    all: LETTER_TEMPLATES.length,
+    en: LETTER_TEMPLATES.filter(t => t.lang === 'en').length,
+    bn: LETTER_TEMPLATES.filter(t => t.lang === 'bn').length
+  };
+  langEl.innerHTML = LANGS.map(l =>
+    `<button type="button" class="tpl-filter${activeLang === l.id ? ' active' : ''}" data-lang="${esc(l.id)}">${esc(l.label)} <span>${langCounts[l.id] || 0}</span></button>`
+  ).join('');
+}
+
+function renderPager(total, totalPages) {
+  if (totalPages <= 1) { pagerEl.hidden = true; pagerEl.innerHTML = ''; return; }
+  pagerEl.hidden = false;
+  const nums = [];
+  for (let i = 1; i <= totalPages; i++) {
+    if (totalPages <= 7 || i === 1 || i === totalPages || Math.abs(i - page) <= 1) {
+      nums.push(`<button type="button" class="tpl-page-btn${i === page ? ' active' : ''}" data-page="${i}"${i === page ? ' aria-current="page"' : ''}>${i}</button>`);
+    } else if (nums[nums.length - 1] !== '…') {
+      nums.push('…');
+    }
+  }
+  const html = nums.map(x => x === '…' ? '<span class="tpl-page-dots">…</span>' : x).join('');
+  pagerEl.innerHTML = `
+    <button type="button" class="tpl-page-nav" data-page="${page - 1}"${page <= 1 ? ' disabled' : ''}>← Prev</button>
+    <div class="tpl-page-nums">${html}</div>
+    <button type="button" class="tpl-page-nav" data-page="${page + 1}"${page >= totalPages ? ' disabled' : ''}>Next →</button>
+    <span class="tpl-page-info">Page ${page} of ${totalPages} · ${total} letter${total === 1 ? '' : 's'} · ${PAGE_SIZE} per page</span>`;
+}
+
+function syncUrl() {
+  const url = new URL(location.href);
+  if (activeKind === 'all') url.searchParams.delete('kind'); else url.searchParams.set('kind', activeKind);
+  if (activeLang === 'all') url.searchParams.delete('lang'); else url.searchParams.set('lang', activeLang);
+  history.replaceState(null, '', url);
+}
+
+function renderAll() {
+  renderFilters();
+  const list = currentPool();
+  const total = list.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (page > totalPages) page = totalPages;
+  if (page < 1) page = 1;
+  const start = (page - 1) * PAGE_SIZE;
+  const slice = list.slice(start, start + PAGE_SIZE);
+
+  const kindLabel = activeKind === 'all' ? 'all letters' : (KINDS.find(k => k.id === activeKind)?.label || activeKind);
+  const langLabel = activeLang === 'all' ? '' : ' · ' + (LANGS.find(l => l.id === activeLang)?.label || '');
+  const label = query.trim() ? `search “${query.trim()}”` : kindLabel;
+  countEl.textContent = total
+    ? `${total} letter${total === 1 ? '' : 's'} · ${label}${langLabel} · showing ${start + 1}–${start + slice.length}`
+    : `No letters found · ${label}${langLabel}`;
+
+  emptyEl.hidden = !!total;
+  gridEl.hidden = !total;
+  if (!total) {
+    gridEl.innerHTML = '';
+    renderPager(0, 1);
+    return;
+  }
+  gridEl.innerHTML = slice.map(letterCard).join('');
+  fitThumbs();
+  renderPager(total, totalPages);
+}
+
+function clearSearchBox() {
+  query = '';
+  searchEl.value = '';
+  clearEl.hidden = true;
+}
+
+function clearAll() {
+  activeKind = 'all';
+  activeLang = 'all';
+  page = 1;
+  clearSearchBox();
+  syncUrl();
+  renderAll();
+}
+
+/* ---------- Preview modal ---------- */
+let modalId = null;
+function fitModal() {
+  const wrap = modalPaper.querySelector('.lt-scale-wrap');
+  const doc = wrap && wrap.querySelector('.lt-doc');
+  if (!doc) return;
+  const avail = Math.max(260, modalPaper.clientWidth - 28);
+  const nw = doc.offsetWidth || 794;
+  const nh = doc.offsetHeight || 1123;
+  const s = Math.min(1, avail / nw);
+  doc.style.position = 'absolute';
+  doc.style.top = '0';
+  doc.style.left = '0';
+  doc.style.transformOrigin = 'top left';
+  doc.style.transform = `scale(${s})`;
+  wrap.style.position = 'relative';
+  wrap.style.width = Math.round(nw * s) + 'px';
+  wrap.style.height = Math.round(nh * s) + 'px';
+  wrap.style.margin = '0 auto';
+}
+function openPreview(t) {
+  if (!t) return;
+  modalId = t.id;
+  modalTitle.textContent = t.name;
+  modalMeta.textContent = [
+    t.kind === 'appointment' ? 'Appointment letter · big-company letterhead' : 'Application letter · plain black & white',
+    t.roleEn,
+    t.lang === 'bn' ? 'বাংলা' : 'English',
+    t.kind === 'application' ? letterTaka(20) + ' only' : letterTaka(letterPriceInfo(t).price) + ' + ৳5 service'
+  ].join(' · ');
+  modalUse.href = 'letter-builder?t=' + encodeURIComponent(t.id);
+  modalPaper.innerHTML = `<div class="lt-scale-wrap">${renderLetterHtml(t, letterSampleFor(t))}</div>`;
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(fitModal);
+  setTimeout(fitModal, 120);
+}
+function closePreview() {
+  modal.hidden = true;
+  modalId = null;
+  document.body.style.overflow = '';
+  modalPaper.innerHTML = '';
+}
+
+/* ---------- Events ---------- */
+kindEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-kind]');
+  if (!btn) return;
+  activeKind = btn.dataset.kind;
+  page = 1;
+  syncUrl();
+  renderAll();
+});
+langEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-lang]');
+  if (!btn) return;
+  activeLang = btn.dataset.lang;
+  page = 1;
+  syncUrl();
+  renderAll();
+});
+pagerEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-page]');
+  if (!btn || btn.disabled) return;
+  const next = Number(btn.dataset.page);
+  if (!Number.isFinite(next)) return;
+  page = next;
+  renderAll();
+  gridEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+searchEl.addEventListener('input', () => {
+  query = searchEl.value;
+  clearEl.hidden = !query;
+  page = 1;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderAll, 160);
+});
+searchEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    clearSearchBox();
+    page = 1;
+    renderAll();
+  }
+});
+clearEl.addEventListener('click', () => {
+  clearSearchBox();
+  page = 1;
+  renderAll();
+  searchEl.focus();
+});
+document.getElementById('letterResetAll').addEventListener('click', clearAll);
+
+gridEl.addEventListener('click', (e) => {
+  const link = e.target.closest('a.btn');
+  if (link) return;
+  const trigger = e.target.closest('[data-preview-id]');
+  if (!trigger) return;
+  openPreview(LETTER_TEMPLATES.find(t => t.id === trigger.dataset.previewId));
+});
+gridEl.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('.lt-card');
+  if (!card || e.target !== card) return;
+  e.preventDefault();
+  openPreview(LETTER_TEMPLATES.find(t => t.id === card.dataset.previewId));
+});
+
+document.getElementById('letterModalClose').addEventListener('click', closePreview);
+document.getElementById('letterModalClose2').addEventListener('click', closePreview);
+modal.addEventListener('click', (e) => { if (e.target === modal) closePreview(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closePreview(); });
+
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    fitThumbs();
+    if (!modal.hidden) fitModal();
+  }, 150);
+});
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { fitThumbs(); if (!modal.hidden) fitModal(); }).catch(() => {});
+}
+
+renderAll();
+CVNova.init('letters');
+</script>
+
+</body>
+</html>
