@@ -93,6 +93,9 @@
             <button type="button" class="admin-tab" id="tabBtnLogins" data-tab="logins" role="tab" aria-selected="false" aria-controls="tabLogins">
                 🔐 Logins <span class="admin-badge muted" id="loginTabBadge">0</span>
             </button>
+            <button type="button" class="admin-tab" id="tabBtnAccounts" data-tab="accounts" role="tab" aria-selected="false" aria-controls="tabAccounts">
+                👤 Accounts <span class="admin-badge muted" id="accountTabBadge">0</span>
+            </button>
             <button type="button" class="admin-tab" id="tabBtnGallery" data-tab="gallery" role="tab" aria-selected="false" aria-controls="tabGallery">
                 🖼️ CV Gallery <span class="admin-badge muted" id="galleryTabBadge">0</span>
             </button>
@@ -131,6 +134,16 @@
             </div>
             <p class="admin-help">Email, login method (Email, Google or Facebook) and last login time for each user. Passwords are never shown here.</p>
             <div class="admin-list" id="loginList" aria-live="polite"></div>
+        </section>
+
+        <!-- Accounts -->
+        <section class="app-card admin-panel-card" id="tabAccounts" role="tabpanel" aria-labelledby="tabBtnAccounts" hidden>
+            <div class="admin-toolbar">
+                <h2>Accounts</h2>
+                <input type="search" id="accountSearch" placeholder="Search email, name or method" aria-label="Search accounts" autocomplete="off" />
+            </div>
+            <p class="admin-help">Every account saved in the <strong>users</strong> table: Gmail (email), name, login method (Email, Google or Facebook) and <strong>password_saved</strong>. Google and Facebook never give a password. Email passwords are kept only as a secure hash in Supabase Auth, never in plain text.</p>
+            <div class="admin-list" id="accountList" aria-live="polite"></div>
         </section>
 
         <!-- CV Gallery -->

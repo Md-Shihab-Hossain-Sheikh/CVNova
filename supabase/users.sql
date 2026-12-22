@@ -151,3 +151,52 @@ on conflict (id) do update set
   updated_at = now();
 
 notify pgrst, 'reload schema';
+
+-- 4. Admin panel list: every account with email, name, provider and password_saved ---
+-- Needs public.is_admin() from supabase/admin-panel.sql / supabase/setup.sql.
+create or replace function public.admin_list_accounts(p_limit int default 500)
+returns table (
+  user_id uuid,
+  email text,
+  full_name text,
+  provider text,
+  provider_id text,
+  avatar_url text,
+  password_saved boolean,
+  email_confirmed boolean,
+  created_at timestamptz,
+  last_sign_in_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = public, auth
+as $$
+#variable_conflict use_column
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  return query
+  select
+    u.id as user_id,
+    u.email,
+    u.full_name,
+    u.provider,
+    u.provider_id,
+    u.avatar_url,
+    u.password_saved,
+    u.email_confirmed,
+    u.created_at,
+    u.last_sign_in_at
+  from public.users u
+  order by u.created_at desc nulls last
+  limit least(coalesce(p_limit, 500), 2000);
+end;
+$$;
+
+revoke all on function public.admin_list_accounts(int) from public, anon;
+grant execute on function public.admin_list_accounts(int) to authenticated;
+
+notify pgrst, 'reload schema';

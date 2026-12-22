@@ -5,7 +5,7 @@
 import { supabase } from './supabaseClient.js';
 import {
   getMyAccess, adminListUsers, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
-  adminListGallery, adminGetGalleryItem,
+  adminListAccounts, adminListGallery, adminGetGalleryItem,
   formatDateTime, formatRemaining
 } from './access.js';
 
@@ -20,6 +20,10 @@ let requests = [];
 let logins = [];
 let loginsError = '';
 let loginsSetupMissing = false;
+let accounts = [];
+let accountsError = '';
+let accountsSetupMissing = false;
+let accountQuery = '';
 let gallery = [];
 let galleryError = '';
 let gallerySetupMissing = false;
@@ -496,6 +500,92 @@ $('loginSearch').addEventListener('input', (e) => {
   renderLogins();
 });
 
+/* ---------------- Accounts ---------------- */
+
+function renderAccounts() {
+  const host = $('accountList');
+  if (!host) return;
+  $('accountTabBadge').textContent = accounts.length;
+
+  if (accountsSetupMissing) {
+    host.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">👤</div>
+        <h3>Accounts list is not set up yet</h3>
+        <p>Run one SQL file in Supabase to turn this tab on. It takes about a minute.</p>
+        <ol>
+          <li>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+          <li>Paste the whole file <code>supabase/users.sql</code> (or <code>supabase/setup.sql</code>).</li>
+          <li>Click <strong>Run</strong>.</li>
+          <li>Come back here and click <strong>Check again</strong>.</li>
+        </ol>
+        <button type="button" class="btn btn-primary btn-sm" id="accountRetryBtn">↻ Check again</button>
+      </div>`;
+    const retry = $('accountRetryBtn');
+    if (retry) retry.addEventListener('click', () => loadAll());
+    return;
+  }
+
+  if (accountsError) {
+    host.innerHTML = `<div class="admin-empty">${esc(accountsError)}</div>`;
+    return;
+  }
+
+  if (!accounts.length) {
+    host.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">👤</div>
+        <h3>No accounts yet</h3>
+        <p>Each account made with Email, Google or Facebook appears here automatically after signup.</p>
+      </div>`;
+    return;
+  }
+
+  const q = accountQuery.trim().toLowerCase();
+  const list = q
+    ? accounts.filter((a) => [a.email, a.full_name, providerInfo(a.provider).label, a.provider_id]
+        .some((v) => String(v || '').toLowerCase().includes(q)))
+    : accounts;
+  if (!list.length) {
+    host.innerHTML = `<div class="admin-empty">No account matches “${esc(accountQuery.trim())}”.</div>`;
+    return;
+  }
+
+  host.innerHTML = list.map((a) => {
+    const pv = providerInfo(a.provider);
+    const pwPill = a.password_saved
+      ? pill('approved', 'Password saved (hashed)')
+      : pill('restricted', 'No password saved');
+    const lastVal = a.last_sign_in_at
+      ? `${esc(formatDateTime(a.last_sign_in_at))} <span class="lc-ago">· ${esc(timeAgo(a.last_sign_in_at))}</span>`
+      : '<span class="lc-never">Never signed in</span>';
+    const cells = [
+      `<div><dt>Name</dt><dd>${esc(a.full_name || '—')}</dd></div>`,
+      `<div><dt>Password saved</dt><dd>${a.password_saved ? 'Yes' : 'No'}</dd></div>`,
+      `<div><dt>Created</dt><dd>${a.created_at ? esc(formatDateTime(a.created_at)) : '—'}</dd></div>`,
+      `<div><dt>Last login</dt><dd>${lastVal}</dd></div>`
+    ];
+    if (a.provider_id) {
+      const label = pv.label === 'Email' ? 'Account ID' : pv.label + ' ID';
+      cells.push(`<div><dt>${esc(label)}</dt><dd>${esc(a.provider_id)}</dd></div>`);
+    }
+    cells.push(`<div><dt>Email confirmed</dt><dd>${a.email_confirmed ? 'Yes' : 'No'}</dd></div>`);
+    return `<div class="login-card" data-account-id="${esc(a.user_id)}">
+      <div class="lc-head">
+        <div class="lc-email">${esc(a.email || a.full_name || 'User')}</div>
+        <span class="pill ${pv.cls}">${esc(pv.label)}</span>
+        ${pwPill}
+      </div>
+      <dl class="lc-grid">${cells.join('')}</dl>
+    </div>`;
+  }).join('');
+}
+
+$('accountSearch').addEventListener('input', (e) => {
+  accountQuery = e.target.value;
+  renderAccounts();
+});
+
 /* ---------------- CV Gallery ---------------- */
 
 function gallerySectionHtml(sec) {
@@ -677,6 +767,7 @@ const TAB_IDS = {
   requests: { btn: 'tabBtnRequests', panel: 'tabRequests' },
   users: { btn: 'tabBtnUsers', panel: 'tabUsers' },
   logins: { btn: 'tabBtnLogins', panel: 'tabLogins' },
+  accounts: { btn: 'tabBtnAccounts', panel: 'tabAccounts' },
   gallery: { btn: 'tabBtnGallery', panel: 'tabGallery' }
 };
 
@@ -693,6 +784,7 @@ function setTab(tab) {
 $('tabBtnRequests').addEventListener('click', () => setTab('requests'));
 $('tabBtnUsers').addEventListener('click', () => setTab('users'));
 $('tabBtnLogins').addEventListener('click', () => setTab('logins'));
+$('tabBtnAccounts').addEventListener('click', () => setTab('accounts'));
 $('tabBtnGallery').addEventListener('click', () => setTab('gallery'));
 
 function renderAll() {
@@ -708,6 +800,7 @@ function renderAll() {
   renderRequests();
   renderUsers();
   renderLogins();
+  renderAccounts();
   renderGallery();
 }
 
@@ -723,11 +816,13 @@ async function loadAll({ silent = false } = {}) {
   if (!silent && btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
   try {
     let loginErr = null;
+    let accountsErr = null;
     let galleryErr = null;
-    const [u, r, l, g] = await Promise.all([
+    const [u, r, l, a, g] = await Promise.all([
       adminListUsers(),
       adminListRequests(''),
       adminListLogins().catch((err) => { loginErr = err; return null; }),
+      adminListAccounts().catch((err) => { accountsErr = err; return null; }),
       adminListGallery().catch((err) => { galleryErr = err; return null; })
     ]);
     users = u;
@@ -735,6 +830,9 @@ async function loadAll({ silent = false } = {}) {
     logins = l || [];
     loginsSetupMissing = l === null && isMissingFunction(loginErr);
     loginsError = (l === null && !loginsSetupMissing) ? 'Could not load login records. ' + adminError(loginErr) : '';
+    accounts = a || [];
+    accountsSetupMissing = a === null && isMissingFunction(accountsErr);
+    accountsError = (a === null && !accountsSetupMissing) ? 'Could not load accounts. ' + adminError(accountsErr) : '';
     gallery = g || [];
     gallerySetupMissing = g === null && isMissingFunction(galleryErr);
     galleryError = (g === null && !gallerySetupMissing) ? 'Could not load CV Gallery. ' + adminError(galleryErr) : '';

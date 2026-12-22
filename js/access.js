@@ -291,6 +291,12 @@ export async function adminListLogins(limit = 300) {
   return Array.isArray(data) ? data : [];
 }
 
+export async function adminListAccounts(limit = 500) {
+  const { data, error } = await supabase.rpc('admin_list_accounts', { p_limit: limit });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
 /** Admin: CV Gallery list (newest first). Works for guest CVs too. */
 export async function adminListGallery(limit = 300) {
   const { data, error } = await supabase.rpc('admin_list_gallery', { p_limit: limit });
