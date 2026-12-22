@@ -200,10 +200,32 @@ export async function getDownloadStatus(id) {
   }
 }
 
-/** Mark an approved request as used before opening the PDF. */
+/**
+ * Mark an approved request as used and get a one-time clean-download token.
+ * The server returns { ok: true, token, expires_at }. The token is stored in
+ * the database (hashed) and can be redeemed only once by the same user.
+ */
 export async function completeDownload(id) {
   try {
     const { data, error } = await supabase.rpc('complete_download', { p_id: id });
+    if (error) {
+      if (isMissingFunction(error)) return { ok: false, error: 'unavailable' };
+      return { ok: false, error: 'network', message: error.message || '' };
+    }
+    return data && typeof data === 'object' ? data : { ok: false, error: 'network' };
+  } catch (err) {
+    return { ok: false, error: 'network', message: (err && err.message) || '' };
+  }
+}
+
+/**
+ * Redeem a one-time clean-download token issued by complete_download().
+ * The server marks it used atomically; a second call with the same token fails.
+ */
+export async function redeemDownloadToken(token) {
+  if (!token) return { ok: false, error: 'invalid_token' };
+  try {
+    const { data, error } = await supabase.rpc('redeem_download_token', { p_token: token });
     if (error) {
       if (isMissingFunction(error)) return { ok: false, error: 'unavailable' };
       return { ok: false, error: 'network', message: error.message || '' };

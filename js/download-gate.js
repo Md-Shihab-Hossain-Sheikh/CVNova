@@ -339,6 +339,15 @@ async function finishApproved(id) {
     return 'stop';
   }
 
+  // The server must issue a one-time token for the clean PDF. Without it the
+  // clean export stays locked (only watermarked free PDF is possible).
+  const token = res.token || '';
+  if (!token) {
+    busy = false;
+    showGate('error', { message: 'The server did not issue a download token. Run supabase/paid-download-tokens.sql in Supabase, then try again.' });
+    return 'stop';
+  }
+
   const cb = active && active.onApproved;
   const meta = active;
   busy = false;
@@ -349,7 +358,7 @@ async function finishApproved(id) {
     active = null;
     overlay.hidden = true;
     if (typeof cb === 'function') {
-      try { cb(); } catch (err) { console.error('Download start error:', err); }
+      try { cb(token); } catch (err) { console.error('Download start error:', err); }
     }
   }, 650);
   return 'ok';
@@ -384,7 +393,8 @@ function startPolling(id) {
  * (bKash payment + admin approval, no watermark).
  * @param {object} opts { resumeName, templateName, templateId, design, quote, onApproved, onFree }
  *   quote is only used to show the price; the server recalculates the amount.
- *   onFree runs for the free watermarked download; onApproved runs for the paid clean download.
+ *   onFree runs for the free watermarked download; onApproved(token) runs for the
+ *   paid clean download and receives the server-issued one-time token.
  */
 export async function gatedDownload({ resumeName, templateName, templateId, design, quote, onApproved, onFree } = {}) {
   if (busy) return;

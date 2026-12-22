@@ -1499,9 +1499,10 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
       toast('Opening free PDF with CVNova watermark…', 'info');
       exportResumePdf(payload, { watermark: true });
     },
-    onApproved: () => {
+    onApproved: async (token) => {
       toast('Approved — opening clean A4 PDF (no watermark)…', 'success');
-      exportResumePdf(payload, { watermark: false });
+      const ok = await exportResumePdf(payload, { watermark: false, token });
+      if (!ok) toast('Clean PDF locked — the download token was not accepted. Please try again.', 'error');
     }
   });
 });

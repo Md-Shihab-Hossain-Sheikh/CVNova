@@ -201,9 +201,10 @@
 <script type="module">
     import { checkSession, getCachedUser, signOutUser, signOutEverywhere, updatePassword, authErrorMessage, loadProfile } from './js/auth.js';
     import { countResumes, listResumes, getResume, exportAll, importJSON, downloadJSON, clearAllResumes } from './js/storage.js';
-    import { TEMPLATES } from './js/templates-data.js';
+    import { TEMPLATES, designForTemplate } from './js/templates-data.js';
     import { exportResumePdf } from './js/pdf-export.js';
     import { gatedDownload } from './js/download-gate.js';
+    import { quote } from './js/pricing.js';
 
     const $ = (id) => document.getElementById(id);
     const root = document.documentElement;
@@ -357,11 +358,21 @@
                 setMsg('dataMsg', 'This resume has no content yet. Open it in the builder once, then try again.', 'error');
                 return;
             }
-            const tpl = TEMPLATES.find(t => t.id === rec.templateId);
+            const tpl = TEMPLATES.find(t => t.id === rec.templateId) || TEMPLATES[0];
             const resumeName = rec.name || (rec.data.personal && rec.data.personal.fullName) || 'Resume';
+            const baseDesign = designForTemplate(tpl);
+            const d = { ...baseDesign, ...(rec.design || {}), photo: { ...baseDesign.photo, ...((rec.design && rec.design.photo) || {}) } };
             gatedDownload({
                 resumeName,
-                templateName: tpl ? tpl.name : (rec.templateId || ''),
+                templateName: tpl.name,
+                templateId: tpl.id,
+                design: {
+                    archetype: d.archetype || rec.archetype || tpl.archetype,
+                    font: d.font || '',
+                    photoShow: !!(d.photo && d.photo.show),
+                    extraSections: 0
+                },
+                quote: quote(tpl, d),
                 onFree: async () => {
                     const old = btn.textContent;
                     btn.disabled = true;
@@ -371,14 +382,14 @@
                     btn.textContent = old;
                     toast('Free A4 PDF ready with watermark — choose "Save as PDF"');
                 },
-                onApproved: async () => {
+                onApproved: async (token) => {
                     const old = btn.textContent;
                     btn.disabled = true;
                     btn.textContent = 'Opening…';
-                    await exportResumePdf(rec, { watermark: false });
+                    const ok = await exportResumePdf(rec, { watermark: false, token });
                     btn.disabled = false;
                     btn.textContent = old;
-                    toast('Clean A4 PDF ready (no watermark) — choose "Save as PDF"');
+                    toast(ok ? 'Clean A4 PDF ready (no watermark) — choose "Save as PDF"' : 'Clean PDF locked — the download token was not accepted. Please try again.', ok ? '' : 'error');
                 }
             });
         });

@@ -2,29 +2,43 @@
 // CVNova — A4 PDF export. Renders the resume with the same renderer as the
 // builder inside a hidden print frame and opens the browser's "Save as PDF"
 // dialog (A4, no margins). Works from the builder and from Settings.
+//
+// Free downloads are ALWAYS watermarked. A clean (no watermark) PDF can only
+// be opened with a one-time token from the server (issued by complete_download
+// after the admin approves the paid request, consumed by redeem_download_token).
+// No token, or a used/expired token, means no clean PDF.
 
 import { renderArchetype } from './renderers.js';
 import { resolveResumeDesign, designCssVars } from './template-preview.js';
+import { redeemDownloadToken } from './access.js';
 
 const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Lora:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Roboto+Slab:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Baloo+Da+2:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap';
 
 const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// Tiled watermark for free downloads. Sits above the CV on every printed page.
+// Real text watermark across the whole document height. Rows every 38mm cover
+// about 15 A4 pages; the layer is clipped to the content height, so every
+// printed page shows watermark text (not only the first page).
 function watermarkHtml() {
   let spans = '';
-  for (let r = 0; r < 7; r++) {
+  const ROWS = 120;
+  for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < 3; c++) {
-      const top = 4 + r * 15 + (c % 2 ? 3 : 0);
-      const left = -6 + c * 38 + (r % 2 ? 8 : 0);
-      spans += `<span style="top:${top}%;left:${left}%">CVNova · Free CV</span>`;
+      const top = 6 + r * 38 + (c === 1 ? 8 : 0);
+      const left = -10 + c * 38 + (r % 2 ? 7 : 0);
+      spans += `<span style="top:${top}mm;left:${left}%">CVNova · Free CV</span>`;
     }
   }
-  return `<div class="cvnova-watermark" aria-hidden="true">${spans}<div class="cvnova-watermark-foot">Free CV — CVNova watermark</div></div>`;
+  return `<div class="cvnova-watermark" aria-hidden="true">${spans}</div>
+    <div class="cvnova-watermark-foot" aria-hidden="true">Free CV — CVNova watermark</div>`;
 }
 
-/** Full printable HTML document for one resume record. `watermark: true` adds the free-CV watermark. */
-export function buildResumeHtml(resume, { watermark = false } = {}) {
+/**
+ * Full printable HTML document for one resume record.
+ * Internal on purpose: callers go through exportResumePdf(), which checks the
+ * server token before a clean (watermark-free) document is built.
+ */
+function buildResumeHtml(resume, { watermark = true } = {}) {
   const { template, design, state } = resolveResumeDesign(resume);
   if (!state) return '';
   const inner = renderArchetype(design.archetype || template.archetype, state, design, template);
@@ -33,6 +47,7 @@ export function buildResumeHtml(resume, { watermark = false } = {}) {
   const cssHref = new URL('css/cv-archetypes.css', window.location.href).href;
   const fontsHref = new URL('css/fonts.css', window.location.href).href;
   const title = escAttr(resume.name || (state.personal && state.personal.fullName) || 'Resume');
+  const useWatermark = watermark !== false;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,6 +60,7 @@ export function buildResumeHtml(resume, { watermark = false } = {}) {
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { position: relative; }
   .resume-print-root { width: 210mm; margin: 0 auto; }
   .resume-print-root .cv-archetype {
     width: 100% !important;
@@ -54,30 +70,21 @@ export function buildResumeHtml(resume, { watermark = false } = {}) {
     font-size: var(--rp-fs, 14px);
   }
   @media screen { body { background: #eef2f7; padding: 16px 0; } }
-  ${watermark ? `
-  .cvnova-watermark { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+  ${useWatermark ? `
+  .cvnova-watermark { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
   .cvnova-watermark span { position: absolute; font-family: Inter, Arial, sans-serif; font-weight: 800; font-size: 30px; line-height: 1; color: rgba(15, 23, 42, 0.11); transform: rotate(-32deg); white-space: nowrap; letter-spacing: 0.04em; }
-  .cvnova-watermark-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 0; text-align: center; font-family: Inter, Arial, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(15, 23, 42, 0.55); background: rgba(255, 255, 255, 0.82); border-top: 1px solid rgba(15, 23, 42, 0.18); }` : ''}
+  .cvnova-watermark-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000; padding: 5px 0; text-align: center; font-family: Inter, Arial, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(15, 23, 42, 0.55); background: rgba(255, 255, 255, 0.82); border-top: 1px solid rgba(15, 23, 42, 0.18); pointer-events: none; }` : ''}
 </style>
 </head>
 <body>
+${useWatermark ? watermarkHtml() : ''}
 <div class="resume-print-root" style="${vars}">${inner}</div>
-${watermark ? watermarkHtml() : ''}
 </body>
 </html>`;
 }
 
-/**
- * Open the A4 print dialog (Save as PDF) for a resume record or an
- * ad-hoc object { data, design, templateId, archetype, name }.
- * Pass { watermark: true } for a free download (adds the CVNova watermark).
- */
-export function exportResumePdf(resume, { watermark = false } = {}) {
+function openPrintFrame(html) {
   return new Promise((resolve) => {
-    let html = '';
-    try { html = buildResumeHtml(resume, { watermark }); } catch (err) { console.error('PDF build error:', err); }
-    if (!html) { resolve(false); return; }
-
     const old = document.getElementById('cvnovaPrintFrame');
     if (old) old.remove();
 
@@ -114,4 +121,36 @@ export function exportResumePdf(resume, { watermark = false } = {}) {
     frame.srcdoc = html;
     setTimeout(() => { if (!printed) printNow(); }, 2500);
   });
+}
+
+/**
+ * Open the A4 print dialog (Save as PDF) for a resume record or an
+ * ad-hoc object { data, design, templateId, archetype, name }.
+ *
+ * Free download: exportResumePdf(resume) — always watermarked.
+ * Paid download: exportResumePdf(resume, { watermark: false, token })
+ *   — the token must come from the server (complete_download) and is redeemed
+ *   here, once. If the server rejects the token, no PDF opens and it returns false.
+ *
+ * @returns {Promise<boolean>} true when the print dialog opened.
+ */
+export async function exportResumePdf(resume, { watermark = true, token = '' } = {}) {
+  let clean = false;
+  if (watermark === false) {
+    if (!token) {
+      console.warn('Clean PDF blocked: no download token.');
+      return false;
+    }
+    const res = await redeemDownloadToken(token);
+    if (!res || !res.ok) {
+      console.warn('Clean PDF blocked: token rejected', res && res.error);
+      return false;
+    }
+    clean = true;
+  }
+
+  let html = '';
+  try { html = buildResumeHtml(resume, { watermark: !clean }); } catch (err) { console.error('PDF build error:', err); }
+  if (!html) return false;
+  return openPrintFrame(html);
 }
