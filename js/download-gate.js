@@ -1,7 +1,8 @@
 // js/download-gate.js
-// CVNova — paid download dialog. A user clicks Download PDF, pays the shown
-// price by bKash (manual send money), submits the TrxID, and the PDF opens
-// only after the admin verifies the payment and accepts the request.
+// CVNova — download dialog. Every user can pick:
+//   • Free download: PDF with a CVNova watermark. No payment, no admin approval.
+//   • Paid download: clean PDF without watermark. Pay by bKash (manual send
+//     money), submit the TrxID, and the admin verifies and approves it.
 
 import { supabase } from './supabaseClient.js';
 import {
@@ -49,7 +50,8 @@ const ICONS = {
   rejected: '✕',
   error: '!',
   unavailable: '⚙️',
-  pay: '💳'
+  pay: '💳',
+  free: '⬇'
 };
 
 function iconBox(kind, extraClass = '') {
@@ -81,12 +83,34 @@ function showGate(state, opts = {}) {
     html = `${iconBox('loading')}<h2 id="dlGateTitle">Sending request…</h2>
       <p class="dl-gate-text">Contacting the admin panel.</p>`;
   } else if (state === 'signin') {
-    html = `${iconBox('signin')}<h2 id="dlGateTitle">Sign in to download</h2>
-      <p class="dl-gate-text">CV downloads are linked to your account. Sign in, then click <strong>Download PDF</strong> again.</p>
+    html = `${iconBox('signin')}<h2 id="dlGateTitle">Sign in for a paid download</h2>
+      <p class="dl-gate-text">Paid downloads (no watermark, admin approved) are linked to your account. Sign in, then click <strong>Download PDF</strong> again. Free download with a watermark works without sign in.</p>
       <div class="dl-gate-actions">
         <a class="btn btn-primary btn-sm" href="login">Sign in</a>
         <button type="button" class="btn btn-ghost btn-sm" data-gate-close>Close</button>
       </div>`;
+  } else if (state === 'choose') {
+    const q = active && active.quote ? active.quote : null;
+    const totalTxt = q ? taka(q.total) : 'the shown price';
+    html = `${iconBox('free')}<h2 id="dlGateTitle" style="text-align:center;">Choose how to download</h2>
+      <p class="dl-gate-text" style="text-align:center;">Resume: <strong>“${esc(name)}”</strong></p>
+      <div class="dl-choices">
+        <div class="dl-choice">
+          <div class="dl-choice-info">
+            <strong>Free download <span class="dl-choice-tag free">৳0</span></strong>
+            <span>The PDF has a CVNova watermark. No payment. No admin approval. Opens right away.</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-gate-free>Download free</button>
+        </div>
+        <div class="dl-choice">
+          <div class="dl-choice-info">
+            <strong>Paid download <span class="dl-choice-tag paid">${esc(totalTxt)}</span></strong>
+            <span>Clean PDF without watermark. Pay by bKash, then the admin approves it.</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-gate-paid>Pay &amp; download</button>
+        </div>
+      </div>
+      <div class="dl-gate-actions"><button type="button" class="btn btn-ghost btn-sm" data-gate-close>Close</button></div>`;
   } else if (state === 'blocked') {
     const a = opts.access || {};
     const until = a.blocked_until ? formatDateTime(a.blocked_until) : '';
@@ -164,7 +188,38 @@ function showGate(state, opts = {}) {
   host.querySelectorAll('[data-gate-close]').forEach((btn) => {
     btn.addEventListener('click', closeGate);
   });
+  const freeBtn = host.querySelector('[data-gate-free]');
+  if (freeBtn) freeBtn.addEventListener('click', startFreeDownload);
+  const paidBtn = host.querySelector('[data-gate-paid]');
+  if (paidBtn) paidBtn.addEventListener('click', startPaidDownload);
   if (state === 'pay') bindPayForm(host);
+}
+
+// Free download: no payment, no admin approval. Runs the caller's onFree callback.
+function startFreeDownload() {
+  const cb = active && active.onFree;
+  busy = false;
+  const meta = active;
+  closeGate();
+  if (typeof cb === 'function') {
+    try { cb(meta); } catch (err) { console.error('Free download start error:', err); }
+  }
+}
+
+// Paid download: needs a signed-in account, then shows the bKash form.
+async function startPaidDownload() {
+  if (!active) return;
+  let session = null;
+  try {
+    const res = await supabase.auth.getSession();
+    session = res && res.data && res.data.session;
+  } catch (e) {}
+  if (!session) {
+    busy = false;
+    showGate('signin');
+    return;
+  }
+  showGate('pay', { name: active.resumeName });
 }
 
 function bindPayForm(host) {
@@ -325,11 +380,13 @@ function startPolling(id) {
 }
 
 /**
- * Gate one download behind bKash payment + admin approval.
- * @param {object} opts { resumeName, templateName, templateId, design, quote, onApproved }
+ * Open the download dialog: free (watermark, no approval) or paid
+ * (bKash payment + admin approval, no watermark).
+ * @param {object} opts { resumeName, templateName, templateId, design, quote, onApproved, onFree }
  *   quote is only used to show the price; the server recalculates the amount.
+ *   onFree runs for the free watermarked download; onApproved runs for the paid clean download.
  */
-export async function gatedDownload({ resumeName, templateName, templateId, design, quote, onApproved } = {}) {
+export async function gatedDownload({ resumeName, templateName, templateId, design, quote, onApproved, onFree } = {}) {
   if (busy) return;
   busy = true;
   active = {
@@ -341,7 +398,8 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
     amount: quote ? quote.total : 0,
     price: quote ? quote.price : 0,
     service: quote ? quote.service : SERVICE_CHARGE,
-    onApproved
+    onApproved,
+    onFree
   };
 
   ensureOverlay().hidden = false;
@@ -353,32 +411,23 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
     session = res && res.data && res.data.session;
   } catch (e) {}
 
-  if (!session) {
-    busy = false;
-    showGate('signin');
-    return;
+  // Blocked / restricted accounts cannot download at all. Guests can still
+  // use the free watermarked download.
+  if (session) {
+    const access = await getMyAccess({ force: true });
+    if (access && access.status === 'blocked') {
+      busy = false;
+      showGate('blocked', { access });
+      return;
+    }
+    if (access && access.status === 'restricted') {
+      busy = false;
+      showGate('restricted', { access });
+      return;
+    }
   }
 
-  const access = await getMyAccess({ force: true });
-  if (access && access.not_setup) {
-    busy = false;
-    showGate('unavailable');
-    return;
-  }
-  if (access && access.status === 'blocked') {
-    busy = false;
-    showGate('blocked', { access });
-    return;
-  }
-  if (access && access.status === 'restricted') {
-    busy = false;
-    showGate('restricted', { access });
-    return;
-  }
-
-  // Payment step. If an approved-but-unused download already exists for this
-  // resume, the submit call returns it as approved without charging again.
-  showGate('pay', { name: active.resumeName });
+  showGate('choose', { name: active.resumeName });
 }
 
 /** Admin panel uses the same dialog styles; this lets it force-close cleanly. */

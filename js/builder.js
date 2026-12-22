@@ -774,7 +774,7 @@ function updatePriceNote() {
   const el = document.getElementById('finishPrice');
   if (!el) return;
   const q = quote(template, design);
-  el.innerHTML = `Design ${taka(q.price)} + service charge ${taka(q.service)} = <strong>${taka(q.total)}</strong>. Pay by bKash before download.`;
+  el.innerHTML = `Free download: ৳0 with a CVNova watermark, no approval needed. Paid download: design ${taka(q.price)} + service charge ${taka(q.service)} = <strong>${taka(q.total)}</strong> by bKash, no watermark, after admin approval.`;
 }
 
 /* ============================================================
@@ -1495,9 +1495,13 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
       extraSections: 0
     },
     quote: quote(template, design),
+    onFree: () => {
+      toast('Opening free PDF with CVNova watermark…', 'info');
+      exportResumePdf(payload, { watermark: true });
+    },
     onApproved: () => {
-      toast('Approved — opening A4 PDF…', 'success');
-      exportResumePdf(payload);
+      toast('Approved — opening clean A4 PDF (no watermark)…', 'success');
+      exportResumePdf(payload, { watermark: false });
     }
   });
 });

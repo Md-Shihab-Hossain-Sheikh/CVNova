@@ -10,8 +10,21 @@ const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;6
 
 const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-/** Full printable HTML document for one resume record. */
-export function buildResumeHtml(resume) {
+// Tiled watermark for free downloads. Sits above the CV on every printed page.
+function watermarkHtml() {
+  let spans = '';
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 3; c++) {
+      const top = 4 + r * 15 + (c % 2 ? 3 : 0);
+      const left = -6 + c * 38 + (r % 2 ? 8 : 0);
+      spans += `<span style="top:${top}%;left:${left}%">CVNova · Free CV</span>`;
+    }
+  }
+  return `<div class="cvnova-watermark" aria-hidden="true">${spans}<div class="cvnova-watermark-foot">Free CV — CVNova watermark</div></div>`;
+}
+
+/** Full printable HTML document for one resume record. `watermark: true` adds the free-CV watermark. */
+export function buildResumeHtml(resume, { watermark = false } = {}) {
   const { template, design, state } = resolveResumeDesign(resume);
   if (!state) return '';
   const inner = renderArchetype(design.archetype || template.archetype, state, design, template);
@@ -41,10 +54,15 @@ export function buildResumeHtml(resume) {
     font-size: var(--rp-fs, 14px);
   }
   @media screen { body { background: #eef2f7; padding: 16px 0; } }
+  ${watermark ? `
+  .cvnova-watermark { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+  .cvnova-watermark span { position: absolute; font-family: Inter, Arial, sans-serif; font-weight: 800; font-size: 30px; line-height: 1; color: rgba(15, 23, 42, 0.11); transform: rotate(-32deg); white-space: nowrap; letter-spacing: 0.04em; }
+  .cvnova-watermark-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 0; text-align: center; font-family: Inter, Arial, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(15, 23, 42, 0.55); background: rgba(255, 255, 255, 0.82); border-top: 1px solid rgba(15, 23, 42, 0.18); }` : ''}
 </style>
 </head>
 <body>
 <div class="resume-print-root" style="${vars}">${inner}</div>
+${watermark ? watermarkHtml() : ''}
 </body>
 </html>`;
 }
@@ -52,11 +70,12 @@ export function buildResumeHtml(resume) {
 /**
  * Open the A4 print dialog (Save as PDF) for a resume record or an
  * ad-hoc object { data, design, templateId, archetype, name }.
+ * Pass { watermark: true } for a free download (adds the CVNova watermark).
  */
-export function exportResumePdf(resume) {
+export function exportResumePdf(resume, { watermark = false } = {}) {
   return new Promise((resolve) => {
     let html = '';
-    try { html = buildResumeHtml(resume); } catch (err) { console.error('PDF build error:', err); }
+    try { html = buildResumeHtml(resume, { watermark }); } catch (err) { console.error('PDF build error:', err); }
     if (!html) { resolve(false); return; }
 
     const old = document.getElementById('cvnovaPrintFrame');

@@ -362,14 +362,23 @@
             gatedDownload({
                 resumeName,
                 templateName: tpl ? tpl.name : (rec.templateId || ''),
+                onFree: async () => {
+                    const old = btn.textContent;
+                    btn.disabled = true;
+                    btn.textContent = 'Opening…';
+                    await exportResumePdf(rec, { watermark: true });
+                    btn.disabled = false;
+                    btn.textContent = old;
+                    toast('Free A4 PDF ready with watermark — choose "Save as PDF"');
+                },
                 onApproved: async () => {
                     const old = btn.textContent;
                     btn.disabled = true;
                     btn.textContent = 'Opening…';
-                    await exportResumePdf(rec);
+                    await exportResumePdf(rec, { watermark: false });
                     btn.disabled = false;
                     btn.textContent = old;
-                    toast('A4 PDF ready — choose "Save as PDF"');
+                    toast('Clean A4 PDF ready (no watermark) — choose "Save as PDF"');
                 }
             });
         });

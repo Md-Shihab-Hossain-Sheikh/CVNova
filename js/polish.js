@@ -223,7 +223,7 @@
         bar.innerHTML = `
             <div class="container" style="display:flex; gap: 16px; align-items:center; justify-content: space-between; flex-wrap: wrap;">
                 <div>
-                    <strong>Ready to build your first CV?</strong> <span style="color: var(--text-muted); font-size: 0.92rem;">Free to build. Pay only for the PDF.</span>
+                    <strong>Ready to build your first CV?</strong> <span style="color: var(--text-muted); font-size: 0.92rem;">Free to build. Download free with a watermark, or pay for a clean PDF.</span>
                 </div>
                 <div style="display:flex; gap: 8px; flex-shrink: 0;">
                     <a href="templates" class="btn btn-ghost btn-sm" style="border: 1px solid var(--border);">See templates</a>

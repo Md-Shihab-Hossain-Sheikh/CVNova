@@ -1,5 +1,5 @@
 // js/templates-data.js
-// CVNova — 100 unique CV designs across 8 categories.
+// CVNova — 200 unique CV designs across 8 categories.
 // Every template has its own name, archetype, accent color, font and paper tint.
 import { defaultDesignFor } from './design-presets.js';
 
@@ -146,7 +146,123 @@ export const TEMPLATES = [
   mk('applicant','Applicant','ats',['ats','entry-level','clean'],'Simple and safe from top to bottom.',92,'ats-pure'),
   mk('talent-scan','Talent Scan','ats',['ats','corporate','sales'],'Results-focused plain layout.',92,'classic-boxed'),
   mk('career-plain','Career Plain','ats',['ats','minimal','career-change'],'Clear, plain layout for any role.',93,'ats-pure'),
-  mk('std-resume','Standard Resume','ats',['ats','formal','corporate'],'Meet the classic standard format.',94,'ats-table')
+  mk('std-resume','Standard Resume','ats',['ats','formal','corporate'],'Meet the classic standard format.',94,'ats-table'),
+
+  // ---------- Modern (14 more → 30) ----------
+  mk('vertex-wave','Vertex Wave','modern',['tech','gradient','startup'],'Wave accents with a crisp single-column body.',86,'sidebar-left'),
+  mk('pulse','Pulse','modern',['tech','startup','product'],'Pulse timeline for fast-moving product teams.',87,'timeline'),
+  mk('beacon','Beacon','modern',['corporate','tech','leadership'],'Bright header band with clear section markers.',86,'banner-split'),
+  mk('horizon','Horizon','modern',['minimal','tech','clean'],'Wide margins and a calm horizontal header.',85,'minimal-teal'),
+  mk('quartz','Quartz','modern',['tech','data','analytics'],'Crystal-clear data role layout with neat chips.',86,'sidebar-right'),
+  mk('signal','Signal','modern',['tech','engineering','clean'],'Plain, parser-friendly layout for engineers.',85,'ats-pure'),
+  mk('canvas-pro','Canvas Pro','modern',['creative','tech','portfolio'],'Portfolio-ready modern split banner.',86,'banner-split'),
+  mk('glacier','Glacier','modern',['minimal','corporate','clean'],'Cool blue tones with a Europass-style header.',85,'europass'),
+  mk('kinetic','Kinetic','modern',['tech','startup','marketing'],'Bold sidebar bars for growth and marketing roles.',84,'sidebar-bars'),
+  mk('lucid','Lucid','modern',['minimal','design','clean'],'Framed sections with plenty of breathing room.',85,'classic-boxed'),
+  mk('modular','Modular','modern',['tech','product','engineering'],'Block-based timeline for product builders.',84,'timeline'),
+  mk('northstar','Northstar','modern',['corporate','strategy','consulting'],'Clear hierarchy for strategy and ops roles.',87,'sidebar-left'),
+  mk('polaris','Polaris','modern',['tech','science','research'],'Structured two-column design for R&D profiles.',84,'europass'),
+  mk('stripe-line','Stripe Line','modern',['minimal','tech','finance'],'Thin striped table for tidy credentials.',83,'bd-table'),
+
+  // ---------- Professional (14 more → 28) ----------
+  mk('aldgate','Aldgate','professional',['finance','banking','formal'],'Traditional banking format with steady rules.',87,'classic-boxed'),
+  mk('archway','Archway','professional',['consulting','corporate','strategy'],'Structured table layout for consulting profiles.',86,'bd-table'),
+  mk('barrister','Barrister','professional',['law','formal','legal'],'Strong banner for legal and compliance roles.',88,'banner-bd'),
+  mk('cambridge','Cambridge','professional',['academic','professional','formal'],'Classic academic-professional look.',87,'classic-boxed'),
+  mk('cardinal','Cardinal','professional',['corporate','management','hr'],'Sidebar summary for managers and HR leads.',86,'sidebar-left'),
+  mk('charter','Charter','professional',['consulting','finance','corporate'],'Europass-style profile for finance consultants.',86,'europass'),
+  mk('civic','Civic','professional',['government','policy','public'],'Clear table format for public sector roles.',85,'bd-table'),
+  mk('clarendon','Clarendon','professional',['law','consulting','formal'],'Formal boxed sections for advisory roles.',85,'classic-boxed'),
+  mk('concord','Concord','professional',['corporate','hr','operations'],'Banner header for operations and HR.',84,'banner-bd'),
+  mk('cornwall','Cornwall','professional',['finance','formal','accounting'],'Right sidebar for finance and audit profiles.',85,'sidebar-right'),
+  mk('guildhall','Guildhall','professional',['banking','law','formal'],'Boxed classic layout for banking roles.',86,'classic-boxed'),
+  mk('harvard-line','Harvard Line','professional',['academic','professional','research'],'Banner-led layout for research professionals.',85,'banner-bd'),
+  mk('jubilee','Jubilee','professional',['corporate','sales','marketing'],'Tidy table for sales and account managers.',84,'bd-table'),
+  mk('kensington','Kensington','professional',['consulting','strategy','corporate'],'Left sidebar with a clear consulting brief.',85,'sidebar-left'),
+
+  // ---------- Minimal (12 more → 24) ----------
+  mk('cotton','Cotton','minimal',['minimal','clean','soft'],'Soft, plain single column with light spacing.',85,'ats-pure'),
+  mk('dawn','Dawn','minimal',['minimal','clean','student'],'Fresh right-side accent for early careers.',84,'minimal-teal'),
+  mk('fern','Fern','minimal',['minimal','sustainability','clean'],'Grounded boxed layout with quiet headings.',84,'classic-boxed'),
+  mk('linen','Linen','minimal',['minimal','clean','formal'],'Europass-style simplicity with airy margins.',83,'europass'),
+  mk('mist','Mist','minimal',['minimal','creative','clean'],'Light and plain, built for easy reading.',84,'ats-pure'),
+  mk('nordic','Nordic','minimal',['minimal','clean','corporate'],'Left sidebar with Scandinavian restraint.',86,'sidebar-left'),
+  mk('pebble','Pebble','minimal',['minimal','clean','simple'],'Boxed sections with even spacing.',83,'classic-boxed'),
+  mk('reed','Reed','minimal',['minimal','writing','editorial'],'Europass layout for writers and editors.',83,'europass'),
+  mk('sage','Sage','minimal',['minimal','wellbeing','clean'],'Calm right-side accent for care roles.',82,'minimal-teal'),
+  mk('still','Still','minimal',['minimal','clean','ats'],'Quiet plain text, maximum ATS safety.',83,'ats-pure'),
+  mk('timber','Timber','minimal',['minimal','formal','clean'],'Warm neutral boxed layout.',82,'classic-boxed'),
+  mk('willow','Willow','minimal',['minimal','creative','clean'],'Soft sidebar for creative minimalists.',83,'sidebar-left'),
+
+  // ---------- Creative (12 more → 24) ----------
+  mk('artisan','Artisan','creative',['creative','design','portfolio'],'Split banner with a handcrafted feel.',87,'banner-split'),
+  mk('brushline','Brushline','creative',['creative','art','portfolio'],'Expressive right accent for visual artists.',86,'minimal-teal'),
+  mk('chroma','Chroma','creative',['creative','design','gradient'],'Colour-bar sidebar for brand designers.',85,'sidebar-bars'),
+  mk('doodle','Doodle','creative',['creative','illustration','playful'],'Playful timeline for illustrators.',84,'timeline'),
+  mk('fresco','Fresco','creative',['creative','art','portfolio'],'Framed sections for studio portfolios.',85,'classic-boxed'),
+  mk('graffiti','Graffiti','creative',['creative','bold','street'],'Bold split banner with high contrast.',84,'banner-split'),
+  mk('kairos','Kairos','creative',['creative','marketing','brand'],'Right sidebar for brand and content roles.',85,'sidebar-right'),
+  mk('lumen-pop','Lumen Pop','creative',['creative','design','modern'],'Bright timeline for design teams.',84,'timeline'),
+  mk('mandala','Mandala','creative',['creative','culture','design'],'Patterned sidebar for cultural roles.',83,'sidebar-left'),
+  mk('papier','Papier','creative',['creative','editorial','writing'],'Europass layout with an editorial touch.',83,'europass'),
+  mk('retro-print','Retro Print','creative',['creative','bold','portfolio'],'Print-style banner with strong headings.',84,'banner-bd'),
+  mk('studio-noir','Studio Noir','creative',['creative','design','dark'],'Dark sidebar for studio creatives.',85,'sidebar-dark'),
+
+  // ---------- Executive (10 more → 20) ----------
+  mk('boardroom-elite','Boardroom Elite','executive',['executive','leadership','corporate'],'Top-band layout for board-level profiles.',89,'banner-bd'),
+  mk('chair','Chair','executive',['executive','leadership','formal'],'Dark sidebar for department heads.',87,'sidebar-dark'),
+  mk('chief','Chief','executive',['executive','corporate','strategy'],'Europass format for senior leadership.',88,'europass'),
+  mk('echelon','Echelon','executive',['executive','strategy','finance'],'Table-led layout for senior finance leaders.',88,'bd-table'),
+  mk('emeritus','Emeritus','executive',['executive','academic','leadership'],'Boxed classic for academic leaders.',86,'classic-boxed'),
+  mk('grandee','Grandee','executive',['executive','finance','banking'],'Banner band for senior bankers.',87,'banner-bd'),
+  mk('helmsman','Helmsman','executive',['executive','leadership','operations'],'Sidebar layout for operations leaders.',87,'sidebar-left'),
+  mk('mandarin','Mandarin','executive',['executive','management','consulting'],'Europass format for managing partners.',86,'europass'),
+  mk('premier','Premier','executive',['executive','corporate','director'],'Tidy table for director-level profiles.',88,'bd-table'),
+  mk('sovereign','Sovereign','executive',['executive','formal','c-suite'],'Classic boxed layout for C-suite roles.',87,'classic-boxed'),
+
+  // ---------- Student (14 more → 26) ----------
+  mk('apprentice','Apprentice','student',['student','entry-level','training'],'Boxed layout that highlights training.',87,'classic-boxed'),
+  mk('campus-ace','Campus Ace','student',['student','academic','scholarship'],'Fresh right accent for high achievers.',87,'minimal-teal'),
+  mk('coed','Co-Ed','student',['student','entry-level','clean'],'Plain and safe for first applications.',85,'ats-pure'),
+  mk('college-pro','College Pro','student',['student','internship','campus'],'Sidebar layout for internship seekers.',86,'sidebar-left'),
+  mk('freshman','Freshman','student',['student','entry-level','first-job'],'Timeline that puts education first.',86,'timeline'),
+  mk('grad-launch','Grad Launch','student',['student','graduate','entry-level'],'Right accent built for new graduates.',87,'minimal-teal'),
+  mk('headstart','Headstart','student',['student','entry-level','tech'],'Plain ATS layout for tech starters.',86,'ats-pure'),
+  mk('junior-pro','Junior Pro','student',['student','corporate','entry-level'],'Banner header for junior corporate roles.',85,'banner-bd'),
+  mk('major','Major','student',['student','academic','education'],'Boxed format that shows your degree.',84,'classic-boxed'),
+  mk('next-step','Next Step','student',['student','career-change','entry-level'],'Sidebar layout for career switchers.',85,'sidebar-left'),
+  mk('rookie','Rookie','student',['student','entry-level','simple'],'Clean timeline for first-timers.',84,'timeline'),
+  mk('scholar-start','Scholar Start','student',['student','scholarship','academic'],'Europass look for scholarship applications.',85,'europass'),
+  mk('trainee','Trainee','student',['student','internship','training'],'Table layout for trainees and interns.',86,'ats-table'),
+  mk('uni-starter','Uni Starter','student',['student','entry-level','minimal'],'Simple boxed layout for university leavers.',85,'classic-boxed'),
+
+  // ---------- Academic (10 more → 20) ----------
+  mk('citation-pro','Citation Pro','academic',['academic','research','publications'],'Boxed classic with room for citations.',86,'classic-boxed'),
+  mk('dissertation-pro','Dissertation Pro','academic',['academic','research','thesis'],'Table layout for long research CVs.',86,'bd-table'),
+  mk('lecturer','Lecturer','academic',['academic','teaching','education'],'Europass format for teaching profiles.',85,'europass'),
+  mk('postdoc','Postdoc','academic',['academic','research','science'],'Sidebar layout for postdoctoral roles.',86,'sidebar-left'),
+  mk('professor','Professor','academic',['academic','teaching','senior'],'Formal boxed format for professors.',87,'classic-boxed'),
+  mk('publication','Publication','academic',['academic','publications','research'],'Table-led layout for publication lists.',84,'bd-table'),
+  mk('research-pro','Research Pro','academic',['academic','research','science'],'Europass layout for research scientists.',86,'europass'),
+  mk('scholar-pro','Scholar Pro','academic',['academic','research','grants'],'Framed sections for grant applications.',85,'classic-boxed'),
+  mk('thesis-pro','Thesis Pro','academic',['academic','research','minimal'],'Plain text layout, easy for reviewers.',84,'ats-pure'),
+  mk('university','University','academic',['academic','teaching','formal'],'Europass format for university staff.',85,'europass'),
+
+  // ---------- ATS-Friendly (14 more → 28) ----------
+  mk('ats-essential','ATS Essential','ats',['ats','minimal','clean'],'Plain single column with standard headings.',88,'ats-pure'),
+  mk('ats-first','ATS First','ats',['ats','corporate','clean'],'Simple table layout for job portals.',88,'ats-table'),
+  mk('ats-ready','ATS Ready','ats',['ats','tech','clean'],'No graphics, clean reading order.',87,'ats-pure'),
+  mk('ats-standard','ATS Standard','ats',['ats','formal','corporate'],'Standard table layout for any role.',88,'ats-table'),
+  mk('ats-select','ATS Select','ats',['ats','hr','clean'],'Plain format that HR systems parse well.',87,'ats-pure'),
+  mk('ats-simple','ATS Simple','ats',['ats','minimal','clean'],'Simple single column, zero clutter.',87,'ats-pure'),
+  mk('ats-smart','ATS Smart','ats',['ats','tech','minimal'],'Skills-first plain layout.',86,'ats-pure'),
+  mk('ats-sure','ATS Sure','ats',['ats','corporate','clean'],'Framed sections with plain text inside.',86,'classic-boxed'),
+  mk('ats-trust','ATS Trust','ats',['ats','finance','clean'],'Tidy table for finance applications.',86,'ats-table'),
+  mk('clean-track','Clean Track','ats',['ats','minimal','career-change'],'Plain layout for career changers.',86,'ats-pure'),
+  mk('hire-ready','Hire Ready','ats',['ats','sales','clean'],'Framed plain text for sales roles.',86,'classic-boxed'),
+  mk('plain-scan','Plain Scan','ats',['ats','minimal','clean'],'Left-to-right scan in one column.',87,'ats-pure'),
+  mk('resume-base','Resume Base','ats',['ats','formal','clean'],'Basic table format for any industry.',87,'ats-table'),
+  mk('scan-pro','Scan Pro','ats',['ats','tech','corporate'],'Clean single column, easy to parse.',86,'ats-pure')
 ];
 
 /* ============================================================
