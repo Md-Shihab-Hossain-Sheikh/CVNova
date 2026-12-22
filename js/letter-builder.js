@@ -201,7 +201,8 @@ function init() {
         : 'Pay by bKash and submit the TrxID. The admin checks the payment, accepts it, and the PDF opens by itself.'}</p>
     </section>`;
 
-  formHost.innerHTML = formHtml + bottomHtml;
+  const noteHtml = '<p class="a4-fit-note"><span class="a4n-ico" aria-hidden="true">📄</span><span class="a4n-text"><strong>One-page A4:</strong> if your text is long, the paper shrinks a little so everything fits on one A4 page. That is why the preview text can look smaller.</span></p>';
+  formHost.innerHTML = noteHtml + formHtml + bottomHtml;
 
   /* ---------------- Preview ---------------- */
   let previewQueued = false;

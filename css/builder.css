@@ -1400,3 +1400,24 @@
     border-radius: 0 !important;
   }
 }
+
+/* ---- one-page A4 note at the top of the builder form ---- */
+.a4-fit-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  background: var(--bg-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.a4-fit-note .a4n-ico { flex-shrink: 0; line-height: 1.4; }
+.a4-fit-note .a4n-text { min-width: 0; }
+.a4-fit-note strong { color: var(--text-main); font-weight: 700; }
+[data-theme="dark"] .a4-fit-note { background: rgba(99, 102, 241, 0.1); border-color: var(--border); border-left-color: var(--primary); }
+@media print { .a4-fit-note { display: none !important; } }
