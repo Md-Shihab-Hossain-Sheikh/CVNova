@@ -33,6 +33,7 @@ create table if not exists public.user_access (
   status text not null default 'active' check (status in ('active', 'restricted', 'blocked')),
   blocked_until timestamptz,
   reason text,
+  free_access boolean not null default false,
   updated_at timestamptz not null default now(),
   updated_by text
 );
@@ -94,6 +95,9 @@ create table if not exists public.template_prices (
   category text,
   updated_at timestamptz not null default now()
 );
+-- Keep older installs in sync: add free_access column if missing.
+alter table public.user_access add column if not exists free_access boolean not null default false;
+
 -- Keep older installs in sync with the ৳30–৳300 range.
 alter table public.template_prices drop constraint if exists template_prices_price_check;
 alter table public.template_prices add constraint template_prices_price_check check (price between 30 and 300);
@@ -418,6 +422,7 @@ begin
     'status', rec.status,
     'blocked_until', rec.blocked_until,
     'reason', rec.reason,
+    'free_access', rec.free_access,
     'is_admin', v_is_admin,
     'pending_requests', v_pending,
     'server_now', now()
@@ -517,6 +522,7 @@ declare
   v_quote jsonb;
   v_amount int;
   v_recent int := 0;
+  v_free boolean := false;
 begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'error', 'not_signed_in');
@@ -528,6 +534,7 @@ begin
     from auth.users u where u.id = v_uid;
 
   rec := public.sync_user_access(v_uid, v_email, v_name);
+  v_free := coalesce(rec.free_access, false);
 
   if rec.status = 'blocked' then
     return jsonb_build_object('ok', false, 'error', 'blocked', 'status', 'blocked',
@@ -549,20 +556,20 @@ begin
       'amount', req.amount, 'price', greatest(0, coalesce(req.amount, 5) - 5), 'service', 5);
   end if;
 
-  -- A new request needs a valid bKash TrxID.
-  if v_trx = '' then
-    return jsonb_build_object('ok', false, 'error', 'payment_required');
-  end if;
-  if v_trx !~ '^[A-Z0-9]{6,30}$' then
-    return jsonb_build_object('ok', false, 'error', 'invalid_trx');
-  end if;
+  if not v_free then
+    -- A new request needs a valid bKash TrxID.
+    if v_trx = '' then
+      return jsonb_build_object('ok', false, 'error', 'payment_required');
+    end if;
+    if v_trx !~ '^[A-Z0-9]{6,30}$' then
+      return jsonb_build_object('ok', false, 'error', 'invalid_trx');
+    end if;
 
-  -- Server-side amount (client amount is never trusted).
-  v_quote := public.calc_download_quote(p_template_id, p_design);
-  if not coalesce((v_quote ->> 'valid')::boolean, false) then
-    return jsonb_build_object('ok', false, 'error', 'invalid_template');
+    -- Same TrxID can only be submitted once.
+    if exists (select 1 from public.download_requests d where d.bkash_trx = v_trx) then
+      return jsonb_build_object('ok', false, 'error', 'duplicate_trx');
+    end if;
   end if;
-  v_amount := (v_quote ->> 'total')::int;
 
   -- Simple rate limit: stop spam and bot floods (max 6 requests per 15 minutes).
   select count(*) into v_recent
@@ -572,18 +579,39 @@ begin
     return jsonb_build_object('ok', false, 'error', 'rate_limited');
   end if;
 
-  -- Same TrxID can only be submitted once.
-  if exists (select 1 from public.download_requests d where d.bkash_trx = v_trx) then
-    return jsonb_build_object('ok', false, 'error', 'duplicate_trx');
+  if v_free then
+    v_amount := 0;
+  else
+    -- Server-side amount (client amount is never trusted).
+    v_quote := public.calc_download_quote(p_template_id, p_design);
+    if not coalesce((v_quote ->> 'valid')::boolean, false) then
+      return jsonb_build_object('ok', false, 'error', 'invalid_template');
+    end if;
+    v_amount := (v_quote ->> 'total')::int;
   end if;
 
   begin
-    insert into public.download_requests (user_id, email, user_name, resume_name, template_name, amount, bkash_trx, bkash_from)
-    values (v_uid, v_email, v_name, v_resume, v_tpl, v_amount, v_trx, v_from)
-    returning * into req;
+    if v_free then
+      insert into public.download_requests
+        (user_id, email, user_name, resume_name, template_name, amount, bkash_trx, bkash_from,
+         status, admin_note, decided_at, decided_by)
+      values
+        (v_uid, v_email, v_name, v_resume, v_tpl, 0, nullif(v_trx, ''), v_from,
+         'approved', 'Free access granted by admin', now(), 'admin-free')
+      returning * into req;
+    else
+      insert into public.download_requests (user_id, email, user_name, resume_name, template_name, amount, bkash_trx, bkash_from)
+      values (v_uid, v_email, v_name, v_resume, v_tpl, v_amount, v_trx, v_from)
+      returning * into req;
+    end if;
   exception when unique_violation then
     return jsonb_build_object('ok', false, 'error', 'duplicate_trx');
   end;
+
+  if v_free then
+    return jsonb_build_object('ok', true, 'id', req.id, 'status', 'approved', 'reused', false,
+      'amount', 0, 'price', 0, 'service', 0, 'free', true);
+  end if;
 
   return jsonb_build_object('ok', true, 'id', req.id, 'status', 'pending', 'reused', false,
     'amount', v_amount, 'price', v_amount - 5, 'service', 5);
@@ -668,6 +696,7 @@ returns table (
   status text,
   blocked_until timestamptz,
   reason text,
+  free_access boolean,
   joined_at timestamptz,
   last_sign_in_at timestamptz,
   updated_at timestamptz
@@ -701,6 +730,7 @@ begin
       when ua.status = 'restricted' then coalesce(ua.reason, '')
       else ''
     end as reason,
+    coalesce(ua.free_access, false) as free_access,
     u.created_at as joined_at,
     u.last_sign_in_at,
     ua.updated_at
@@ -843,6 +873,54 @@ begin
 end;
 $$;
 
+
+create or replace function public.admin_grant_free_access(
+  p_user_id uuid,
+  p_free boolean default true
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_admin text := public.current_email();
+  v_email text;
+  v_free boolean := coalesce(p_free, false);
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  if p_user_id = auth.uid() then
+    -- allow admin to grant themselves too; no restriction
+    null;
+  end if;
+
+  select u.email into v_email from auth.users u where u.id = p_user_id;
+  if v_email is null then
+    raise exception 'User not found';
+  end if;
+
+  insert into public.user_access (user_id, email, full_name, status, free_access, updated_at, updated_by)
+  select u.id, u.email,
+         coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', ''),
+         'active', v_free, now(), v_admin
+    from auth.users u
+   where u.id = p_user_id
+  on conflict (user_id) do update
+    set free_access = excluded.free_access,
+        updated_at = now(),
+        updated_by = v_admin;
+
+  insert into public.admin_logs (admin_email, action, target_user_id, target_email, details)
+  values (v_admin, 'grant_free_access', p_user_id, v_email,
+          jsonb_build_object('free_access', v_free));
+
+  return jsonb_build_object('ok', true, 'user_id', p_user_id, 'free_access', v_free);
+end;
+$$;
+
 create or replace function public.admin_decide_request(
   p_id uuid,
   p_decision text,
@@ -913,6 +991,7 @@ grant execute on function public.admin_list_users() to authenticated;
 grant execute on function public.admin_list_requests(text, int) to authenticated;
 grant execute on function public.admin_set_status(uuid, text, timestamptz, text) to authenticated;
 grant execute on function public.admin_decide_request(uuid, text, text) to authenticated;
+grant execute on function public.admin_grant_free_access(uuid, boolean) to authenticated;
 
 -- 6. Your admin email -----------------------------------------
 -- Run this whole file once in Supabase SQL Editor. The two owner emails below
@@ -3535,6 +3614,7 @@ declare
   v_price int;
   v_recent int := 0;
   v_auto boolean := false;
+  v_free boolean := false;
 begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'error', 'not_signed_in');
@@ -3546,6 +3626,7 @@ begin
     from auth.users u where u.id = v_uid;
 
   rec := public.sync_user_access(v_uid, v_email, v_name);
+  v_free := coalesce(rec.free_access, false);
 
   if rec.status = 'blocked' then
     return jsonb_build_object('ok', false, 'error', 'blocked', 'status', 'blocked',
@@ -3570,11 +3651,18 @@ begin
     v_price := greatest(20, least(300, tpl.price)) + 5;
   end if;
 
-  if v_trx = '' then
-    return jsonb_build_object('ok', false, 'error', 'payment_required');
-  end if;
-  if v_trx !~ '^[A-Z0-9]{6,30}$' then
-    return jsonb_build_object('ok', false, 'error', 'invalid_trx');
+  if not v_free then
+    if v_trx = '' then
+      return jsonb_build_object('ok', false, 'error', 'payment_required');
+    end if;
+    if v_trx !~ '^[A-Z0-9]{6,30}$' then
+      return jsonb_build_object('ok', false, 'error', 'invalid_trx');
+    end if;
+
+    -- Same TrxID can only be submitted once.
+    if exists (select 1 from public.download_requests d where d.bkash_trx = v_trx) then
+      return jsonb_build_object('ok', false, 'error', 'duplicate_trx');
+    end if;
   end if;
 
   -- Simple rate limit: max 6 requests per 15 minutes.
@@ -3585,13 +3673,20 @@ begin
     return jsonb_build_object('ok', false, 'error', 'rate_limited');
   end if;
 
-  -- Same TrxID can only be submitted once.
-  if exists (select 1 from public.download_requests d where d.bkash_trx = v_trx) then
-    return jsonb_build_object('ok', false, 'error', 'duplicate_trx');
+  if v_free then
+    v_price := 0;
   end if;
 
   begin
-    if v_auto then
+    if v_free then
+      insert into public.download_requests
+        (user_id, email, user_name, resume_name, template_name, amount, bkash_trx, bkash_from,
+         status, admin_note, decided_at, decided_by)
+      values
+        (v_uid, v_email, v_name, v_resume, v_tname, 0, nullif(v_trx, ''), v_from,
+         'approved', 'Free access granted by admin', now(), 'admin-free')
+      returning * into req;
+    elseif v_auto then
       insert into public.download_requests
         (user_id, email, user_name, resume_name, template_name, amount, bkash_trx, bkash_from,
          status, admin_note, decided_at, decided_by)
@@ -3609,6 +3704,11 @@ begin
   exception when unique_violation then
     return jsonb_build_object('ok', false, 'error', 'duplicate_trx');
   end;
+
+  if v_free then
+    return jsonb_build_object('ok', true, 'id', req.id, 'status', 'approved', 'reused', false,
+      'amount', 0, 'price', 0, 'service', 0, 'free', true, 'auto', true);
+  end if;
 
   return jsonb_build_object('ok', true, 'id', req.id, 'status', req.status,
     'auto', v_auto, 'amount', v_price, 'price', v_price);

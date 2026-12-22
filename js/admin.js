@@ -6,6 +6,7 @@ import { supabase } from './supabaseClient.js';
 import {
   getMyAccess, adminListUsers, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
   adminListAccounts, adminListGallery, adminGetGalleryItem,
+  adminGrantFreeAccess,
   formatDateTime, formatRemaining
 } from './access.js';
 
@@ -240,6 +241,11 @@ function userActions(u) {
   const st = userStatus(u);
   const id = esc(u.user_id);
   const buttons = [];
+  if (u.free_access) {
+    buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-user-act="free-off" data-id="${id}">Revoke free</button>`);
+  } else {
+    buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-user-act="free-on" data-id="${id}">Make free</button>`);
+  }
   if (st !== 'active') {
     buttons.push(`<button type="button" class="btn btn-primary btn-sm" data-user-act="active" data-id="${id}">${st === 'blocked' ? 'Unblock' : 'Unrestrict'}</button>`);
   }
@@ -276,7 +282,7 @@ function renderUsers() {
       ? `<div class="ar-note">Reason: ${esc(u.reason)}</div>` : '';
     return `<div class="admin-row" data-user-id="${esc(u.user_id)}">
       <div class="ar-main">
-        <div class="ar-title">${esc(title)} ${userStatusPill(u)}</div>
+        <div class="ar-title">${esc(title)} ${userStatusPill(u)} ${u.free_access ? pill('approved', 'Free access') : ''}</div>
         <div class="ar-meta">${esc(meta)}</div>
         ${reason}
       </div>
@@ -291,6 +297,23 @@ $('userList').addEventListener('click', async (e) => {
   const id = btn.dataset.id;
   const act = btn.dataset.userAct;
   const user = users.find((u) => u.user_id === id);
+
+  if (act === 'free-on' || act === 'free-off') {
+    const free = act === 'free-on';
+    btn.disabled = true;
+    btn.textContent = free ? 'Granting…' : 'Revoking…';
+    try {
+      await adminGrantFreeAccess(id, free);
+      toast(free ? 'Free access granted. This user can download paid items for free.' : 'Free access revoked.');
+      await loadAll({ silent: true });
+    } catch (err) {
+      toast(adminError(err), 'error');
+      btn.disabled = false;
+      btn.textContent = free ? 'Make free' : 'Revoke free';
+    }
+    return;
+  }
+
   if (!user) return;
 
   if (act === 'block') {
@@ -895,5 +918,27 @@ async function boot() {
     if (!document.hidden && !modalOpen && !blockTarget && !galleryDetailOpen) loadAll({ silent: true });
   }, 12000);
 }
+
+function wireFreeAccessControl() {
+  const input = $('freeAccessUserId');
+  if (!input) return;
+  const run = async (fn, okMsg) => {
+    const id = (input.value || '').trim();
+    if (!id) { toast('Enter a user ID.', 'error'); return; }
+    try { await fn(id); toast(okMsg); await loadAll({ silent: true }); }
+    catch (err) { toast(adminError(err), 'error'); }
+  };
+  const grantBtn = $('freeAccessGrantBtn');
+  if (grantBtn) grantBtn.addEventListener('click', () => run((id) => adminGrantFreeAccess(id, true), 'Free access granted.'));
+  const revokeBtn = $('freeAccessRevokeBtn');
+  if (revokeBtn) revokeBtn.addEventListener('click', () => run((id) => adminGrantFreeAccess(id, false), 'Free access revoked.'));
+  const activeBtn = $('freeAccessActivateBtn');
+  if (activeBtn) activeBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'active', null, null), 'User set to active.'));
+  const restrictBtn = $('freeAccessRestrictBtn');
+  if (restrictBtn) restrictBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'restricted', null, 'Restricted by admin'), 'User restricted.'));
+  const blockBtn = $('freeAccessBlockBtn');
+  if (blockBtn) blockBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'blocked', new Date(Date.now() + 86400000).toISOString(), 'Blocked by admin'), 'User blocked for 24 hours.'));
+}
+wireFreeAccessControl();
 
 boot();

@@ -210,8 +210,35 @@ function startFreeDownload() {
 }
 
 // Paid download: needs a signed-in account, then shows the bKash form.
+async function startFreePaidDownload() {
+  if (!active) return;
+  showGate('loading');
+  const reqFn = typeof active.requestFn === 'function' ? active.requestFn : requestDownload;
+  const res = await reqFn(active.resumeName, active.templateName, {
+    templateId: active.templateId, design: active.design
+  });
+  if (!res || !res.ok) {
+    busy = false;
+    const code = res && res.error;
+    if (code === 'blocked' || code === 'restricted') { showGate(code, { access: res }); return; }
+    if (code === 'unavailable') { showGate('unavailable'); return; }
+    showGate('error', { message: (res && res.message) || 'Could not start the free download. Try again.' });
+    return;
+  }
+  if (res.status === 'approved') {
+    await finishApproved(res.id);
+    return;
+  }
+  showGate('pending', { name: active.resumeName, paid: true });
+  startPolling(res.id);
+}
+
 async function startPaidDownload() {
   if (!active) return;
+  if (active.freeAccess) {
+    await startFreePaidDownload();
+    return;
+  }
   let session = null;
   try {
     const res = await supabase.auth.getSession();
@@ -431,8 +458,9 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
 
   // Blocked / restricted accounts cannot download at all. Guests can still
   // use the free watermarked download.
+  let access = null;
   if (session) {
-    const access = await getMyAccess({ force: true });
+    access = await getMyAccess({ force: true });
     if (access && access.status === 'blocked') {
       busy = false;
       showGate('blocked', { access });
@@ -444,12 +472,17 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
       return;
     }
   }
+  if (active) active.freeAccess = !!(access && access.free_access);
 
   // Paid-only products (appointment / application letters): no free option.
   if (active.skipChoose) {
     if (!session) {
       busy = false;
       showGate('signin');
+      return;
+    }
+    if (active.freeAccess) {
+      await startFreePaidDownload();
       return;
     }
     showGate('pay', { name: active.resumeName });

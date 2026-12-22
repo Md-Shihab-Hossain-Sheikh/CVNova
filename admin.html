@@ -141,6 +141,14 @@
                 <h2>Users</h2>
                 <input type="search" id="userSearch" placeholder="Search by name or email" aria-label="Search users" autocomplete="off" />
             </div>
+            <div class="admin-free-control" style="margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <input type="text" id="freeAccessUserId" placeholder="Enter any user ID (UUID)" aria-label="User ID" autocomplete="off" style="flex:1;min-width:220px;" />
+                <button type="button" class="btn btn-primary btn-sm" id="freeAccessGrantBtn">Grant free access</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRevokeBtn">Revoke free</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessActivateBtn">Set active</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRestrictBtn">Restrict</button>
+                <button type="button" class="btn btn-secondary btn-sm admin-block-btn" id="freeAccessBlockBtn">Block 24h</button>
+            </div>
             <p class="admin-help"><strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal.</p>
             <div class="admin-list" id="userList" aria-live="polite"></div>
         </section>

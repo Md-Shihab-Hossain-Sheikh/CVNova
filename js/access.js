@@ -126,6 +126,7 @@ export async function getMyAccess({ force = false } = {}) {
     blocked_until: data.blocked_until || null,
     reason: data.reason || '',
     is_admin: !!data.is_admin,
+    free_access: !!data.free_access,
     pending_requests: Number(data.pending_requests) || 0,
     fetchedAt: Date.now(),
     not_setup: false,
@@ -310,6 +311,15 @@ export async function adminGetGalleryItem(id) {
   if (error) throw error;
   if (!data || !data.ok) throw new Error((data && data.error) || 'not_found');
   return data.item;
+}
+
+export async function adminGrantFreeAccess(userId, free = true) {
+  const { data, error } = await supabase.rpc('admin_grant_free_access', {
+    p_user_id: userId,
+    p_free: !!free
+  });
+  if (error) throw error;
+  return data || { ok: true };
 }
 
 export async function adminDecideRequest(id, decision, note = null) {
