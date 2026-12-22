@@ -61,6 +61,24 @@
     </section>
 
     <div id="adminContent" hidden>
+        <details class="admin-setup-note" id="resetSetupNote">
+            <summary>🔑 Setup note: password reset (Supabase Redirect URLs)</summary>
+            <div class="asn-body">
+                <p>Do this once, so the <strong>Forgot password?</strong> email link opens our reset page.</p>
+                <ol>
+                    <li>Open Supabase Dashboard → <strong>Authentication</strong> → <strong>URL Configuration</strong>.</li>
+                    <li>Set <strong>Site URL</strong> to <code>https://md-shihab-hossain-sheikh.github.io/CVNova</code>.</li>
+                    <li>In <strong>Redirect URLs</strong>, add these two lines and click <strong>Save</strong>:
+                        <div class="asn-urls">
+                            <code>https://md-shihab-hossain-sheikh.github.io/CVNova/reset-password</code>
+                            <code>https://md-shihab-hossain-sheikh.github.io/CVNova/**</code>
+                        </div>
+                    </li>
+                </ol>
+                <a class="asn-link" href="https://github.com/Md-Shihab-Hossain-Sheikh/CVNova/blob/main/PASSWORD-RESET-SETUP.md" target="_blank" rel="noopener">Full setup note: PASSWORD-RESET-SETUP.md →</a>
+            </div>
+        </details>
+
         <div class="admin-stats" aria-label="Overview">
             <div class="admin-stat">
                 <div class="as-num" id="statTotal">0</div>
