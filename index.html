@@ -56,11 +56,28 @@
             <div class="dp-player" id="cvDemo" role="region" aria-label="Demo video: how to make a CV on CVNova">
                 <div class="dp-top">
                     <span class="dp-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span class="dp-title">Demo — how to make a CV in 60 seconds</span>
+                    <span class="dp-title">Demo — how to make a CV (template, color, text, download)</span>
                     <span class="dp-badge">DEMO</span>
                 </div>
                 <div class="dp-stage">
                     <div class="dp-form" aria-hidden="true">
+                        <div class="dp-pick" data-field="template">
+                            <span class="dp-label">1. Choose template</span>
+                            <div class="dp-tpls" id="dpTpls">
+                                <span class="dp-tpl-btn dp-on" data-tpl="modern"><i></i>Modern</span>
+                                <span class="dp-tpl-btn" data-tpl="classic"><i></i>Classic</span>
+                                <span class="dp-tpl-btn" data-tpl="exec"><i></i>Exec</span>
+                            </div>
+                        </div>
+                        <div class="dp-pick" data-field="color">
+                            <span class="dp-label">2. Choose color</span>
+                            <div class="dp-swatches" id="dpSwatches">
+                                <span class="dp-swatch dp-on" data-color="#6366f1" style="--sw:#6366f1"></span>
+                                <span class="dp-swatch" data-color="#0d9488" style="--sw:#0d9488"></span>
+                                <span class="dp-swatch" data-color="#2563eb" style="--sw:#2563eb"></span>
+                                <span class="dp-swatch" data-color="#e11d48" style="--sw:#e11d48"></span>
+                            </div>
+                        </div>
                         <div class="dp-field" data-field="name">
                             <span class="dp-label">Full name</span>
                             <div class="dp-value dp-placeholder" id="dpName">Type your name…</div>
@@ -78,7 +95,7 @@
                             <span id="dpDownloadLabel">Download PDF</span>
                         </div>
                     </div>
-                    <div class="dp-doc" aria-hidden="true">
+                    <div class="dp-doc dp-tpl-modern" id="dpDoc" aria-hidden="true">
                         <div class="dp-doc-head">
                             <div class="dp-avatar" id="dpAvatar">SH</div>
                             <div>
@@ -99,7 +116,7 @@
                     <div class="dp-end" id="dpEnd">
                         <span class="dp-end-ico" aria-hidden="true">✓</span>
                         <strong>Your CV is ready</strong>
-                        <span>Edit any line. Download an A4 PDF.</span>
+                        <span>Template, color and text — download as A4 PDF.</span>
                         <a href="builder">Try the builder →</a>
                     </div>
                 </div>
@@ -108,7 +125,7 @@
                     <div class="dp-bar" id="dpBar" role="slider" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
                         <div class="dp-bar-fill" id="dpFill"></div>
                     </div>
-                    <span class="dp-time" id="dpTime">0:00 / 0:15</span>
+                    <span class="dp-time" id="dpTime">0:00 / 0:18</span>
                 </div>
             </div>
         </div>
