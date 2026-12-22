@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/styles.css" />
 <link rel="stylesheet" href="css/cv-archetypes.css" />
+<link rel="stylesheet" href="css/cv-demo.css" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
 <link rel="manifest" href="manifest.json" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -52,39 +53,64 @@
             </div>
         </div>
         <div class="hero-preview">
-            <div class="float-chip c1">
-                <span class="ic">CV</span>
-                <span><strong>700</strong> templates</span>
-            </div>
-            <div class="float-chip c2">
-                <span class="ic">PDF</span>
-                <span>Ready to download</span>
-            </div>
-            <div class="hero-card" data-parallax="0.12">
-                <div class="row">
-                    <div class="avatar">SH</div>
-                    <div>
-                        <div class="name">Shihab Hossain</div>
-                        <div class="title">Full Stack Developer · Sirajgonj, BD</div>
+            <div class="dp-player" id="cvDemo" role="region" aria-label="Demo video: how to make a CV on CVNova">
+                <div class="dp-top">
+                    <span class="dp-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="dp-title">Demo — how to make a CV in 60 seconds</span>
+                    <span class="dp-badge">DEMO</span>
+                </div>
+                <div class="dp-stage">
+                    <div class="dp-form" aria-hidden="true">
+                        <div class="dp-field" data-field="name">
+                            <span class="dp-label">Full name</span>
+                            <div class="dp-value dp-placeholder" id="dpName">Type your name…</div>
+                        </div>
+                        <div class="dp-field" data-field="title">
+                            <span class="dp-label">Job title</span>
+                            <div class="dp-value dp-placeholder" id="dpTitle">Type your job title…</div>
+                        </div>
+                        <div class="dp-field" data-field="summary">
+                            <span class="dp-label">Summary</span>
+                            <div class="dp-value dp-placeholder" id="dpSummary">Write 2 lines about you…</div>
+                        </div>
+                        <div class="dp-btn-download" id="dpDownload">
+                            <span aria-hidden="true">⬇</span>
+                            <span id="dpDownloadLabel">Download PDF</span>
+                        </div>
+                    </div>
+                    <div class="dp-doc" aria-hidden="true">
+                        <div class="dp-doc-head">
+                            <div class="dp-avatar" id="dpAvatar">SH</div>
+                            <div>
+                                <div class="dp-doc-name" id="dpDocName">Your Name</div>
+                                <div class="dp-doc-role" id="dpDocRole">Job title</div>
+                            </div>
+                        </div>
+                        <div class="dp-doc-sec">Summary</div>
+                        <div class="dp-doc-text" id="dpDocSummary">Your summary appears here as you type.</div>
+                        <div class="dp-doc-sec">Skills</div>
+                        <div class="dp-chips" id="dpChips"></div>
+                        <div class="dp-pdf" id="dpPdf"><span aria-hidden="true">✓</span> PDF ready</div>
+                    </div>
+                    <span class="dp-ripple" id="dpRipple" aria-hidden="true"></span>
+                    <svg class="dp-pointer" id="dpPointer" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 3l14 8-6.2 1.6L10.5 19z" fill="#fff" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="dp-end" id="dpEnd">
+                        <span class="dp-end-ico" aria-hidden="true">✓</span>
+                        <strong>Your CV is ready</strong>
+                        <span>Edit any line. Download an A4 PDF.</span>
+                        <a href="builder">Try the builder →</a>
                     </div>
                 </div>
-                <hr/>
-                <div class="sec-title">Professional Summary</div>
-                <div class="line w-90 gradient"></div>
-                <div class="line w-75"></div>
-                <div class="sec-title mt-4">Experience</div>
-                <div class="line w-60 gradient"></div>
-                <div class="line w-90"></div>
-                <div class="line w-75"></div>
-                <div class="sec-title mt-4">Skills</div>
-                <div class="row" style="gap: 6px; flex-wrap: wrap;">
-                    <span style="background:var(--primary-50);color:var(--primary-700);padding:4px 10px;border-radius:999px;font-size:0.74rem; font-weight:600">Figma</span>
-                    <span style="background:var(--violet-100);color:var(--violet-700);padding:4px 10px;border-radius:999px;font-size:0.74rem; font-weight:600">Design Systems</span>
-                    <span style="background:var(--blue-100);color:var(--blue-700);padding:4px 10px;border-radius:999px;font-size:0.74rem; font-weight:600">UX Research</span>
-                    <span style="background:#ecfdf5;color:#047857;padding:4px 10px;border-radius:999px;font-size:0.74rem; font-weight:600">+ 4 more</span>
+                <div class="dp-controls">
+                    <button type="button" class="dp-ctrl" id="dpPlay" aria-label="Play demo">▶</button>
+                    <div class="dp-bar" id="dpBar" role="slider" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                        <div class="dp-bar-fill" id="dpFill"></div>
+                    </div>
+                    <span class="dp-time" id="dpTime">0:00 / 0:15</span>
                 </div>
             </div>
-            <div class="hero-card back"></div>
         </div>
     </div>
 </section>
@@ -210,6 +236,7 @@
 
 <script src="js/main.js"></script>
 <script src="js/polish.js"></script>
+<script src="js/cv-demo.js"></script>
 <script>CVNova.init('index');</script>
 
 <script>

@@ -1,0 +1,388 @@
+/* ============================================================
+   CVNova — Hero "how to make a CV" demo player
+   A code-built video-style demo that plays inside the hero.
+   ============================================================ */
+
+.hero-preview { position: relative; perspective: none; }
+
+.dp-player {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    max-width: 560px;
+    margin: 0 auto;
+    width: 100%;
+    text-align: left;
+}
+
+/* ---- top bar ---- */
+.dp-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-muted);
+}
+.dp-dots { display: flex; gap: 5px; flex-shrink: 0; }
+.dp-dots i {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--border); display: block;
+}
+.dp-dots i:nth-child(1) { background: #f87171; }
+.dp-dots i:nth-child(2) { background: #fbbf24; }
+.dp-dots i:nth-child(3) { background: #34d399; }
+.dp-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.dp-badge {
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--grad-1);
+}
+
+/* ---- stage ---- */
+.dp-stage {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.10), transparent 45%),
+        radial-gradient(circle at 90% 90%, rgba(139, 92, 246, 0.10), transparent 45%),
+        var(--bg-main);
+    min-height: 280px;
+}
+
+/* ---- builder form (left) ---- */
+.dp-form {
+    flex: 1.05;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.dp-field {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 9px;
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+.dp-field.dp-active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-100);
+}
+.dp-label {
+    display: block;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+.dp-value {
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--text-main);
+    min-height: 1.05em;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+.dp-value.dp-placeholder { color: var(--text-faint, var(--text-muted)); opacity: .55; }
+.dp-caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 0.86em;
+    margin-left: 1px;
+    vertical-align: -0.1em;
+    background: var(--primary);
+    animation: dpBlink 1s steps(2, start) infinite;
+}
+.dp-field:not(.dp-active) .dp-caret { display: none; }
+@keyframes dpBlink { to { visibility: hidden; } }
+
+.dp-btn-download {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--grad-1);
+    border-radius: 10px;
+    padding: 9px 10px;
+    box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+    user-select: none;
+}
+.dp-btn-download.dp-clicked {
+    transform: scale(0.95);
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.35);
+}
+.dp-btn-download.dp-done {
+    background: linear-gradient(135deg, #10b981, #22c55e);
+    box-shadow: 0 6px 14px rgba(16, 185, 129, 0.35);
+}
+
+/* ---- CV preview doc (right) ---- */
+.dp-doc {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
+    overflow: hidden;
+}
+.dp-doc-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+.dp-avatar {
+    width: 30px; height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--grad-1);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 0.62rem;
+    font-weight: 800;
+    transition: transform .2s ease;
+}
+.dp-avatar.dp-pop { transform: scale(1.12); }
+.dp-doc-name {
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text-main);
+    min-height: 1.2em;
+}
+.dp-doc-role {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    min-height: 1em;
+}
+.dp-doc-sec {
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary-700);
+    margin: 8px 0 3px;
+}
+.dp-doc-text {
+    font-size: 0.66rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    min-height: 1em;
+    word-break: break-word;
+}
+.dp-chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 18px; }
+.dp-chip {
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--primary-50);
+    color: var(--primary-700);
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+    transition: opacity .25s ease, transform .25s ease;
+}
+.dp-chip.dp-show { opacity: 1; transform: none; }
+[data-theme="dark"] .dp-chip { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; }
+
+/* PDF stamp that pops up after Download is clicked */
+.dp-pdf {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 999px;
+    color: #047857;
+    background: #d1fae5;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+    transition: opacity .3s ease, transform .3s ease;
+    white-space: nowrap;
+}
+.dp-pdf.dp-show { opacity: 1; transform: none; }
+[data-theme="dark"] .dp-pdf { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+/* fake mouse pointer moving to the Download button */
+.dp-pointer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .25s ease;
+    filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.35));
+    will-change: transform;
+}
+.dp-pointer.dp-show { opacity: 1; }
+.dp-pointer.dp-press { transform-origin: 2px 2px; }
+.dp-ripple {
+    position: absolute;
+    width: 26px; height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 4;
+}
+.dp-ripple.dp-go { animation: dpRipple .5s ease-out; }
+@keyframes dpRipple {
+    0% { opacity: .8; transform: scale(0.3); }
+    100% { opacity: 0; transform: scale(1.8); }
+}
+
+/* end card */
+.dp-end {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease;
+    z-index: 6;
+}
+.dp-end.dp-show { opacity: 1; pointer-events: auto; }
+.dp-end-ico {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #10b981, #22c55e);
+    font-size: 1.3rem;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.4);
+}
+.dp-end strong { font-size: 1rem; font-weight: 800; }
+.dp-end span { font-size: 0.78rem; opacity: 0.85; }
+.dp-end a {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: #4338ca;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+/* ---- controls bar ---- */
+.dp-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+.dp-ctrl {
+    flex-shrink: 0;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--grad-1);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1;
+    transition: transform .15s ease, filter .2s ease;
+}
+.dp-ctrl:hover { filter: brightness(1.08); }
+.dp-ctrl:active { transform: scale(0.94); }
+.dp-ctrl:focus-visible { outline: 3px solid var(--primary-200); outline-offset: 2px; }
+.dp-bar {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-muted);
+    cursor: pointer;
+    overflow: hidden;
+}
+.dp-bar-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--grad-1);
+}
+.dp-time {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 66px;
+    text-align: right;
+}
+
+/* ---- small screens ---- */
+@media (max-width: 600px) {
+    .dp-stage { flex-direction: column; min-height: 0; padding: 12px; gap: 10px; }
+    .dp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dp-field[data-field="summary"] { grid-column: 1 / -1; }
+    .dp-btn-download { grid-column: 1 / -1; margin-top: 0; }
+    .dp-doc { min-height: 190px; padding: 12px 14px; }
+    .dp-doc-name { font-size: 0.95rem; }
+    .dp-doc-text { font-size: 0.72rem; }
+    .dp-chip { font-size: 0.66rem; }
+}
+
+/* ---- reduced motion: no moving parts ---- */
+@media (prefers-reduced-motion: reduce) {
+    .dp-caret { animation: none; }
+    .dp-chip, .dp-pdf, .dp-pointer, .dp-end, .dp-field, .dp-avatar { transition: none; }
+    .dp-ripple.dp-go { animation: none; }
+}
