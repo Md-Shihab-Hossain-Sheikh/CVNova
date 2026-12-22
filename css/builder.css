@@ -1403,6 +1403,7 @@
 
 /* ---- one-page A4 note at the top of the builder form ---- */
 .a4-fit-note {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 7px;
@@ -1421,3 +1422,48 @@
 .a4-fit-note strong { color: var(--text-main); font-weight: 700; }
 [data-theme="dark"] .a4-fit-note { background: rgba(99, 102, 241, 0.1); border-color: var(--border); border-left-color: var(--primary); }
 @media print { .a4-fit-note { display: none !important; } }
+
+/* ---- help icon + tooltip inside the one-page A4 note ---- */
+.a4n-help {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary-700);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: -3px;
+  cursor: help;
+}
+.a4n-help:hover, .a4n-help:focus-visible { border-color: var(--primary); color: var(--primary); }
+.a4n-help:focus-visible { outline: 2px solid var(--primary-200); outline-offset: 1px; }
+.a4n-tip {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: calc(100% + 6px);
+  z-index: 30;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #0f172a;
+  color: #f1f5f9;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  text-align: left;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .15s ease, visibility .15s ease;
+}
+.a4n-tip strong { color: #ffffff; }
+.a4n-help:hover ~ .a4n-tip,
+.a4n-help:focus ~ .a4n-tip { opacity: 1; visibility: visible; }
+[data-theme="dark"] .a4n-tip { background: #e2e8f0; color: #0f172a; }
+[data-theme="dark"] .a4n-tip strong { color: #0f172a; }

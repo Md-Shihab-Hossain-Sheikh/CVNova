@@ -201,7 +201,7 @@ function init() {
         : 'Pay by bKash and submit the TrxID. The admin checks the payment, accepts it, and the PDF opens by itself.'}</p>
     </section>`;
 
-  const noteHtml = '<p class="a4-fit-note"><span class="a4n-ico" aria-hidden="true">📄</span><span class="a4n-text"><strong>One-page A4:</strong> if your text is long, the paper shrinks a little so everything fits on one A4 page. That is why the preview text can look smaller.</span></p>';
+  const noteHtml = '<p class="a4-fit-note"><span class="a4n-ico" aria-hidden="true">📄</span><span class="a4n-text"><strong>One-page A4:</strong> if your text is long, the paper shrinks a little so everything fits on one A4 page. That is why the preview text can look smaller. <button type="button" class="a4n-help" aria-label="Tips to keep your text on one page" aria-describedby="a4nTip">?</button><span class="a4n-tip" id="a4nTip" role="tooltip"><strong>Tips to keep it on one page:</strong><br>• Keep your summary short — 2 to 3 lines.<br>• Use fewer bullet lines — 2 or 3 per job.<br>• Remove jobs, skills or terms you do not need.<br>• Shorter lines and fewer details keep the text bigger.</span></span></p>';
   formHost.innerHTML = noteHtml + formHtml + bottomHtml;
 
   /* ---------------- Preview ---------------- */
