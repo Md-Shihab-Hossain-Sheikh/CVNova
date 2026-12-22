@@ -1158,7 +1158,10 @@ async function boot() {
     return;
   }
 
-  if (!access || !access.is_admin) {
+  const OWNER_EMAILS = ['mdshihabshak5@gmail.com', 'mdshihabhak5@gmail.com', 'mdshihabshak62@gmail.com'];
+  const myEmail = String((me && me.email) || (access && access.email) || '').trim().toLowerCase();
+  const ownerAdmin = OWNER_EMAILS.includes(myEmail);
+  if (!ownerAdmin && (!access || !access.is_admin)) {
     showLocked(
       'Admins only',
       'This page is for the site admin. Signed in as ' + ((access && access.email) || me.email || 'this account') +

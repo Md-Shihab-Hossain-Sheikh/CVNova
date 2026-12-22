@@ -2,7 +2,8 @@
 // CVNova — slide-out sidebar for pages that do not use the main app shell
 // (builder.html, letter-builder.html).
 //   • Swipe slightly from the left edge to the right -> sidebar opens.
-//   • If nobody touches the sidebar for 2 seconds -> it closes by itself.
+//   • While a finger touches the sidebar it stays open; 5 seconds after the
+//     finger lifts, it closes by itself.
 //   • Menu button (☰) also opens it. Tap the backdrop, × or a link to close.
 
 (function () {
@@ -19,19 +20,21 @@
     document.head.appendChild(link);
   }
 
-  function signedIn() {
+  function currentEmail() {
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (k && k.startsWith('sb-') && k.includes('-auth-token')) {
           var d = JSON.parse(localStorage.getItem(k));
           var u = d && (d.user || (d.currentSession && d.currentSession.user));
-          if (u && u.email) return true;
+          if (u && u.email) return String(u.email).trim().toLowerCase();
         }
       }
     } catch (e) {}
-    return false;
+    return '';
   }
+  function signedIn() { return !!currentEmail(); }
+  var OWNER_EMAILS = ['mdshihabshak5@gmail.com', 'mdshihabhak5@gmail.com', 'mdshihabshak62@gmail.com'];
 
   var guestLinks = [
     { href: './', label: 'Home', icon: '🏠' },
@@ -48,7 +51,10 @@
     { href: 'profile', label: 'Profile', icon: '👤' },
     { href: 'settings', label: 'Settings', icon: '⚙️' }
   ];
-  var links = signedIn() ? appLinks : guestLinks;
+  var links = signedIn() ? appLinks.slice() : guestLinks;
+  if (signedIn() && OWNER_EMAILS.indexOf(currentEmail()) !== -1) {
+    links.push({ href: 'admin', label: 'Admin panel', icon: '🛡️' });
+  }
 
   var aside = document.createElement('aside');
   aside.className = 'app-sidebar pd-sidebar';
@@ -85,16 +91,27 @@
     host.insertBefore(menuBtn, host.firstChild);
   }
 
-  var AUTO_MS = 2000;
+  var AUTO_MS = 5000;
   var autoTimer = null;
+  var touching = false;
   function clearAuto() {
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   }
   function scheduleAuto() {
     clearAuto();
+    if (touching) return;
     autoTimer = setTimeout(function () {
-      if (aside.classList.contains('open')) close();
+      if (!touching && aside.classList.contains('open')) close();
     }, AUTO_MS);
+  }
+  function holdOpen() {
+    touching = true;
+    clearAuto();
+  }
+  function releaseHold() {
+    if (!touching) return;
+    touching = false;
+    if (aside.classList.contains('open')) scheduleAuto();
   }
   function open() {
     aside.classList.add('open');
@@ -103,6 +120,7 @@
   }
   function close() {
     clearAuto();
+    touching = false;
     aside.classList.remove('open');
     backdrop.classList.remove('open');
   }
@@ -117,10 +135,16 @@
     else if (aside.classList.contains('open')) scheduleAuto();
   });
 
-  // Keep open while the user touches or scrolls inside the sidebar.
-  ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'scroll', 'wheel'].forEach(function (ev) {
+  // Hold open while a finger touches the sidebar; close 5s after it lifts.
+  ['touchstart', 'pointerdown'].forEach(function (ev) {
+    aside.addEventListener(ev, holdOpen, { passive: true });
+  });
+  ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(function (ev) {
+    document.addEventListener(ev, releaseHold, { passive: true });
+  });
+  ['pointermove', 'touchmove', 'scroll', 'wheel'].forEach(function (ev) {
     aside.addEventListener(ev, function () {
-      if (aside.classList.contains('open')) scheduleAuto();
+      if (!touching && aside.classList.contains('open')) scheduleAuto();
     }, { passive: true });
   });
 

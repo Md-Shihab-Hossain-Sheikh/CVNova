@@ -128,15 +128,23 @@
         return meta.full_name || meta.name || (user && user.email ? user.email.split('@')[0] : 'User');
     }
 
+    // Owner emails are always admin. Keep both spellings so a typo in the
+    // account email can never hide the admin panel.
+    const OWNER_EMAILS = ['mdshihabshak5@gmail.com', 'mdshihabhak5@gmail.com', 'mdshihabshak62@gmail.com'];
+    function isOwnerEmail(user) {
+        return !!(user && OWNER_EMAILS.includes(String(user.email || '').trim().toLowerCase()));
+    }
+
     // -------- Sidebar nav links --------
     function renderNavLinks() {
         const nav = document.getElementById('sbNav');
         if (!nav) return;
         const signedIn = !!currentUser;
         const hash = window.location.hash || '';
-        const adminGroups = signedIn && accessState && accessState.is_admin ? [{
+        const showAdmin = signedIn && ((accessState && accessState.is_admin) || isOwnerEmail(currentUser));
+        const adminGroups = showAdmin ? [{
             label: 'Admin',
-            links: [{ href: 'admin', page: 'admin', label: 'Admin panel', icon: '🛡️', badge: accessState.pending_requests || 0 }]
+            links: [{ href: 'admin', page: 'admin', label: 'Admin panel', icon: '🛡️', badge: (accessState && accessState.pending_requests) || 0 }]
         }] : [];
         const source = signedIn ? AUTH_GROUPS.concat(adminGroups) : NAV_GROUPS;
         const groups = source.map(g => {
@@ -571,8 +579,10 @@
         });
     }
 
-    // -------- Sidebar drawer (mobile): swipe from left edge + 2s auto-close --------
-    const SB_AUTO_CLOSE_MS = 2000;
+    // -------- Sidebar drawer (mobile): swipe from left edge + 5s auto-close --------
+    // While a finger is touching the sidebar, it stays open. After the finger
+    // lifts, it closes by itself after 5 seconds.
+    const SB_AUTO_CLOSE_MS = 5000;
     function bindDrawer() {
         const sidebar = document.getElementById('appSidebar');
         const toggle = document.getElementById('sbToggle');
@@ -581,15 +591,25 @@
         if (!sidebar) return;
         const isMobile = () => !!(window.matchMedia && window.matchMedia('(max-width: 960px)').matches);
         let autoTimer = null;
+        let touching = false;
         const clearAuto = () => {
             if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
         };
         const scheduleAuto = () => {
             clearAuto();
-            if (!isMobile()) return;
+            if (!isMobile() || touching) return;
             autoTimer = setTimeout(() => {
-                if (sidebar.classList.contains('open')) close();
+                if (!touching && sidebar.classList.contains('open')) close();
             }, SB_AUTO_CLOSE_MS);
+        };
+        const holdOpen = () => {
+            touching = true;
+            clearAuto();
+        };
+        const releaseHold = () => {
+            if (!touching) return;
+            touching = false;
+            if (sidebar.classList.contains('open')) scheduleAuto();
         };
         const open = () => {
             sidebar.classList.add('open');
@@ -598,6 +618,7 @@
         };
         const close = () => {
             clearAuto();
+            touching = false;
             sidebar.classList.remove('open');
             if (backdrop) backdrop.classList.remove('open');
         };
@@ -614,10 +635,17 @@
             else if (sidebar.classList.contains('open')) scheduleAuto();
         });
 
-        // Any touch / scroll inside the sidebar keeps it open for another 2 seconds.
-        ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'scroll', 'wheel'].forEach((ev) => {
+        // Touch and hold: keep the sidebar open until the finger lifts.
+        ['touchstart', 'pointerdown'].forEach((ev) => {
+            sidebar.addEventListener(ev, holdOpen, { passive: true });
+        });
+        ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach((ev) => {
+            document.addEventListener(ev, releaseHold, { passive: true });
+        });
+        // Scrolling or moving inside the sidebar restarts the 5s timer.
+        ['pointermove', 'touchmove', 'scroll', 'wheel'].forEach((ev) => {
             sidebar.addEventListener(ev, () => {
-                if (sidebar.classList.contains('open')) scheduleAuto();
+                if (!touching && sidebar.classList.contains('open')) scheduleAuto();
             }, { passive: true });
         });
 
