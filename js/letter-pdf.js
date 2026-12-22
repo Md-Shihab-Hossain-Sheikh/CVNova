@@ -8,6 +8,7 @@
 import { renderLetterHtml } from './letters-render.js';
 import { redeemDownloadToken } from './access.js';
 import { openPrintFrame } from './pdf-export.js';
+import { a4FitScript } from './page-fit.js';
 
 const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Lora:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Baloo+Da+2:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap';
 
@@ -31,12 +32,13 @@ function buildLetterPdfHtml(t, data) {
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .lt-pdf-root { width: 210mm; margin: 0 auto; }
-  .lt-pdf-root .lt-doc { box-shadow: none !important; margin: 0 !important; }
+  .lt-pdf-root .lt-doc { box-shadow: none !important; margin: 0 !important; min-height: 296.5mm !important; }
   @media screen { body { background: #eef2f7; padding: 16px 0; } }
 </style>
 </head>
 <body>
 <div class="lt-pdf-root">${inner}</div>
+${a4FitScript('.lt-pdf-root')}
 </body>
 </html>`;
 }

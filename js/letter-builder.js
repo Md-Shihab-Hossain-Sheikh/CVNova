@@ -13,6 +13,7 @@ import { renderLetterHtml } from './letters-render.js';
 import { requestLetterDownload } from './access.js';
 import { gatedDownload } from './download-gate.js';
 import { exportLetterPdf } from './letter-pdf.js';
+import { fitToA4 } from './page-fit.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -193,6 +194,7 @@ function init() {
         : `${letterTaka(info.price)} + ${letterTaka(LETTER_SERVICE_CHARGE)} service = ${letterTaka(info.total)}. Admin approval needed.`}</p>
       <div class="finish-actions">
         <button type="button" class="btn btn-primary btn-sm" id="letterBottomDownload">⬇ Download PDF</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="letterBottomPrint">🖨 Print</button>
       </div>
       <p class="lt-builder-download-hint">${isApp
         ? 'Pay by bKash, submit the TrxID, and the PDF opens right away. Sign in is needed for payment.'
@@ -204,7 +206,7 @@ function init() {
   /* ---------------- Preview ---------------- */
   let previewQueued = false;
   function renderPreview() {
-    stage.innerHTML = renderLetterHtml(template, data);
+    stage.innerHTML = '<div class="a4-page">' + renderLetterHtml(template, data) + '</div>';
     fitPreview();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(fitPreview).catch(() => {});
@@ -219,17 +221,23 @@ function init() {
     });
   }
   function fitPreview() {
-    const doc = stage.querySelector('.lt-doc');
-    if (!doc) return;
+    const page = stage.querySelector('.a4-page');
+    const doc = page && page.querySelector('.lt-doc');
+    if (!page || !doc) return;
     const holder = stage.parentElement;
     const maxW = Math.max(240, Math.min(holder.clientWidth || 800, 820));
-    const nw = doc.offsetWidth || 794;
-    const nh = doc.offsetHeight || 1123;
-    const s = Math.min(1, maxW / nw);
-    doc.style.transform = `scale(${s})`;
+    // The letter must always stay on ONE A4 page: shrink long content a little.
+    doc.style.width = '';
+    doc.style.transform = 'none';
+    const pageW = doc.offsetWidth || 794;
+    const pageH = Math.round(pageW * 296.5 / 210);
+    page.style.height = pageH + 'px';
+    fitToA4(doc, { width: pageW, height: pageH });
+    const s = Math.min(1, maxW / pageW);
+    page.style.transform = `scale(${s})`;
     stage.style.position = 'relative';
-    stage.style.width = Math.round(nw * s) + 'px';
-    stage.style.height = Math.round(nh * s) + 'px';
+    stage.style.width = Math.round(pageW * s) + 'px';
+    stage.style.height = Math.round(pageH * s) + 'px';
     stage.style.margin = '0 auto';
   }
 
@@ -305,6 +313,12 @@ function init() {
   downloadBtn.addEventListener('click', startDownload);
   const bottomBtn = document.getElementById('letterBottomDownload');
   if (bottomBtn) bottomBtn.addEventListener('click', startDownload);
+  // Print uses the same paid flow as Download: the print dialog opens (Save as PDF)
+  // only after payment / approval, and the paper is always one A4 page.
+  const printBtn = document.getElementById('letterPrintBtn');
+  if (printBtn) printBtn.addEventListener('click', startDownload);
+  const bottomPrintBtn = document.getElementById('letterBottomPrint');
+  if (bottomPrintBtn) bottomPrintBtn.addEventListener('click', startDownload);
 
   /* ---------------- Theme toggle ---------------- */
   const root = document.documentElement;

@@ -1349,3 +1349,54 @@
 @media print {
   .mobile-view-toggle { display: none !important; }
 }
+
+/* ============================================================
+   13. ONE-PAGE A4 PREVIEW (CV builder) + PRINT
+   ============================================================ */
+.resume-preview .a4-page {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: var(--shadow-xl);
+}
+.resume-preview .a4-page .cv-archetype {
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  transform-origin: top left;
+}
+
+@media print {
+  html, body { background: #ffffff !important; }
+  .builder-topbar,
+  .builder-form,
+  .mobile-view-toggle,
+  .design-panel,
+  .resumes-dropdown,
+  .toast-stack { display: none !important; }
+  .builder-wrap { background: #ffffff !important; min-height: 0 !important; }
+  .builder-layout { display: block !important; }
+  .builder-preview-wrap {
+    padding: 0 !important;
+    display: block !important;
+    background: #ffffff !important;
+  }
+  .resume-preview {
+    max-width: none !important;
+    width: 210mm !important;
+    margin: 0 auto !important;
+  }
+  .resume-preview .a4-page {
+    width: 210mm !important;
+    height: 296.8mm !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  .resume-preview .a4-page .cv-archetype {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}

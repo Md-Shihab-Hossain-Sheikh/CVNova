@@ -11,6 +11,7 @@
 import { renderArchetype } from './renderers.js';
 import { resolveResumeDesign, designCssVars } from './template-preview.js';
 import { redeemDownloadToken } from './access.js';
+import { a4FitScript } from './page-fit.js';
 
 const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=Lora:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Roboto+Slab:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Baloo+Da+2:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap';
 
@@ -64,7 +65,7 @@ function buildResumeHtml(resume, { watermark = true } = {}) {
   .resume-print-root { width: 210mm; margin: 0 auto; }
   .resume-print-root .cv-archetype {
     width: 100% !important;
-    min-height: 297mm;
+    min-height: 296.5mm;
     border-radius: 0 !important;
     box-shadow: none !important;
     font-size: var(--rp-fs, 14px);
@@ -79,6 +80,7 @@ function buildResumeHtml(resume, { watermark = true } = {}) {
 <body>
 ${useWatermark ? watermarkHtml() : ''}
 <div class="resume-print-root" style="${vars}">${inner}</div>
+${a4FitScript('.resume-print-root')}
 </body>
 </html>`;
 }
@@ -94,10 +96,18 @@ export function openPrintFrame(html) {
     frame.setAttribute('aria-hidden', 'true');
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1024px;height:1400px;border:0;opacity:0;pointer-events:none;';
     let printed = false;
+    const runFit = () => {
+      try {
+        const win = frame.contentWindow;
+        if (win && typeof win.__cvA4Fit === 'function') win.__cvA4Fit();
+      } catch (e) {}
+    };
     const printNow = () => {
       if (printed) return;
       printed = true;
+      runFit();
       setTimeout(() => {
+        runFit();
         try {
           const win = frame.contentWindow;
           win.focus();
@@ -109,12 +119,12 @@ export function openPrintFrame(html) {
         // blocks while the dialog is open in most browsers).
         setTimeout(() => { try { frame.remove(); } catch (e) {} }, 1200);
         resolve(true);
-      }, 150);
+      }, 180);
     };
     frame.onload = () => {
       const doc = frame.contentDocument;
       const fonts = doc && doc.fonts;
-      if (fonts && fonts.ready) fonts.ready.then(printNow).catch(printNow);
+      if (fonts && fonts.ready) fonts.ready.then(() => { runFit(); printNow(); }).catch(printNow);
       else printNow();
     };
     document.body.appendChild(frame);

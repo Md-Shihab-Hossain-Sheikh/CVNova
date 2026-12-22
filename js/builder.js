@@ -11,6 +11,7 @@ import { anyLocalBanglaAvailable } from './font-check.js';
 import { renderArchetype, DEFAULT_LABELS } from './renderers.js';
 import { hydrateTemplateThumbs } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
+import { fitToA4 } from './page-fit.js';
 import { seedStateFor, readCachedProfile, applyProfileToState, profileStarterSummary, cleanSkills } from './sample-data.js';
 import { loadAvatar, getCachedUser } from './auth.js';
 import { getMyAccess } from './access.js';
@@ -782,9 +783,66 @@ function renderPreview() {
   if (!host) return;
   host.innerHTML = renderArchetype(design.archetype || template.archetype, state, design, template);
   applyDesign();
+  fitCvPreview();
   updateChecklist();
   updatePriceNote();
 }
+
+/* Keep the CV on ONE A4 page (210 × 297 mm). Long content shrinks a little. */
+let cvFitWidth = 0;
+function fitCvPreview() {
+  const host = document.getElementById('resumePreview');
+  if (!host) return;
+  const paper = host.querySelector('.cv-archetype');
+  if (!paper) return;
+  let page = host.querySelector(':scope > .a4-page');
+  if (!page) {
+    page = document.createElement('div');
+    page.className = 'a4-page';
+    host.appendChild(page);
+    page.appendChild(paper);
+  }
+  const pageW = page.clientWidth || 794;
+  cvFitWidth = pageW;
+  const pageH = Math.round(pageW * 296.5 / 210);
+  page.style.height = pageH + 'px';
+  fitToA4(paper, { width: pageW, height: pageH });
+}
+
+// Refit when the preview column changes width (side panel, phone preview toggle, rotate).
+const cvPreviewHost = document.getElementById('resumePreview');
+if (cvPreviewHost && 'ResizeObserver' in window) {
+  let fitRaf = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(fitRaf);
+    fitRaf = requestAnimationFrame(() => {
+      const page = cvPreviewHost.querySelector(':scope > .a4-page');
+      if (!page) return;
+      if (Math.abs((page.clientWidth || 0) - cvFitWidth) > 1) fitCvPreview();
+    });
+  }).observe(cvPreviewHost);
+}
+
+// Browser print (Ctrl+P): lay the paper out at real A4 size for one page, then restore.
+window.addEventListener('beforeprint', () => {
+  const page = document.querySelector('#resumePreview .a4-page');
+  const paper = page && page.querySelector('.cv-archetype');
+  if (!page || !paper) return;
+  page.style.width = '210mm';
+  paper.style.width = '';
+  paper.style.transform = 'none';
+  const pageW = paper.offsetWidth || 794;
+  const pageH = Math.round(pageW * 296.5 / 210);
+  page.style.height = pageH + 'px';
+  fitToA4(paper, { width: pageW, height: pageH });
+});
+window.addEventListener('afterprint', () => {
+  const page = document.querySelector('#resumePreview .a4-page');
+  if (!page) return;
+  page.style.width = '';
+  page.style.height = '';
+  fitCvPreview();
+});
 
 /* Live price note: template price + ৳5 service charge = total payable by bKash. */
 function updatePriceNote() {
@@ -1484,6 +1542,13 @@ async function refreshBuilderAccess() {
 }
 refreshBuilderAccess();
 
+// Print button: same gated flow as Download (free watermarked print, or paid clean
+// print after admin approval; both open the browser print dialog / Save as PDF).
+for (const id of ['printBtn', 'finishPrintBtn']) {
+  const btn = document.getElementById(id);
+  if (btn) btn.addEventListener('click', () => document.getElementById('downloadBtn')?.click());
+}
+
 document.getElementById('downloadBtn').addEventListener('click', () => {
   flushSave();
   saveGalleryNow(galleryPayload());
@@ -1546,6 +1611,7 @@ if (mobileViewToggle) {
       // Wait one frame so the editor is visible again before restoring scroll.
       requestAnimationFrame(() => window.scrollTo(0, editScrollY));
     }
+    requestAnimationFrame(fitCvPreview);
   });
 }
 

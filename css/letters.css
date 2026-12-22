@@ -472,15 +472,57 @@
   min-width: 0;
   margin: 0 auto;
 }
-.lt-preview-stage .lt-doc {
+.lt-preview-stage .a4-page {
   position: absolute;
   top: 0;
   left: 0;
   width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: #ffffff;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  transform-origin: top left;
+}
+.lt-preview-stage .a4-page .lt-doc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210mm;
+  min-height: 296.5mm;
+  box-shadow: none;
   transform-origin: top left;
   border-radius: 0;
   margin: 0;
+}
+
+/* Print the letter builder page as one clean A4 page (browser Ctrl+P / Print). */
+@media print {
+  html, body { background: #ffffff !important; }
+  .builder-topbar,
+  .builder-form,
+  .toast-stack,
+  .mobile-view-toggle,
+  .design-panel,
+  .resumes-dropdown { display: none !important; }
+  .builder-wrap { background: #ffffff !important; min-height: 0 !important; }
+  .builder-layout { display: block !important; }
+  .builder-preview-wrap { padding: 0 !important; display: block !important; background: #ffffff !important; }
+  .lt-preview-frame { display: block !important; }
+  .lt-preview-stage {
+    width: 210mm !important;
+    height: 296.8mm !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  .lt-preview-stage .a4-page {
+    position: static !important;
+    transform: none !important;
+    width: 210mm !important;
+    height: 296.8mm !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+  .lt-preview-stage .a4-page .lt-doc { min-height: 296.5mm !important; }
 }
 /* Letter builder reuses builder.css: never let the 210mm paper widen the grid. */
 .page-letter-builder .builder-layout { min-width: 0; }
