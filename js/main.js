@@ -611,26 +611,34 @@
     }
 
     // -------- Contact form --------
+    // The site has no mail server, so the form copies the message and the
+    // visitor sends it to the Facebook page. Never report it as already sent.
     function bindContactForm() {
         const form = document.getElementById('contactForm');
         if (!form) return;
-        form.addEventListener('submit', (e) => {
+        const result = document.getElementById('contactResult');
+        const status = document.getElementById('contactStatus');
+
+        // Editing after a copy makes the clipboard stale, so hide the result.
+        form.addEventListener('input', () => { result.hidden = true; });
+
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const btn = form.querySelector('button[type="button"], .btn-primary');
-            if (!btn) return;
-            btn.textContent = 'Sending…';
-            btn.disabled = true;
-            setTimeout(() => {
-                form.innerHTML = `
-                    <div style="text-align:center; padding: 30px 0;">
-                        <div style="width:64px;height:64px;border-radius:50%;background:var(--grad-1);color:white;display:grid;place-items:center;margin:0 auto 14px;">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                        <h3 style="margin-bottom:6px;">Message sent!</h3>
-                        <p style="color:var(--text-muted)">Thanks for reaching out. We'll get back to you within 24 hours.</p>
-                    </div>
-                `;
-            }, 900);
+            const value = (id) => document.getElementById(id).value.trim();
+            const text = [
+                `Name: ${value('c-name')}`,
+                `Email: ${value('c-email')}`,
+                `Topic: ${value('c-topic')}`,
+                '',
+                value('c-msg')
+            ].join('\n');
+            try {
+                await navigator.clipboard.writeText(text);
+                status.textContent = 'Copied, but not sent yet. Open our Facebook page, tap Message, paste and send.';
+            } catch (err) {
+                status.textContent = 'Not sent yet. Copy your message above, then send it to our Facebook page.';
+            }
+            result.hidden = false;
         });
     }
 
