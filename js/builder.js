@@ -235,7 +235,9 @@ function galleryPayload() {
   const p = state && state.personal ? state.personal : {};
   const name = pendingName || (p.fullName && String(p.fullName).trim() ? p.fullName + ' - Resume' : template.name + ' resume');
   return {
-    resumeKey: currentResumeId || ('draft:' + template.id),
+    // Unsaved drafts share one gallery row per browser, so trying many
+    // templates only updates the latest CV instead of adding many rows.
+    resumeKey: currentResumeId || 'draft',
     resumeName: name,
     templateId: template.id,
     templateName: template.name,

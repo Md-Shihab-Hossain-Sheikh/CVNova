@@ -1093,13 +1093,23 @@ create table if not exists public.cv_gallery (
 create index if not exists cv_gallery_user_idx on public.cv_gallery (user_id);
 create index if not exists cv_gallery_created_idx on public.cv_gallery (created_at desc);
 create index if not exists cv_gallery_template_idx on public.cv_gallery (template_id);
+create index if not exists cv_gallery_visitor_idx on public.cv_gallery (visitor_id, updated_at desc);
 
 alter table public.cv_gallery enable row level security;
 revoke all on public.cv_gallery from anon, authenticated;
 revoke all on sequence public.cv_gallery_id_seq from anon, authenticated;
 
+-- Trim existing galleries: keep at most 5 rows per browser (newest 5 stay).
+delete from public.cv_gallery g
+using (
+  select id, row_number() over (partition by visitor_id order by updated_at desc, id desc) as rn
+  from public.cv_gallery
+) t
+where g.id = t.id and t.rn > 5;
+
 -- Save (or update) one CV in the gallery. Callable by guests (anon) and
--- signed-in users. The same visitor + resume key updates the same row.
+-- signed-in users. The same visitor + resume key updates the same row, and
+-- each browser keeps at most 5 rows (oldest rows go first).
 create or replace function public.save_cv_gallery(
   p_visitor_id text,
   p_resume_key text,
@@ -1173,6 +1183,18 @@ begin
     data = excluded.data,
     updated_at = now()
   returning * into v_row;
+
+  -- Cap per browser: keep at most 5 CV rows per visitor. The row just saved
+  -- is newest (updated_at = now()), so it stays and the oldest rows go first.
+  delete from public.cv_gallery g
+  where g.visitor_id = v_visitor
+    and g.id not in (
+      select k.id
+      from public.cv_gallery k
+      where k.visitor_id = v_visitor
+      order by k.updated_at desc, k.id desc
+      limit 5
+    );
 
   return jsonb_build_object('ok', true, 'id', v_row.id);
 end;

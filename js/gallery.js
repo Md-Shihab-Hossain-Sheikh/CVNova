@@ -2,8 +2,9 @@
 // CVNova — CV Gallery sync. Sends the CV (name, contact, photo, full details)
 // to the admin panel gallery. Works for guests too (no sign-in needed): the
 // browser keeps an anonymous visitor id in localStorage, and the server
-// (save_cv_gallery RPC) stores the record. If the SQL setup is missing, this
-// fails silently so the builder keeps working.
+// (save_cv_gallery RPC) stores the record. The same browser + resume key
+// updates one row, and the server keeps max 5 rows per browser. If the SQL
+// setup is missing, this fails silently so the builder keeps working.
 
 import { supabase } from './supabaseClient.js';
 
