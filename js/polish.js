@@ -239,21 +239,6 @@
         }, { passive: true });
     }
 
-    // -------- Viewing badge --------
-    function bindViewingBadge() {
-        const pageName = window.location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
-        if (!/^(|index|templates|features|pricing)$/.test(pageName)) return;
-        const badge = document.createElement('div');
-        badge.className = 'viewing-badge';
-        const count = 47 + Math.floor(Math.random() * 40);
-        badge.innerHTML = `
-            <span class="dot-live"></span>
-            <span><strong>${count}</strong> people are building their CVs right now</span>
-        `;
-        document.body.appendChild(badge);
-        setTimeout(() => badge.classList.add('show'), 2200);
-    }
-
     // -------- Parallax --------
     function bindParallax() {
         const els = document.querySelectorAll('[data-parallax]');
@@ -284,7 +269,6 @@
             bindBackToTop();
             bindCookies();
             bindStickyCTA();
-            bindViewingBadge();
             bindParallax();
             ensureYear();
         }

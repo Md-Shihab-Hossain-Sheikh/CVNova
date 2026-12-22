@@ -2486,7 +2486,7 @@ body::before {
         max-height: 100dvh; border-radius: 0 !important; padding: 14px !important;
         overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
-    .tpl-modal-grid { display: flex; flex-direction: column; gap: 12px; }
+    .tpl-modal-grid { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
     .tpl-modal-preview { max-height: 56vh; overflow: auto; }
     .tpl-modal-info h2 { font-size: 1.35rem; }
     .tpl-modal-actions { flex-wrap: wrap; }

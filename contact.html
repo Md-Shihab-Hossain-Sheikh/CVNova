@@ -85,7 +85,11 @@
                         <label for="c-msg">Your message</label>
                         <textarea id="c-msg" placeholder="Tell us what's on your mind…" required></textarea>
                     </div>
-                    <button type="button" class="btn btn-primary btn-block btn-lg" onclick="this.form.dispatchEvent(new Event('submit'))">Send message</button>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Copy message</button>
+                    <div id="contactResult" role="status" hidden>
+                        <p id="contactStatus" style="margin-bottom: 12px;"></p>
+                        <a class="btn btn-secondary btn-block" href="https://www.facebook.com/cvnova123" target="_blank" rel="noopener noreferrer">Open our Facebook page</a>
+                    </div>
                 </form>
             </div>
         </div>
