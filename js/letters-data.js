@@ -1,7 +1,7 @@
 // js/letters-data.js
 // CVNova — Appointment Letters (500) + Application Letters (500).
 // 500 appointment letters: 250 English + 250 Bangla. Big-company letterhead
-// styles for Bangladesh standard jobs. Each has its own price (৳99–৳299).
+// styles for Bangladesh standard jobs. Each has its own price (৳115–৳235).
 // 500 application letters: 250 English + 250 Bangla. Plain black & white,
 // simple layout, fixed price ৳20, no admin approval needed.
 

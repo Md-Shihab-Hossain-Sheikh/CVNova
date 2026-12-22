@@ -92,7 +92,7 @@
                             <p style="color: var(--text-muted); margin-bottom: 18px;">${desc}</p>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;">
                                 <span style="background: var(--bg-muted); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem;">A4 ready</span>
-                                <span style="background: var(--bg-muted); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem;">Bangla + English</span>
+                                <span style="background: var(--bg-muted); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem;">English CV</span>
                                 <span style="background: var(--bg-muted); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem;">ATS-tested</span>
                             </div>
                             <div style="display: flex; gap: 10px; flex-wrap: wrap;">

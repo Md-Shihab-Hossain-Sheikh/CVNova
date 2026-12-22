@@ -112,8 +112,10 @@ if (params.has('lang')) {
 }
 let activeCat = params.get('cat') || 'all';
 if (!CATEGORIES.some(c => c.id === activeCat)) activeCat = 'all';
+// One tier (?price=p60) or a range of tiers (?price=p60,p100) may be in the URL.
 let activeTier = params.get('price') || 'all';
-if (!PRICE_TIERS.some(t => t.id === activeTier)) activeTier = 'all';
+const activeTierIds = activeTier.split(',').filter(id => PRICE_TIERS.some(t => t.id === id && t.id !== 'all'));
+activeTier = activeTierIds.length ? activeTierIds.join(',') : 'all';
 let activeCompany = findCompany(params.get('company'));
 if (activeCompany) activeCat = 'all';
 let query = '';
@@ -179,8 +181,11 @@ function currentPool() {
       .sort((a, b) => b.popularity - a.popularity);
   }
 
-  // Price filter: keep only templates inside the chosen price range.
-  if (activeTier !== 'all') list = list.filter(t => inPriceTier(t, activeTier));
+  // Price filter: keep only templates inside the chosen price range(s).
+  if (activeTier !== 'all') {
+    const ids = activeTier.split(',');
+    list = list.filter(t => ids.some(id => inPriceTier(t, id)));
+  }
   return list;
 }
 
@@ -204,7 +209,7 @@ function renderPriceFilters() {
       : TEMPLATES.filter(t => inPriceTier(t, tier.id)).length;
   });
   priceEl.innerHTML = PRICE_TIERS.map(tier =>
-    `<button type="button" class="tpl-price-chip${activeTier === tier.id ? ' active' : ''}" data-tier="${esc(tier.id)}">${esc(tier.label)} <span>${counts[tier.id] || 0}</span></button>`
+    `<button type="button" class="tpl-price-chip${activeTier.split(',').includes(tier.id) ? ' active' : ''}" data-tier="${esc(tier.id)}">${esc(tier.label)} <span>${counts[tier.id] || 0}</span></button>`
   ).join('');
 }
 
@@ -288,7 +293,13 @@ function renderAll() {
   const start = (page - 1) * PAGE_SIZE;
   const slice = list.slice(start, start + PAGE_SIZE);
 
-  const priceLabelText = activeTier === 'all' ? '' : ' · ' + tierById(activeTier).label;
+  let priceLabelText = '';
+  if (activeTier !== 'all') {
+    const ids = activeTier.split(',');
+    const minP = Math.min(...ids.map(id => tierById(id).min));
+    const maxP = Math.max(...ids.map(id => tierById(id).max));
+    priceLabelText = ` · ৳${minP}–৳${maxP}`;
+  }
   const label = activeCompany
     ? activeCompany.name
     : query.trim()
