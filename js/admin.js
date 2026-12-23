@@ -12,6 +12,7 @@ import {
   adminGrantFreeAccess, adminSetFreeItems,
   adminRevokeRequest, adminDeleteRequest, adminDeleteGalleryItem,
   adminListAdmins, adminAddAdmin, adminRemoveAdmin, adminListLogs,
+  adminTrafficStats, adminListVisits, adminUserActivity,
   formatDateTime, formatRemaining
 } from './access.js';
 
@@ -34,6 +35,14 @@ let gallery = [];
 let galleryError = '';
 let gallerySetupMissing = false;
 let galleryQuery = '';
+let gallerySort = 'serial-asc';
+let trafficDays = 7;
+let traffic = null;
+let visits = [];
+let visitQuery = '';
+let trafficError = '';
+let trafficSetupMissing = false;
+let userActivity = [];
 let galleryDetailOpen = false;
 let reqFilter = 'pending';
 let reqQuery = '';
@@ -276,6 +285,22 @@ function userStatusPill(u) {
   return pill('active', 'Active');
 }
 
+function activityFor(userId, email) {
+  const emailKey = String(email || '').trim().toLowerCase();
+  let hit = null;
+  if (userId) hit = userActivity.find((a) => a.user_id === userId) || null;
+  if (!hit && emailKey) hit = userActivity.find((a) => String(a.email || '').trim().toLowerCase() === emailKey) || null;
+  return hit;
+}
+
+function activityText(a) {
+  if (!a || !a.last_ip) return '';
+  const place = [a.city, a.country].filter(Boolean).join(', ');
+  const seen = a.last_visit_at ? 'Last seen ' + timeAgo(a.last_visit_at) : '';
+  return ['IP: ' + a.last_ip + (place ? ' (' + place + ')' : ''), a.isp || '', seen]
+    .filter(Boolean).join(' · ');
+}
+
 function userMeta(u) {
   const bits = [];
   if (u.full_name && u.email) bits.push(u.email);
@@ -355,12 +380,15 @@ function renderUsers() {
     const freeList = (!u.free_access && u.free_items) ? freeItemsText(u.free_items) : [];
     const freeLine = freeList.length
       ? `<div class="ar-meta">Free items: ${esc(freeList.join(', '))}</div>` : '';
+    const ipInfo = activityText(activityFor(u.user_id, u.email));
+    const ipLine = ipInfo ? `<div class="ar-meta ar-ip">${esc(ipInfo)}</div>` : '';
     return `<div class="admin-row" data-user-id="${esc(u.user_id)}">
       <div class="ar-main">
         <div class="ar-title">${esc(title)} ${userStatusPill(u)} ${u.free_access ? pill('approved', 'Free access') : ''}</div>
         <div class="ar-meta">${esc(meta)}</div>
         <div class="ar-meta" style="font-family:monospace;font-size:0.76rem;">User ID: ${esc(u.user_id)}</div>
         ${freeLine}
+        ${ipLine}
         ${reason}
       </div>
       <div class="ar-actions">${userActions(u)}</div>
@@ -596,6 +624,11 @@ function renderLogins() {
       const label = pv.label === 'Email' ? 'Account ID' : pv.label + ' ID';
       cells.push(`<div><dt>${esc(label)}</dt><dd>${esc(l.provider_id)}</dd></div>`);
     }
+    const lIp = activityFor(l.user_id, l.email);
+    if (lIp && lIp.last_ip) {
+      const lPlace = [lIp.city, lIp.country].filter(Boolean).join(', ');
+      cells.push(`<div><dt>Last IP</dt><dd><span class="mono">${esc(lIp.last_ip)}</span>${lPlace ? ` <span class="lc-ago">· ${esc(lPlace)}</span>` : ''}</dd></div>`);
+    }
     return `<div class="login-card" data-login-id="${esc(l.user_id)}">
       <div class="lc-head">
         <div class="lc-email">${esc(l.email || l.full_name || 'User')}</div>
@@ -681,6 +714,11 @@ function renderAccounts() {
       cells.push(`<div><dt>${esc(label)}</dt><dd>${esc(a.provider_id)}</dd></div>`);
     }
     cells.push(`<div><dt>Email confirmed</dt><dd>${a.email_confirmed ? 'Yes' : 'No'}</dd></div>`);
+    const aIp = activityFor(a.user_id, a.email);
+    if (aIp && aIp.last_ip) {
+      const aPlace = [aIp.city, aIp.country].filter(Boolean).join(', ');
+      cells.push(`<div><dt>Last IP</dt><dd><span class="mono">${esc(aIp.last_ip)}</span>${aPlace ? ` <span class="lc-ago">· ${esc(aPlace)}</span>` : ''}</dd></div>`);
+    }
     return `<div class="login-card" data-account-id="${esc(a.user_id)}">
       <div class="lc-head">
         <div class="lc-email">${esc(a.email || a.full_name || 'User')}</div>
@@ -769,14 +807,16 @@ function renderGallery() {
   }
 
   const q = galleryQuery.trim().toLowerCase();
-  const list = q
+  const filtered = q
     ? gallery.filter((g) => [g.id, g.full_name, g.email, g.phone, g.job_title, g.resume_name, g.template_name, g.language]
         .some((v) => String(v ?? '').toLowerCase().includes(q)))
     : gallery;
-  if (!list.length) {
+  if (!filtered.length) {
     host.innerHTML = `<div class="admin-empty">No CV matches “${esc(galleryQuery.trim())}”.</div>`;
     return;
   }
+  const dir = gallerySort === 'serial-desc' ? -1 : 1;
+  const list = [...filtered].sort((a, b) => (Number(a.id) - Number(b.id)) * dir);
 
   host.innerHTML = list.map((g) => {
     const name = g.full_name || 'No name yet';
@@ -791,9 +831,13 @@ function renderGallery() {
     ].filter(Boolean).join(' · ');
     const accountPill = g.is_guest ? pill('guest', 'Guest (no login)') : pill('active', 'Signed in');
     const langPill = g.language === 'bn' ? pill('bn', 'বাংলা') : '';
+    const thumb = g.photo_thumb
+      ? `<img class="gal-thumb" src="${esc(g.photo_thumb)}" alt="Photo of ${esc(name)}" loading="lazy" />`
+      : `<span class="gal-thumb gal-thumb-empty" aria-hidden="true">${g.has_photo ? '👤' : '—'}</span>`;
     return `<div class="admin-row gallery-row" data-gallery-id="${esc(g.id)}">
+      <button type="button" class="gal-thumb-btn" data-gallery-view="${esc(g.id)}" aria-label="View CV #${esc(g.id)} photo and details">${thumb}</button>
       <div class="ar-main">
-        <div class="ar-title">#${esc(g.id)} · ${esc(name)} ${accountPill} ${langPill}</div>
+        <div class="ar-title"><span class="gal-serial">#${esc(g.id)}</span> ${esc(name)} ${accountPill} ${langPill}</div>
         <div class="ar-meta">${esc(meta)}</div>
       </div>
       <div class="ar-actions">
@@ -803,6 +847,152 @@ function renderGallery() {
     </div>`;
   }).join('');
 }
+
+/* ---------------- Traffic & visitors ---------------- */
+
+function trafficStatCard(label, value, cls = '') {
+  return `<div class="traffic-stat ${cls}"><div class="ts-num">${esc(value)}</div><div class="ts-label">${esc(label)}</div></div>`;
+}
+
+function shortDay(day, days) {
+  const d = new Date(String(day) + 'T00:00:00');
+  if (isNaN(d.getTime())) return String(day || '');
+  if (days > 90) return d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+function renderTraffic() {
+  const host = $('visitList');
+  if (!host) return;
+  $('trafficTabBadge').textContent = visits.length;
+  const setupHost = $('trafficSetup');
+  const body = $('trafficBody');
+
+  if (trafficSetupMissing) {
+    body.hidden = true;
+    setupHost.hidden = false;
+    setupHost.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">📈</div>
+        <h3>Visitor tracking is not set up yet</h3>
+        <p>Run one SQL file in Supabase to turn the Traffic tab, visitor IPs and CV photo thumbnails on. It takes about a minute.</p>
+        <ol>
+          <li>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+          <li>Paste the whole file <code>supabase/admin-pro.sql</code>.</li>
+          <li>Click <strong>Run</strong>.</li>
+          <li>Come back here and click <strong>Check again</strong>.</li>
+        </ol>
+        <button type="button" class="btn btn-primary btn-sm" id="trafficRetryBtn">↻ Check again</button>
+      </div>`;
+    const retry = $('trafficRetryBtn');
+    if (retry) retry.addEventListener('click', () => loadAll());
+    return;
+  }
+
+  setupHost.hidden = true;
+  body.hidden = false;
+  const statsHost = $('trafficStats');
+  const chartHost = $('trafficChart');
+  const pagesHost = $('trafficPages');
+  const ipsHost = $('trafficIps');
+  const rangeLabel = $('trafficRangeLabel');
+
+  if (trafficError) {
+    statsHost.innerHTML = `<div class="admin-empty">${esc(trafficError)}</div>`;
+    chartHost.innerHTML = '';
+    pagesHost.innerHTML = '';
+    ipsHost.innerHTML = '';
+    host.innerHTML = '';
+    return;
+  }
+
+  const t = traffic || {};
+  statsHost.innerHTML = [
+    trafficStatCard('Total visits', Number(t.total_visits) || 0),
+    trafficStatCard('Unique visitors', Number(t.unique_visitors) || 0, 'ok'),
+    trafficStatCard('Unique IPs', Number(t.unique_ips) || 0, 'pending'),
+    trafficStatCard('Signed-in visits', Number(t.signed_in_visits) || 0, 'ok'),
+    trafficStatCard('Guest visits', Number(t.guest_visits) || 0, 'warn'),
+    trafficStatCard('Today', Number(t.today_visits) || 0, 'pending')
+  ].join('');
+
+  const days = Number(t.days) || trafficDays;
+  if (rangeLabel) rangeLabel.textContent = 'Last ' + days + ' days';
+  const series = Array.isArray(t.by_day) ? t.by_day : [];
+  const maxVisits = Math.max(1, ...series.map((d) => Number(d.visits) || 0));
+  const step = Math.max(1, Math.ceil(series.length / 12));
+  chartHost.innerHTML = series.length
+    ? series.map((d, i) => {
+        const v = Number(d.visits) || 0;
+        const pct = Math.max(v > 0 ? 4 : 0, Math.round((v / maxVisits) * 100));
+        const showLabel = i === 0 || i === series.length - 1 || i % step === 0;
+        return `<div class="tc-col" title="${esc(shortDay(d.day, days))}: ${v} visits, ${Number(d.visitors) || 0} visitors">
+          <div class="tc-bar-wrap"><span class="tc-bar${v ? '' : ' zero'}" style="height:${pct}%"></span></div>
+          ${showLabel ? `<em>${esc(shortDay(d.day, days))}</em>` : '<em></em>'}
+        </div>`;
+      }).join('')
+    : '<div class="admin-empty">No visits in this period yet.</div>';
+
+  const topPages = Array.isArray(t.top_pages) ? t.top_pages : [];
+  pagesHost.innerHTML = topPages.length
+    ? topPages.map((p) => `<div class="tm-row"><span class="mono">${esc(p.page || '/')}</span><b>${Number(p.visits) || 0}</b></div>`).join('')
+    : '<div class="admin-empty">No data yet.</div>';
+
+  const topIps = Array.isArray(t.top_ips) ? t.top_ips : [];
+  ipsHost.innerHTML = topIps.length
+    ? topIps.map((p) => `<div class="tm-row"><span><span class="mono">${esc(p.ip || '—')}</span>${p.city || p.country ? ` <span class="lc-ago">· ${esc([p.city, p.country].filter(Boolean).join(', '))}</span>` : ''}</span><b>${Number(p.visits) || 0}</b></div>`).join('')
+    : '<div class="admin-empty">No data yet.</div>';
+
+  const q = visitQuery.trim().toLowerCase();
+  const list = q
+    ? visits.filter((v) => [v.ip, v.email, v.city, v.region, v.country, v.isp, v.page, v.visitor_id, v.user_agent, v.referrer]
+        .some((x) => String(x ?? '').toLowerCase().includes(q)))
+    : visits;
+  if (!list.length) {
+    host.innerHTML = `<div class="admin-empty">${q ? `No visitor matches “${esc(visitQuery.trim())}”.` : 'No visits in this period yet. Visits appear here when someone opens any page of the site.'}</div>`;
+    return;
+  }
+  host.innerHTML = list.map((v) => {
+    const who = v.email
+      ? `${pill('active', 'Signed in')} <span class="visit-email">${esc(v.email)}</span>`
+      : pill('guest', 'Guest');
+    const place = [v.city, v.region, v.country].filter(Boolean).join(', ');
+    const line1 = [place, v.isp, v.page ? 'Page: ' + v.page : ''].filter(Boolean).join(' · ');
+    const line2 = [formatDateTime(v.created_at), timeAgo(v.created_at)].filter(Boolean).join(' · ');
+    return `<div class="admin-row visit-row" data-visit-id="${esc(v.id)}">
+      <div class="ar-main">
+        <div class="ar-title"><span class="visit-ip mono">${esc(v.ip || 'IP not captured')}</span> ${who}</div>
+        ${line1 ? `<div class="ar-meta">${esc(line1)}</div>` : ''}
+        <div class="ar-meta">${esc(line2)}${v.visitor_id ? ` · Visitor ID: ${esc(v.visitor_id)}` : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- CV Gallery ---------------- */
+
+$('gallerySort').addEventListener('change', (e) => {
+  gallerySort = e.target.value === 'serial-desc' ? 'serial-desc' : 'serial-asc';
+  renderGallery();
+});
+
+$('trafficRange').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-days]');
+  if (!btn) return;
+  const days = Number(btn.dataset.days) || 7;
+  if (days === trafficDays) return;
+  trafficDays = days;
+  $('trafficRange').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+  renderTraffic();
+  const label = $('trafficRangeLabel');
+  if (label) label.textContent = 'Loading last ' + days + ' days…';
+  await loadAll({ silent: true });
+});
+
+$('visitSearch').addEventListener('input', (e) => {
+  visitQuery = e.target.value;
+  renderTraffic();
+});
 
 async function openGalleryItem(id) {
   galleryDetailOpen = true;
@@ -1080,6 +1270,7 @@ const TAB_IDS = {
   users: { btn: 'tabBtnUsers', panel: 'tabUsers' },
   logins: { btn: 'tabBtnLogins', panel: 'tabLogins' },
   accounts: { btn: 'tabBtnAccounts', panel: 'tabAccounts' },
+  traffic: { btn: 'tabBtnTraffic', panel: 'tabTraffic' },
   gallery: { btn: 'tabBtnGallery', panel: 'tabGallery' },
   admins: { btn: 'tabBtnAdmins', panel: 'tabAdmins' },
   logs: { btn: 'tabBtnLogs', panel: 'tabLogs' }
@@ -1099,6 +1290,7 @@ $('tabBtnRequests').addEventListener('click', () => setTab('requests'));
 $('tabBtnUsers').addEventListener('click', () => setTab('users'));
 $('tabBtnLogins').addEventListener('click', () => setTab('logins'));
 $('tabBtnAccounts').addEventListener('click', () => setTab('accounts'));
+$('tabBtnTraffic').addEventListener('click', () => setTab('traffic'));
 $('tabBtnGallery').addEventListener('click', () => setTab('gallery'));
 $('tabBtnAdmins').addEventListener('click', () => setTab('admins'));
 $('tabBtnLogs').addEventListener('click', () => setTab('logs'));
@@ -1113,8 +1305,10 @@ function renderAll() {
   $('statRestricted').textContent = restricted;
   $('statBlocked').textContent = blocked;
   $('statPending').textContent = pending;
+  $('statVisits').textContent = (traffic && Number(traffic.today_visits)) || 0;
   renderRequests();
   renderUsers();
+  renderTraffic();
   renderLogins();
   renderAccounts();
   renderGallery();
@@ -1138,15 +1332,25 @@ async function loadAll({ silent = false } = {}) {
     let galleryErr = null;
     let adminsErr = null;
     let logsErr = null;
-    const [u, r, l, a, g, ad, lg] = await Promise.all([
+    let trafficErr = null;
+    let visitsErr = null;
+    const [u, r, l, a, g, ad, lg, ts, vs, ua] = await Promise.all([
       adminListUsers(),
       adminListRequests(''),
       adminListLogins().catch((err) => { loginErr = err; return null; }),
       adminListAccounts().catch((err) => { accountsErr = err; return null; }),
       adminListGallery().catch((err) => { galleryErr = err; return null; }),
       adminListAdmins().catch((err) => { adminsErr = err; return null; }),
-      adminListLogs().catch((err) => { logsErr = err; return null; })
+      adminListLogs().catch((err) => { logsErr = err; return null; }),
+      adminTrafficStats(trafficDays).catch((err) => { trafficErr = err; return null; }),
+      adminListVisits(trafficDays, 300).catch((err) => { visitsErr = err; return null; }),
+      adminUserActivity().catch(() => null)
     ]);
+    traffic = ts || null;
+    trafficSetupMissing = ts === null && (isMissingFunction(trafficErr) || isMissingFunction(visitsErr));
+    trafficError = (ts === null && !trafficSetupMissing) ? 'Could not load traffic. ' + adminError(trafficErr || visitsErr) : '';
+    visits = vs || [];
+    userActivity = Array.isArray(ua) ? ua : [];
     users = u;
     requests = r;
     logins = l || [];

@@ -42,7 +42,7 @@
     <div class="app-head">
         <div>
             <h1>Admin panel</h1>
-            <p>Approve CV download requests and manage user access.</p>
+            <p>Manage users, downloads, CV gallery, traffic and visitor IPs.</p>
         </div>
         <div class="app-head-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="adminRefreshBtn">↻ Refresh</button>
@@ -102,6 +102,10 @@
                 <div class="as-num" id="statPending">0</div>
                 <div class="as-label">Pending requests</div>
             </div>
+            <div class="admin-stat ok">
+                <div class="as-num" id="statVisits">0</div>
+                <div class="as-label">Visits today</div>
+            </div>
         </div>
 
         <div class="admin-tabs" role="tablist" aria-label="Admin sections">
@@ -116,6 +120,9 @@
             </button>
             <button type="button" class="admin-tab" id="tabBtnAccounts" data-tab="accounts" role="tab" aria-selected="false" aria-controls="tabAccounts">
                 👤 Accounts <span class="admin-badge muted" id="accountTabBadge">0</span>
+            </button>
+            <button type="button" class="admin-tab" id="tabBtnTraffic" data-tab="traffic" role="tab" aria-selected="false" aria-controls="tabTraffic">
+                📈 Traffic <span class="admin-badge muted" id="trafficTabBadge">0</span>
             </button>
             <button type="button" class="admin-tab" id="tabBtnGallery" data-tab="gallery" role="tab" aria-selected="false" aria-controls="tabGallery">
                 🖼️ CV Gallery <span class="admin-badge muted" id="galleryTabBadge">0</span>
@@ -190,10 +197,54 @@
         </section>
 
         <!-- CV Gallery -->
+        <section class="app-card admin-panel-card" id="tabTraffic" role="tabpanel" aria-labelledby="tabBtnTraffic" hidden>
+            <div class="admin-toolbar">
+                <h2>Traffic &amp; visitors</h2>
+                <div class="admin-filters" id="trafficRange" role="group" aria-label="Traffic date range">
+                    <button type="button" data-days="7" class="active">7 days</button>
+                    <button type="button" data-days="15">15 days</button>
+                    <button type="button" data-days="30">30 days</button>
+                    <button type="button" data-days="60">60 days</button>
+                    <button type="button" data-days="365">365 days</button>
+                </div>
+            </div>
+            <p class="admin-help">Every site visit is saved with the visitor's IP address, city, country, page and time. Signed-in visitors also show their account email. Pick 7, 15, 30, 60 or 365 days to see traffic for that period.</p>
+            <div id="trafficSetup" hidden></div>
+            <div id="trafficBody">
+                <div class="traffic-stats" id="trafficStats"></div>
+                <div class="traffic-chart-card">
+                    <div class="tc-head"><h3>Visits per day</h3><span id="trafficRangeLabel"></span></div>
+                    <div class="traffic-chart" id="trafficChart"></div>
+                </div>
+                <div class="traffic-two">
+                    <div class="traffic-mini">
+                        <h3>Top pages</h3>
+                        <div id="trafficPages"></div>
+                    </div>
+                    <div class="traffic-mini">
+                        <h3>Top IPs</h3>
+                        <div id="trafficIps"></div>
+                    </div>
+                </div>
+                <div class="admin-toolbar" style="margin-top:14px;">
+                    <h2>Visitor list</h2>
+                    <input type="search" id="visitSearch" placeholder="Search IP, email, city, country or page" aria-label="Search visitors" autocomplete="off" />
+                </div>
+                <div class="admin-list" id="visitList" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- CV Gallery -->
         <section class="app-card admin-panel-card" id="tabGallery" role="tabpanel" aria-labelledby="tabBtnGallery" hidden>
             <div class="admin-toolbar">
                 <h2>CV Gallery</h2>
-                <input type="search" id="gallerySearch" placeholder="Search serial, name, email, phone or template" aria-label="Search gallery CVs" autocomplete="off" />
+                <div class="admin-toolbar-right">
+                    <select id="gallerySort" aria-label="Sort gallery">
+                        <option value="serial-asc">Serial ↑ (1, 2, 3…)</option>
+                        <option value="serial-desc">Serial ↓ (newest first)</option>
+                    </select>
+                    <input type="search" id="gallerySearch" placeholder="Search serial, name, email, phone or template" aria-label="Search gallery CVs" autocomplete="off" />
+                </div>
             </div>
             <p class="admin-help">Every CV created on the site is saved here by serial number — name, contact, photo and full CV details. This includes CVs made by visitors who did not sign in (Guest). Editing the same CV updates its row instead of adding a new one. Each browser keeps at most 5 CVs, so the gallery cannot be flooded. Tap <strong>View details</strong> to see everything, or <strong>Delete CV</strong> to remove one.</p>
             <div class="admin-list" id="galleryList" aria-live="polite"></div>

@@ -913,6 +913,14 @@
             if (window.CVNovaPolish && typeof window.CVNovaPolish.init === 'function') {
                 window.CVNovaPolish.init();
             }
+
+            // Visitor tracking (IP, location, page view) — never blocks the page.
+            const TRACK_URL = MAIN_SRC
+                ? new URL('./track.js', MAIN_SRC).href
+                : new URL('js/track.js', window.location.href).href;
+            import(TRACK_URL)
+                .then(({ trackPageView }) => trackPageView())
+                .catch(() => {});
         }
     };
 })();

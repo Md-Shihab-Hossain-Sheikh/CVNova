@@ -1,7 +1,7 @@
 // CVNova service worker — fast repeat visits on slow Android phones.
 // HTML is always fresh from the network when online.
 // CSS, JS and icons are served from cache and refreshed in the background.
-const CACHE = 'cvnova-v4';
+const CACHE = 'cvnova-v5';
 const CORE = [
     './',
     'manifest.json',

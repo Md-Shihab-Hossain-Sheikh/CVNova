@@ -398,3 +398,24 @@ export async function adminListLogs(limit = 200) {
   if (error) throw error;
   return Array.isArray(data) ? data : [];
 }
+
+/** Admin: traffic summary for the last N days (7 / 15 / 30 / 60 / 365). */
+export async function adminTrafficStats(days = 7) {
+  const { data, error } = await supabase.rpc('admin_traffic_stats', { p_days: days });
+  if (error) throw error;
+  return data && typeof data === 'object' ? data : null;
+}
+
+/** Admin: recent visits in the last N days (newest first). */
+export async function adminListVisits(days = 7, limit = 300) {
+  const { data, error } = await supabase.rpc('admin_list_visits', { p_days: days, p_limit: limit });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** Admin: last IP and visit count for each signed-in user. */
+export async function adminUserActivity() {
+  const { data, error } = await supabase.rpc('admin_user_activity');
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}

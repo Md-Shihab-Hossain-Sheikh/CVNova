@@ -11,6 +11,8 @@ import { supabase } from './supabaseClient.js';
 let visitorIdCache = '';
 let timer = null;
 let pending = null;
+let lastThumbPhoto = '';
+let lastThumb = null;
 
 export function getVisitorId() {
   if (visitorIdCache) return visitorIdCache;
@@ -47,11 +49,51 @@ function cleanPayload(payload) {
   };
 }
 
+/** Small square thumbnail (160px JPEG) for the admin gallery list. */
+function makePhotoThumb(photo) {
+  if (!photo) return Promise.resolve(null);
+  if (photo === lastThumbPhoto) return Promise.resolve(lastThumb);
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const size = 160;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { resolve(null); return; }
+          const w = img.naturalWidth || img.width || 1;
+          const h = img.naturalHeight || img.height || 1;
+          const side = Math.min(w, h);
+          const sx = (w - side) / 2;
+          const sy = (h - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          const url = canvas.toDataURL('image/jpeg', 0.72);
+          lastThumbPhoto = photo;
+          lastThumb = url;
+          resolve(url);
+        } catch (e) { resolve(null); }
+      };
+      img.onerror = () => resolve(null);
+      img.src = photo;
+    } catch (e) { resolve(null); }
+  });
+}
+
 /** Send the CV to the admin gallery now. Never throws. */
 export async function saveCvToGallery(payload) {
   const args = cleanPayload(payload);
   try {
-    const { data, error } = await supabase.rpc('save_cv_gallery', args);
+    if (args.p_photo) args.p_photo_thumb = await makePhotoThumb(args.p_photo);
+    let { data, error } = await supabase.rpc('save_cv_gallery', args);
+    // Gallery SQL not updated yet (no p_photo_thumb argument)? Save without it.
+    if (error && /p_photo_thumb|schema cache|PGRST202/i.test(String(error.message || ''))) {
+      const fallback = { ...args };
+      delete fallback.p_photo_thumb;
+      ({ data, error } = await supabase.rpc('save_cv_gallery', fallback));
+    }
     if (error) return { ok: false, error: 'rpc', message: error.message || '' };
     return data && typeof data === 'object' ? data : { ok: true };
   } catch (err) {
