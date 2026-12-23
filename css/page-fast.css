@@ -1,0 +1,148 @@
+/* css/page-fast.css
+   CVNova — lighter pages on every phone.
+   1. Off-screen blocks are not drawn until they come near the screen.
+      Scroll up -> the lower blocks are skipped. Scroll down -> the upper
+      blocks are skipped. The text is still there for search engines and print.
+   2. Bigger touch targets and 16px form text, so phones do not zoom.
+   Loaded on every page by the service worker. */
+
+/* ---------- skip drawing off-screen blocks ---------- */
+.hero,
+.section,
+.page-header,
+.cta-band,
+.home-tpl-section,
+.app-card,
+.app-head,
+.admin-stat,
+.faq-item,
+.plan,
+.ic-card,
+.home-perk,
+.tpl-grid,
+.template-grid,
+.stat-band,
+.about-grid,
+.contact-grid,
+.letters-cta,
+.lt-cat-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+/* Small cards inside a grid repeat: keep the size guess small. */
+.template-card,
+.t-card,
+.ic-card,
+.home-perk,
+.faq-item,
+.plan,
+.admin-stat {
+  contain-intrinsic-size: auto 320px;
+}
+
+/* Never skip these: fixed UI, the CV paper, printed output, open dialogs. */
+.app-sidebar,
+.app-topbar,
+.app-bottom-nav,
+.sb-backdrop,
+.builder-wrap,
+.builder-form,
+.resume-preview,
+.lt-preview-stage,
+.lt-doc,
+.a4-page,
+.hc-overlay,
+.bg-panel,
+.bg-fab,
+.lang-switch,
+.nf-bar,
+.toast,
+.toast-stack,
+[role="dialog"],
+[aria-modal="true"],
+details[open] {
+  content-visibility: visible;
+}
+
+/* ---------- phones: easy to tap, no sideways scroll ---------- */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 640px) {
+  /* 16px stops iPhone from zooming into a field. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .btn,
+  button.btn,
+  a.btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-sm {
+    min-height: 40px;
+  }
+
+  .tpl-filter,
+  .tpl-price-chip,
+  .tpl-page-btn,
+  .dp-chip,
+  .ls-swatch,
+  .bg-chip {
+    min-height: 40px;
+  }
+
+  .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  h1 { font-size: clamp(1.55rem, 6.4vw, 2.1rem); }
+  h2 { font-size: clamp(1.2rem, 5vw, 1.6rem); }
+
+  /* Bottom bar sits above the phone's home bar. */
+  .app-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .lang-switch { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- less work for weak phones ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- print: show everything ---------- */
+@media print {
+  .hero,
+  .section,
+  .page-header,
+  .cta-band,
+  .app-card,
+  .faq-item,
+  .plan,
+  .ic-card,
+  .home-perk,
+  .template-card,
+  .lt-cat-section {
+    content-visibility: visible !important;
+  }
+}
