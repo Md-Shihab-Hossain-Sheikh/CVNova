@@ -1,0 +1,426 @@
+// js/lang.js
+// CVNova — English / বাংলা switch for the whole site and for CV section
+// headings. It translates the text that is already in the page, so it also
+// works for text added later (cards, lists, CV preview).
+//
+// How to use: load this file on a page. A small button (English / বাংলা) is
+// added at the top-right. The choice is kept in localStorage
+// ('cvnova-lang') and used again on the next page.
+
+(function () {
+  if (window.__cvnovaLang) return;
+  window.__cvnovaLang = true;
+
+  var KEY = 'cvnova-lang';
+  var EN = 'en';
+  var BN = 'bn';
+
+  // English text (exact, as written in the page) -> Bangla.
+  var DICT = {
+    // ---- Navigation / shell ----
+    'Home': 'হোম',
+    'Templates': 'টেমপ্লেট',
+    'Letters': 'চিঠি',
+    'Pricing': 'মূল্য',
+    'Companies': 'কোম্পানি',
+    'Dashboard': 'ড্যাশবোর্ড',
+    'Profile': 'প্রোফাইল',
+    'Settings': 'সেটিংস',
+    'Logout': 'লগআউট',
+    'Log in': 'লগইন',
+    'Login': 'লগইন',
+    'Sign up': 'সাইন আপ',
+    'Register': 'রেজিস্টার',
+    'Account': 'অ্যাকাউন্ট',
+    'Admin panel': 'অ্যাডমিন প্যানেল',
+    'Admin': 'অ্যাডমিন',
+    'Workspace': 'ওয়ার্কস্পেস',
+    'Menu': 'মেনু',
+    'Close': 'বন্ধ',
+    'Back': 'ফিরে যান',
+    'Next': 'পরবর্তী',
+    'Previous': 'আগের',
+    'Save': 'সেভ',
+    'Cancel': 'বাতিল',
+    'Delete': 'মুছুন',
+    'Edit': 'এডিট',
+    'Search': 'খুঁজুন',
+    'Loading…': 'লোড হচ্ছে…',
+    'Refresh': 'রিফ্রেশ',
+    'Print': 'প্রিন্ট',
+    'Download': 'ডাউনলোড',
+
+    // ---- Home page ----
+    '1,700 templates': '১,৭০০ টেমপ্লেট',
+    'Pay by bKash': 'বিকাশে পেমেন্ট',
+    'English templates': 'ইংরেজি ও বাংলা টেমপ্লেট',
+    'Start building free': 'বিনামূল্যে শুরু করুন',
+    'Browse 1,700 templates': '১,৭০০ টেমপ্লেট দেখুন',
+    'Watch 1-min demo': '১ মিনিটের ডেমো দেখুন',
+    'Live previews': 'লাইভ প্রিভিউ',
+    'Click to see full CV': 'পুরো CV দেখতে ক্লিক করুন',
+    'Live preview': 'লাইভ প্রিভিউ',
+    'Preview': 'প্রিভিউ',
+    'Use template': 'টেমপ্লেট ব্যবহার করুন',
+    'Profile auto-fill': 'প্রোফাইল অটো-ফিল',
+    'Your saved details fill every new CV.': 'সেভ করা তথ্য দিয়ে প্রতিটি নতুন CV ভরে যায়।',
+    'One-click styling': 'এক ক্লিকে স্টাইল',
+    'Change colors and fonts in one tap.': 'এক ট্যাপে রঙ ও ফন্ট বদলান।',
+    'Editable live preview': 'এডিটযোগ্য লাইভ প্রিভিউ',
+    'Edit any line and the CV updates as you type.': 'যেকোনো লাইন এডিট করুন, লেখার সাথে CV বদলায়।',
+    'A4 PDF download': 'A4 পিডিএফ ডাউনলোড',
+    'Download a print-ready A4 PDF from the builder.': 'বিল্ডার থেকে প্রিন্ট-রেডি A4 পিডিএফ নামান।',
+    'Ready to build the CV that': 'যে CV চাকরি পেতে সাহায্য করবে, সেটি তৈরি করুন',
+    'Choose a template': 'একটি টেমপ্লেট বাছুন',
+    'Create account': 'অ্যাকাউন্ট খুলুন',
+    'Create free account': 'ফ্রি অ্যাকাউন্ট খুলুন',
+    '1,700 TEMPLATES · LIVE EDITING · A4 PDF': '১,৭০০ টেমপ্লেট · লাইভ এডিটিং · A4 পিডিএফ',
+    '1,700 Templates · Live Editing · A4 PDF': '১,৭০০ টেমপ্লেট · লাইভ এডিটিং · A4 পিডিএফ',
+    '174 companies · 1,700 designs · ৳30–৳300': '১৭৪ কোম্পানি · ১,৭০০ ডিজাইন · ৳৩০–৳৩০০',
+    'Pick one of 1,700 designs, edit each line, and download an A4 PDF.': '১,৭০০ ডিজাইন থেকে একটি বাছুন, প্রতিটি লাইন এডিট করুন এবং A4 পিডিএফ নামান।',
+    'Open a card to see the full CV. Edit every line and download as PDF.': 'কার্ড খুলে পুরো CV দেখুন। প্রতিটি লাইন এডিট করে পিডিএফ নামান।',
+    'Browse all designs': 'সব ডিজাইন দেখুন',
+    'Template library': 'টেমপ্লেট লাইব্রেরি',
+    'All prices': 'সব মূল্য',
+    'Live CV preview for': 'লাইভ CV প্রিভিউ:',
+
+    // ---- Templates page ----
+    'Find the': 'খুঁজে নিন',
+    'perfect template': 'নিখুঁত টেমপ্লেট',
+    'Choose your price': 'আপনার মূল্য বাছুন',
+    'Tap a price to see matching CVs': 'মিলে যাওয়া CV দেখতে দামে ট্যাপ করুন',
+    'All': 'সব',
+    'Modern': 'মডার্ন',
+    'Professional': 'প্রফেশনাল',
+    'Minimal': 'মিনিমাল',
+    'Creative': 'ক্রিয়েটিভ',
+    'Executive': 'এক্সিকিউটিভ',
+    'Student': 'স্টুডেন্ট',
+    'Academic': 'অ্যাকাডেমিক',
+    'ATS-Friendly': 'ATS-বান্ধব',
+    'Best': 'সেরা',
+    'Newest': 'নতুন',
+    'Popular': 'জনপ্রিয়',
+    'No templates match.': 'কোনো টেমপ্লেট মেলেনি।',
+    'Clear search & filters': 'সার্চ ও ফিল্টার মুছুন',
+    'Search company or template': 'কোম্পানি বা টেমপ্লেট খুঁজুন',
+
+    // ---- Builder ----
+    'Personal details': 'ব্যক্তিগত তথ্য',
+    'Full name': 'পুরো নাম',
+    'Job title': 'পদবি',
+    'Email': 'ইমেইল',
+    'Phone': 'ফোন',
+    'Location': 'ঠিকানা',
+    'Summary': 'সারসংক্ষেপ',
+    'Experience': 'অভিজ্ঞতা',
+    'Education': 'শিক্ষা',
+    'Skills': 'দক্ষতা',
+    'Projects': 'প্রকল্প',
+    'Languages': 'ভাষা',
+    'Certifications': 'সার্টিফিকেট',
+    'Awards': 'পুরস্কার',
+    'Interests': 'আগ্রহ',
+    'References': 'রেফারেন্স',
+    'Personal information': 'ব্যক্তিগত তথ্য',
+    'Career objective': 'ক্যারিয়ার লক্ষ্য',
+    'Work experience': 'কাজের অভিজ্ঞতা',
+    'Academic qualification': 'শিক্ষাগত যোগ্যতা',
+    'Add section': 'সেকশন যোগ করুন',
+    'Save draft': 'ড্রাফট সেভ করুন',
+    'Download PDF': 'পিডিএফ ডাউনলোড',
+    'Style & colors': 'স্টাইল ও রঙ',
+    'Free download': 'ফ্রি ডাউনলোড',
+    'Paid clean': 'পেইড ক্লিন',
+
+    // ---- Letters / pricing ----
+    'Application letter': 'আবেদনপত্র',
+    'Appointment letter': 'অ্যাপয়েন্টমেন্ট লেটার',
+    'English + বাংলা': 'ইংরেজি + বাংলা',
+    'Service charge': 'সার্ভিস চার্জ',
+    'Total': 'মোট',
+    'Pay with bKash': 'বিকাশে পেমেন্ট করুন',
+
+    // ---- Admin ----
+    'Users': 'ইউজার',
+    'Logins': 'লগইন',
+    'Accounts': 'অ্যাকাউন্ট',
+    'Traffic': 'ট্রাফিক',
+    'Activity logs': 'অ্যাক্টিভিটি লগ',
+    'Admins': 'অ্যাডমিন',
+    'Premium': 'প্রিমিয়াম',
+    'Download requests': 'ডাউনলোড রিকোয়েস্ট',
+    'CV Gallery': 'CV গ্যালারি',
+    'Search by name or email': 'নাম বা ইমেইল দিয়ে খুঁজুন',
+    'Search email, name or method': 'ইমেইল, নাম বা পদ্ধতি খুঁজুন',
+    'Free CV downloads': 'ফ্রি CV ডাউনলোড',
+    'Revoke all free': 'সব ফ্রি বাতিল',
+    'Set active': 'অ্যাকটিভ করুন',
+    'Restrict': 'রেস্ট্রিক্ট',
+    'Block 24h': '২৪ ঘণ্টা ব্লক',
+    'Block': 'ব্লক',
+    'Unblock': 'আনব্লক',
+
+    // ---- Auth ----
+    'Password': 'পাসওয়ার্ড',
+    'Forgot password?': 'পাসওয়ার্ড ভুলে গেছেন?',
+    'Remember me': 'আমাকে মনে রাখুন',
+    'Welcome back': 'আবার স্বাগতম',
+    'Sign in': 'সাইন ইন',
+    'Email address': 'ইমেইল ঠিকানা',
+
+    // ---- CV headings ----
+    'PROFILE': 'প্রোফাইল',
+    'SUMMARY': 'সারসংক্ষেপ',
+    'PROFESSIONAL SUMMARY': 'পেশাগত সারসংক্ষেপ',
+    'CAREER OBJECTIVE': 'ক্যারিয়ার লক্ষ্য',
+    'OBJECTIVE': 'লক্ষ্য',
+    'WORK EXPERIENCE': 'কাজের অভিজ্ঞতা',
+    'EXPERIENCE': 'অভিজ্ঞতা',
+    'EMPLOYMENT HISTORY': 'চাকরির ইতিহাস',
+    'EDUCATION': 'শিক্ষা',
+    'ACADEMIC QUALIFICATION': 'শিক্ষাগত যোগ্যতা',
+    'ACADEMIC QUALIFICATIONS': 'শিক্ষাগত যোগ্যতা',
+    'SKILLS': 'দক্ষতা',
+    'TECHNICAL SKILLS': 'কারিগরি দক্ষতা',
+    'PROJECTS': 'প্রকল্প',
+    'SELECTED PROJECTS': 'নির্বাচিত প্রকল্প',
+    'CERTIFICATIONS': 'সার্টিফিকেট',
+    'AWARDS': 'পুরস্কার',
+    'ACHIEVEMENTS': 'অর্জন',
+    'LANGUAGES': 'ভাষা',
+    'INTERESTS': 'আগ্রহ',
+    'REFERENCES': 'রেফারেন্স',
+    'PERSONAL DETAILS': 'ব্যক্তিগত তথ্য',
+    'PERSONAL INFORMATION': 'ব্যক্তিগত তথ্য',
+    'EXTRA CURRICULAR ACTIVITIES': 'পাঠ্যক্রম বহির্ভূত কার্যক্রম',
+    'DECLARATION': 'ঘোষণাপত্র',
+    'CONTACT': 'যোগাযোগ',
+    'Resume of': 'জীবনবৃত্তান্ত',
+    'RESUME': 'জীবনবৃত্তান্ত',
+    'Curriculum Vitae': 'জীবনবৃত্তান্ত'
+  };
+
+  // Attributes that may hold English UI text.
+  var ATTRS = ['placeholder', 'aria-label', 'title'];
+
+  // Whole phrases inside a longer text node (headings split by <span>).
+  var PHRASES = {
+    'Build a': 'তৈরি করুন',
+    'job-winning CV': 'চাকরি-জেতা CV',
+    'in minutes.': 'মিনিটেই।',
+    'See the CV': 'CV দেখুন',
+    'before you click': 'ক্লিক করার আগেই',
+    'Ready to build the CV that': 'যে CV চাকরি পেতে সাহায্য করবে, সেটি তৈরি করুন',
+    'gets you hired?': 'চাকরি পেতে সাহায্য করবে?',
+    'Free to edit.': 'এডিট করা ফ্রি।',
+    'for your career': 'আপনার ক্যারিয়ারের জন্য',
+    'Modern': 'মডার্ন',
+    'Professional': 'প্রফেশনাল',
+    'Minimal': 'মিনিমাল',
+    'Creative': 'ক্রিয়েটিভ',
+    'Executive': 'এক্সিকিউটিভ',
+    'Student': 'স্টুডেন্ট',
+    'Academic': 'অ্যাকাডেমিক',
+    'ATS-Friendly': 'ATS-বান্ধব',
+    'Choose a template': 'একটি টেমপ্লেট বাছুন',
+    'templates': 'টেমপ্লেট',
+    'all categories': 'সব ক্যাটাগরি',
+    'showing': 'দেখানো হচ্ছে',
+    'per page': 'প্রতি পেজে'
+  };
+
+  var BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+  function toBanglaDigits(text) {
+    return text.replace(/[0-9]/g, function (d) { return BN_DIGITS[+d]; });
+  }
+
+  function replacePhrases(text) {
+    var out = text;
+    Object.keys(PHRASES).forEach(function (en) {
+      if (out.indexOf(en) !== -1) out = out.split(en).join(PHRASES[en]);
+    });
+    return out;
+  }
+
+  var originals = new Map();
+  var current = EN;
+  var observer = null;
+  var timer = null;
+
+  function isSkipped(el) {
+    if (!el || !el.tagName) return true;
+    var tag = el.tagName.toLowerCase();
+    return tag === 'script' || tag === 'style' || tag === 'noscript' ||
+      tag === 'textarea' || tag === 'code' || tag === 'pre' ||
+      el.isContentEditable || el.closest('[data-no-translate]') ||
+      el.closest('.lang-switch');
+  }
+
+  function translateTextNode(node) {
+    var raw = node.nodeValue;
+    if (!raw || !raw.trim()) return;
+    var key = raw.trim();
+    var bn = DICT[key];
+    if (bn) {
+      if (!originals.has(node)) originals.set(node, raw);
+      var lead = raw.slice(0, raw.indexOf(key));
+      var tail = raw.slice(raw.indexOf(key) + key.length);
+      node.nodeValue = lead + bn + tail;
+      return;
+    }
+
+    if (/^[0-9]+$/.test(key)) {
+      if (!originals.has(node)) originals.set(node, raw);
+      node.nodeValue = raw.replace(key, toBanglaDigits(key));
+      return;
+    }
+
+    var withPhrases = replacePhrases(raw);
+    if (withPhrases !== raw) {
+      if (!originals.has(node)) originals.set(node, raw);
+      node.nodeValue = toBanglaDigits(withPhrases);
+    }
+  }
+
+  function translateElementAttrs(el) {
+    ATTRS.forEach(function (attr) {
+      var v = el.getAttribute && el.getAttribute(attr);
+      if (!v) return;
+      var bn = DICT[v.trim()];
+      if (!bn) return;
+      el.setAttribute(attr, bn);
+    });
+  }
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) {
+      if (!isSkipped(root.parentElement)) translateTextNode(root);
+      return;
+    }
+    if (root.nodeType !== 1) return;
+    if (isSkipped(root)) return;
+    translateElementAttrs(root);
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!isSkipped(n.parentElement)) translateTextNode(n);
+    }
+    root.querySelectorAll('*').forEach(translateElementAttrs);
+  }
+
+  function startObserver() {
+    if (observer || !document.body) return;
+    observer = new MutationObserver(function (list) {
+      if (current !== BN) return;
+      if (timer) return;
+      timer = setTimeout(function () {
+        timer = null;
+        list.forEach(function (m) {
+          m.addedNodes.forEach(function (n) {
+            if (n.nodeType === 1 || n.nodeType === 3) walk(n);
+          });
+          if (m.type === 'characterData' && m.target) walk(m.target);
+        });
+      }, 40);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function stopObserver() {
+    if (observer) { observer.disconnect(); observer = null; }
+  }
+
+  function toBengali() {
+    if (!document.body) return;
+    walk(document.body);
+    document.documentElement.lang = 'bn';
+    document.documentElement.classList.add('lang-bn');
+    startObserver();
+  }
+
+  function toEnglish() {
+    stopObserver();
+    originals.forEach(function (value, key) {
+      if (typeof key === 'string') return;
+      try { key.nodeValue = value; } catch (e) {}
+    });
+    originals.clear();
+    document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function (el) {
+      ATTRS.forEach(function (attr) {
+        var v = el.getAttribute(attr);
+        if (!v) return;
+        for (var en in DICT) {
+          if (DICT[en] === v) { el.setAttribute(attr, en); return; }
+        }
+      });
+    });
+    document.documentElement.lang = 'en';
+    document.documentElement.classList.remove('lang-bn');
+  }
+
+  function apply(lang) {
+    current = lang === BN ? BN : EN;
+    if (current === BN) toBengali(); else toEnglish();
+    updateButton();
+  }
+
+  var btn, btnEn, btnBn;
+
+  function updateButton() {
+    if (!btn) return;
+    btnEn.classList.toggle('on', current === EN);
+    btnBn.classList.toggle('on', current === BN);
+    btnEn.setAttribute('aria-pressed', current === EN ? 'true' : 'false');
+    btnBn.setAttribute('aria-pressed', current === BN ? 'true' : 'false');
+  }
+
+  function set(lang) {
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    apply(lang);
+  }
+
+  function buildButton() {
+    if (document.querySelector('.lang-switch')) return;
+    btn = document.createElement('div');
+    btn.className = 'lang-switch';
+    btn.setAttribute('data-no-translate', '');
+    btn.setAttribute('role', 'group');
+    btn.setAttribute('aria-label', 'Language / ভাষা');
+    btn.innerHTML = '<button type="button" data-lang="en">English</button><button type="button" data-lang="bn">বাংলা</button>';
+    btnEn = btn.querySelector('[data-lang="en"]');
+    btnBn = btn.querySelector('[data-lang="bn"]');
+    btnEn.addEventListener('click', function () { set(EN); });
+    btnBn.addEventListener('click', function () { set(BN); });
+    document.body.appendChild(btn);
+    updateButton();
+  }
+
+  var css = document.createElement('style');
+  css.textContent = [
+    '.lang-switch{position:fixed;right:12px;top:62px;z-index:9998;display:flex;gap:2px;padding:3px;',
+    'border-radius:999px;background:#fff;border:1px solid #dfe5ec;box-shadow:0 6px 18px rgba(15,23,42,.16)}',
+    '.lang-switch button{border:0;background:transparent;font:700 12px/1 Inter,"Noto Sans Bengali",sans-serif;',
+    'padding:7px 12px;border-radius:999px;cursor:pointer;color:#475569}',
+    '.lang-switch button.on{background:#4f46e5;color:#fff}',
+    'html[data-theme="dark"] .lang-switch{background:#0f172a;border-color:#334155}',
+    'html[data-theme="dark"] .lang-switch button{color:#cbd5e1}',
+    'html.lang-bn body{font-family:"Noto Sans Bengali",Inter,Arial,sans-serif}',
+    '@media print{.lang-switch{display:none}}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(css);
+
+  function boot() {
+    buildButton();
+    var saved = EN;
+    try { saved = localStorage.getItem(KEY) === BN ? BN : EN; } catch (e) {}
+    apply(saved);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.CVNovaLang = { set: set, get: function () { return current; } };
+})();
