@@ -4,7 +4,7 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v9';
+const CACHE = 'cvnova-v10';
 const CORE = [
     './',
     'manifest.json',
@@ -46,10 +46,6 @@ async function addSiteFiles(res, url) {
     // Skip drawing off-screen blocks: lighter pages on phones.
     if (!html.includes('css/page-fast.css')) {
         html = html.replace('</head>', '<link rel="stylesheet" href="css/page-fast.css"></head>');
-    }
-    // Progress bar during a page change.
-    if (!html.includes('js/nav-fast.js')) {
-        html = html.replace('</body>', '<script src="js/nav-fast.js" defer></script></body>');
     }
     // The builder gets a cleaner sidebar and the help panel.
     if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
