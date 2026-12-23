@@ -12,15 +12,10 @@
 .page-header,
 .cta-band,
 .home-tpl-section,
-.app-card,
-.app-head,
-.admin-stat,
 .faq-item,
 .plan,
 .ic-card,
 .home-perk,
-.tpl-grid,
-.template-grid,
 .stat-band,
 .about-grid,
 .contact-grid,
@@ -31,13 +26,8 @@
 }
 
 /* Small cards inside a grid repeat: keep the size guess small. */
-.template-card,
-.t-card,
-.ic-card,
-.home-perk,
 .faq-item,
-.plan,
-.admin-stat {
+.plan {
   contain-intrinsic-size: auto 320px;
 }
 
@@ -136,12 +126,8 @@ body {
   .section,
   .page-header,
   .cta-band,
-  .app-card,
   .faq-item,
   .plan,
-  .ic-card,
-  .home-perk,
-  .template-card,
   .lt-cat-section {
     content-visibility: visible !important;
   }
