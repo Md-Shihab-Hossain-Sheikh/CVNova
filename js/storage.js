@@ -125,10 +125,17 @@ export function exportResume(id) {
 }
 export function exportAll() {
   const drafts = {};
+  // In-progress CV drafts are saved per template (cvnova-resume-data:<id>).
+  // They must go into the backup too, or unsaved work is lost on restore.
+  const draftDataByTemplate = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith(K.DESIGN_PREFIX)) {
+    if (!k) continue;
+    if (k.startsWith(K.DESIGN_PREFIX)) {
       drafts[k.slice(K.DESIGN_PREFIX.length)] = safeParse(localStorage.getItem(k), null);
+    } else if (k.startsWith(K.DRAFT_DATA + ':')) {
+      draftDataByTemplate[k.slice((K.DRAFT_DATA + ':').length)] =
+        safeParse(localStorage.getItem(k), null);
     }
   }
   return {
@@ -137,7 +144,8 @@ export function exportAll() {
     exportedAt: new Date().toISOString(),
     resumes: _getAll(),
     drafts,
-    draftData: loadDraftData()
+    draftData: loadDraftData(),
+    draftDataByTemplate
   };
 }
 export function importJSON(obj, opts = {}) {
@@ -164,6 +172,12 @@ export function importJSON(obj, opts = {}) {
   } else if (obj.kind === 'cvnova-backup') {
     (obj.resumes || []).forEach(upsert);
     if (obj.draftData) { saveDraftData(obj.draftData); draftRestored = true; }
+    Object.entries(obj.draftDataByTemplate || {}).forEach(([tpl, data]) => {
+      if (data && typeof data === 'object') {
+        saveDraftData(data, tpl);
+        draftRestored = true;
+      }
+    });
     Object.entries(obj.drafts || {}).forEach(([tpl, design]) => {
       localStorage.setItem(K.DESIGN_PREFIX + tpl, JSON.stringify(design));
     });
