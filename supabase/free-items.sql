@@ -11,6 +11,7 @@
 --   letter, application letter — all or just some — from the admin panel Users tab.
 -- ============================================================
 
+alter table public.user_access add column if not exists free_access boolean not null default false;
 alter table public.user_access add column if not exists free_items jsonb not null default '{}'::jsonb;
 
 -- Current user's access (includes free items; admin is always free).
