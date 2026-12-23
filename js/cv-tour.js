@@ -334,7 +334,8 @@
     lastFocus = null;
   }
 
-  if (openBtn) openBtn.addEventListener('click', openTour);
+  // The home page loads this file only when the demo button is tapped.
+  if (openBtn && !window.CVNovaTourLazy) openBtn.addEventListener('click', openTour);
   if (closeBtn) closeBtn.addEventListener('click', closeTour);
   overlay.addEventListener('click', function (e) {
     if (e.target === overlay) closeTour();
@@ -364,4 +365,6 @@
   window.addEventListener('resize', function () {
     if (!overlay.hidden && !playing) render(t);
   });
+
+  window.CVNovaTour = { open: openTour, close: closeTour };
 })();

@@ -9,16 +9,18 @@
 <meta name="description" content="CVNova is a free CV & resume builder with 700 unique English templates, real live previews, profile auto-fill, easy one-click styling and A4 PDF export." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/sidebar.css" data-sidebar-css="" />
+<link rel="stylesheet" href="css/access.css" data-access-css="" />
 <link rel="stylesheet" href="css/cv-archetypes.css" />
-<link rel="stylesheet" href="css/cv-tour.css" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
 <link rel="manifest" href="manifest.json" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="CVNova" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/performance.css" />
 <script src="js/human-check.js"></script>
 </head>
 <body>
@@ -367,8 +369,30 @@
 
 <script src="js/main.js"></script>
 <script src="js/polish.js"></script>
-<script src="js/cv-tour.js"></script>
 <script>CVNova.init('index');</script>
+<script>
+// Load the 1-minute demo only when the visitor taps the button.
+(function () {
+    var btn = document.getElementById('openTourBtn');
+    if (!btn) return;
+    var loading = false;
+    btn.addEventListener('click', function () {
+        if (window.CVNovaTour) { window.CVNovaTour.open(); return; }
+        if (loading) return;
+        loading = true;
+        window.CVNovaTourLazy = true;
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'css/cv-tour.css';
+        document.head.appendChild(css);
+        var s = document.createElement('script');
+        s.src = 'js/cv-tour.js';
+        s.onload = function () { loading = false; if (window.CVNovaTour) window.CVNovaTour.open(); };
+        s.onerror = function () { loading = false; };
+        document.body.appendChild(s);
+    });
+})();
+</script>
 
 <script>
 // Typing effect for the hero line (skipped for reduced-motion users)
@@ -376,7 +400,9 @@
     const el = document.getElementById('heroType');
     if (!el) return;
     const words = ['Product Designers', 'Software Engineers', 'Data Analysts', 'Marketing Leads', 'Fresh Graduates'];
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Skip the typing animation on phones and reduced-motion devices: it keeps
+    // the CPU busy for no real benefit on low-end phones.
+    if (window.matchMedia && (window.matchMedia('(max-width: 768px)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         el.textContent = words[0];
         return;
     }

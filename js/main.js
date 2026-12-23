@@ -107,6 +107,27 @@
         return clean;
     }
 
+    // -------- Auth helpers (no network) --------
+    function hasAuthSession() {
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('sb-') && k.includes('-auth-token')) return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function hasAuthParams() {
+        try {
+            const keys = ['code', 'error', 'error_description', 'access_token', 'refresh_token', 'type', 'provider_token', 'state', 'sb'];
+            const q = new URLSearchParams(window.location.search);
+            const h = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+            for (const k of keys) if (q.get(k) || h.get(k)) return true;
+        } catch (e) {}
+        return false;
+    }
+
     // -------- Read the cached Supabase user (no network) --------
     function readCachedUser() {
         try {
@@ -447,37 +468,47 @@
         applyAuthState(readCachedUser());
         bindDrawer();
 
-                        import(AUTH_URL)
-                    .then(async (mod) => {
-                        // The reset-password page handles its own recovery link.
-                        // Do not redirect away before the user sets a new password.
-                        if (currentPage === 'reset-password') return;
-                        let user = null;
-                        let fromCallback = false;
-                let callbackError = '';
-                try {
-                    const cb = await mod.finishAuthCallback();
-                    if (cb && cb.session) { user = cb.session.user; fromCallback = true; }
-                    else if (cb && cb.error) callbackError = cb.error;
-                } catch (e) {}
-                // Google/Facebook এরর নিয়ে ফিরলে লগইন পেজে বার্তা দেখান
-                if (callbackError) {
-                    if (currentPage !== 'login' && currentPage !== 'register') {
-                        window.location.replace('login');
-                        return;
+        // Guests on public pages do not need to download the Supabase client.
+        const confirmAuth = () => {
+            import(AUTH_URL)
+                .then(async (mod) => {
+                    // The reset-password page handles its own recovery link.
+                    // Do not redirect away before the user sets a new password.
+                    if (currentPage === 'reset-password') return;
+                    let user = null;
+                    let fromCallback = false;
+                    let callbackError = '';
+                    try {
+                        const cb = await mod.finishAuthCallback();
+                        if (cb && cb.session) { user = cb.session.user; fromCallback = true; }
+                        else if (cb && cb.error) callbackError = cb.error;
+                    } catch (e) {}
+                    // Google/Facebook এরর নিয়ে ফিরলে লগইন পেজে বার্তা দেখান
+                    if (callbackError) {
+                        if (currentPage !== 'login' && currentPage !== 'register') {
+                            window.location.replace('login');
+                            return;
+                        }
                     }
-                }
-                if (!user) {
-                    try { user = await mod.getCurrentUser(); } catch (e) { user = null; }
-                }
-                applyAuthState(user || null);
-                recordLoginOnce(user);
-                // Google/Facebook লগইন সফল হলে যেকোনো পেজ থেকে ড্যাশবোর্ডে যান
-                if (fromCallback && currentPage !== 'dashboard') {
-                    window.location.replace('dashboard');
-                }
-            })
-            .catch(() => { /* offline: keep cached state */ });
+                    if (!user) {
+                        try { user = await mod.getCurrentUser(); } catch (e) { user = null; }
+                    }
+                    applyAuthState(user || null);
+                    recordLoginOnce(user);
+                    // Google/Facebook লগইন সফল হলে যেকোনো পেজ থেকে ড্যাশবোর্ডে যান
+                    if (fromCallback && currentPage !== 'dashboard') {
+                        window.location.replace('dashboard');
+                    }
+                })
+                .catch(() => { /* offline: keep cached state */ });
+        };
+        if (AUTH_PAGES.includes(currentPage) || hasAuthParams()) {
+            confirmAuth();
+        } else if (hasAuthSession()) {
+            // Signed-in user: confirm after the page is visible and idle.
+            if ('requestIdleCallback' in window) window.requestIdleCallback(confirmAuth, { timeout: 2000 });
+            else setTimeout(confirmAuth, 1200);
+        }
     }
 
     // -------- Build footer --------

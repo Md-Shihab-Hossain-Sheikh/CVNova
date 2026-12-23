@@ -1,0 +1,80 @@
+/* ============================================================
+   CVNova — light performance layer for low-end Android phones
+   Loaded last so it overrides the heavy desktop effects on phones.
+   ============================================================ */
+
+@media (max-width: 960px), (prefers-reduced-motion: reduce) {
+    /* Snappier scrolling on slow phones */
+    html { scroll-behavior: auto; }
+
+    /* The fixed 200% blurred aurora background is very slow on cheap GPUs.
+       Keep a simple static gradient instead. */
+    body::before {
+        inset: 0 !important;
+        background:
+            radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+            radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.08) 0%, transparent 45%) !important;
+        filter: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+
+    /* Stop endless decorative animations (they keep the phone CPU awake). */
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+    }
+    .hl-animated, .stats-band, .cta-band.cta-live, .cta-orb, .cta-shine,
+    .live-dot, .type-caret, .auth-left::after, .tpl-live-badge::before,
+    .vg-skeleton .tpl-thumb, .hero .float-chip.c1 .ic, .btn.btn-beam::before,
+    .btn.btn-beam::after {
+        animation: none !important;
+    }
+
+    /* Hide the floating blur orbs that cost paint time. */
+    .cta-orb, .auth-left::after { display: none !important; }
+    .cta-shine {
+        background: none !important;
+        -webkit-text-fill-color: currentColor !important;
+    }
+
+    /* Remove backdrop blur (slow on lower-end Android). Keep readable scrims. */
+    .nav, .app-topbar, .app-sidebar, .pd-sidebar, .sb-backdrop, .drawer-backdrop,
+    .modal-overlay, .tour-head, .tour-overlay, .tour-dl, .cookie-banner,
+    .sticky-cta-bar, .auth-quote, .admin-modal, .dl-gate-overlay,
+    .builder-blocked-overlay {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    /* Scroll reveal: show content at once instead of animating each block. */
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    /* Short, light drawer slide */
+    .app-sidebar, .pd-sidebar { transition-duration: 0.16s !important; }
+}
+
+/* Touch-friendly controls on phones */
+@media (max-width: 960px) {
+    .btn { min-height: 44px; }
+    .sb-link, .bn-item { min-height: 44px; }
+    .sb-toggle, .theme-toggle, .sb-close, .pd-menu-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    .footer-col a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+    }
+    /* 16px inputs stop Android/iOS from zooming the page when you tap a field. */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
