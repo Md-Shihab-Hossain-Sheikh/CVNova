@@ -52,6 +52,10 @@ self.addEventListener('fetch', (e) => {
                             if (!html.includes('js/lang.js')) {
                                 html = html.replace('</body>', '<script src="js/lang.js" defer></script></body>');
                             }
+                            // Faster page changes: open the next page early and show a progress bar.
+                            if (!html.includes('js/nav-fast.js')) {
+                                html = html.replace('</body>', '<script src="js/nav-fast.js" defer></script></body>');
+                            }
                             // The builder gets a cleaner sidebar and the help panel.
                             if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
                                 html = html.replace('</body>', '<link rel="stylesheet" href="css/builder-guide.css"><script src="js/builder-guide.js" defer></script></body>');
