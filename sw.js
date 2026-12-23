@@ -1,7 +1,7 @@
 // CVNova service worker — fast repeat visits on slow Android phones.
 // HTML is always fresh from the network when online.
 // CSS, JS and icons are served from cache and refreshed in the background.
-const CACHE = 'cvnova-v7';
+const CACHE = 'cvnova-v8';
 const CORE = [
     './',
     'manifest.json',
@@ -52,10 +52,17 @@ self.addEventListener('fetch', (e) => {
                             if (!html.includes('js/lang.js')) {
                                 html = html.replace('</body>', '<script src="js/lang.js" defer></script></body>');
                             }
+                            // The builder gets a cleaner sidebar and the help panel.
+                            if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
+                                html = html.replace('</body>', '<link rel="stylesheet" href="css/builder-guide.css"><script src="js/builder-guide.js" defer></script></body>');
+                            }
+                            // The body got longer, so drop length/encoding headers.
+                            const headers = new Headers(res.headers);
+                            ['content-length', 'content-encoding', 'transfer-encoding'].forEach((h) => headers.delete(h));
                             const out = new Response(html, {
                                 status: res.status,
                                 statusText: res.statusText,
-                                headers: res.headers
+                                headers: headers
                             });
                             const copy = out.clone();
                             caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
