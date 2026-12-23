@@ -52,7 +52,7 @@
 .dl-gate-overlay {
     position: fixed;
     inset: 0;
-    z-index: 320;
+    z-index: 5000;
     background: rgba(15, 23, 42, 0.58);
     backdrop-filter: blur(3px);
     display: grid;

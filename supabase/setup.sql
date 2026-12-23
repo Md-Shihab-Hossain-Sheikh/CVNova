@@ -558,6 +558,13 @@ begin
       'amount', req.amount, 'price', greatest(0, coalesce(req.amount, 5) - 5), 'service', 5);
   end if;
 
+  -- Per-item free access (CV / paid templates) is checked BEFORE the TrxID
+  -- check, so a user with free items never has to pay.
+  if not v_free then
+    v_free := coalesce((rec.free_items ->> 'cv')::boolean, false)
+           or coalesce((rec.free_items ->> 'templates')::boolean, false);
+  end if;
+
   if not v_free then
     -- A new request needs a valid bKash TrxID.
     if v_trx = '' then
@@ -571,11 +578,6 @@ begin
     if exists (select 1 from public.download_requests d where d.bkash_trx = v_trx) then
       return jsonb_build_object('ok', false, 'error', 'duplicate_trx');
     end if;
-  end if;
-
-  if not v_free then
-    v_free := coalesce((rec.free_items ->> 'cv')::boolean, false)
-           or coalesce((rec.free_items ->> 'templates')::boolean, false);
   end if;
 
   -- Simple rate limit: stop spam and bot floods (max 6 requests per 15 minutes).
