@@ -1,7 +1,10 @@
 // CVNova service worker — fast repeat visits on slow Android phones.
-// HTML is always fresh from the network when online.
+// A page the visitor already opened is shown at once from the cache, then
+// refreshed in the background. That removes the "old page stays on screen"
+// wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
-const CACHE = 'cvnova-v8';
+// Bump CACHE when you deploy, so every phone drops the old pages.
+const CACHE = 'cvnova-v9';
 const CORE = [
     './',
     'manifest.json',
@@ -30,6 +33,38 @@ self.addEventListener('activate', (e) => {
     );
 });
 
+// Add the site-wide scripts and styles to a page, then return the new response.
+async function addSiteFiles(res, url) {
+    const type = res.headers.get('content-type') || '';
+    if (!type.includes('text/html')) return res;
+
+    let html = await res.clone().text();
+    // The English / বাংলা switch on every page.
+    if (!html.includes('js/lang.js')) {
+        html = html.replace('</body>', '<script src="js/lang.js" defer></script></body>');
+    }
+    // Skip drawing off-screen blocks: lighter pages on phones.
+    if (!html.includes('css/page-fast.css')) {
+        html = html.replace('</head>', '<link rel="stylesheet" href="css/page-fast.css"></head>');
+    }
+    // Progress bar during a page change.
+    if (!html.includes('js/nav-fast.js')) {
+        html = html.replace('</body>', '<script src="js/nav-fast.js" defer></script></body>');
+    }
+    // The builder gets a cleaner sidebar and the help panel.
+    if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
+        html = html.replace('</body>', '<link rel="stylesheet" href="css/builder-guide.css"><script src="js/builder-guide.js" defer></script></body>');
+    }
+    // The body got longer, so drop length/encoding headers.
+    const headers = new Headers(res.headers);
+    ['content-length', 'content-encoding', 'transfer-encoding'].forEach((h) => headers.delete(h));
+    return new Response(html, {
+        status: res.status,
+        statusText: res.statusText,
+        headers: headers
+    });
+}
+
 self.addEventListener('fetch', (e) => {
     const req = e.request;
     if (req.method !== 'GET') return;
@@ -38,51 +73,36 @@ self.addEventListener('fetch', (e) => {
     // Let Google Fonts, Supabase and other sites load directly.
     if (url.origin !== self.location.origin) return;
 
-    // Pages: network first, then the cached copy when offline.
+    // Pages: show the saved copy at once, then refresh it in the background.
     if (req.mode === 'navigate') {
-        e.respondWith(
-            fetch(req)
+        // Sign-in links carry a code or token. They must always hit the network.
+        const authReturn = /[?&#](code|access_token|refresh_token|error|error_description)=/.test(url.href);
+
+        e.respondWith((async () => {
+            const cache = await caches.open(CACHE);
+
+            const fromNetwork = fetch(req)
                 .then(async (res) => {
-                    if (res && res.ok) {
-                        // Add the English / বাংলা switch to every page. It lives
-                        // in one file, so new pages get it without edits.
-                        const type = res.headers.get('content-type') || '';
-                        if (type.includes('text/html')) {
-                            let html = await res.clone().text();
-                            if (!html.includes('js/lang.js')) {
-                                html = html.replace('</body>', '<script src="js/lang.js" defer></script></body>');
-                            }
-                            // Skip drawing off-screen blocks: lighter pages on phones.
-                            if (!html.includes('css/page-fast.css')) {
-                                html = html.replace('</head>', '<link rel="stylesheet" href="css/page-fast.css"></head>');
-                            }
-                            // Faster page changes: open the next page early and show a progress bar.
-                            if (!html.includes('js/nav-fast.js')) {
-                                html = html.replace('</body>', '<script src="js/nav-fast.js" defer></script></body>');
-                            }
-                            // The builder gets a cleaner sidebar and the help panel.
-                            if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
-                                html = html.replace('</body>', '<link rel="stylesheet" href="css/builder-guide.css"><script src="js/builder-guide.js" defer></script></body>');
-                            }
-                            // The body got longer, so drop length/encoding headers.
-                            const headers = new Headers(res.headers);
-                            ['content-length', 'content-encoding', 'transfer-encoding'].forEach((h) => headers.delete(h));
-                            const out = new Response(html, {
-                                status: res.status,
-                                statusText: res.statusText,
-                                headers: headers
-                            });
-                            const copy = out.clone();
-                            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-                            return out;
-                        }
-                        const copy = res.clone();
-                        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-                    }
-                    return res;
+                    if (!res || !res.ok) return res;
+                    const out = await addSiteFiles(res, url);
+                    cache.put(req, out.clone()).catch(() => {});
+                    return out;
                 })
-                .catch(async () => (await caches.match(req)) || (await caches.match('./')) || Response.error())
-        );
+                .catch(() => null);
+
+            if (authReturn) {
+                const res = await fromNetwork;
+                if (res) return res;
+                return (await cache.match(req)) || (await cache.match('./')) || Response.error();
+            }
+
+            const saved = await cache.match(req);
+            if (saved) return saved; // opens at once; fromNetwork updates the cache
+
+            const res = await fromNetwork;
+            if (res) return res;
+            return (await cache.match('./')) || Response.error();
+        })());
         return;
     }
 
@@ -102,7 +122,7 @@ self.addEventListener('fetch', (e) => {
         return;
     }
 
-    // Static files: cached copy first (fast), refresh in the background.
+    // Other files: cached copy first (fast), refresh in the background.
     e.respondWith(
         caches.match(req).then((cached) => {
             const fresh = fetch(req)
