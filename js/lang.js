@@ -4,7 +4,7 @@
 // works for text added later (cards, lists, CV preview).
 //
 // How to use: load this file on a page. A small button (English / বাংলা) is
-// added at the top-right. The choice is kept in localStorage
+// added above the phone bottom bar. The choice is kept in localStorage
 // ('cvnova-lang') and used again on the next page.
 
 (function () {
@@ -400,7 +400,7 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '.lang-switch{position:fixed;right:12px;top:62px;z-index:9998;display:flex;gap:2px;padding:3px;',
+    '.lang-switch{position:fixed;right:12px;bottom:82px;z-index:9998;display:flex;gap:2px;padding:3px;',
     'border-radius:999px;background:#fff;border:1px solid #dfe5ec;box-shadow:0 6px 18px rgba(15,23,42,.16)}',
     '.lang-switch button{border:0;background:transparent;font:700 12px/1 Inter,"Noto Sans Bengali",sans-serif;',
     'padding:7px 12px;border-radius:999px;cursor:pointer;color:#475569}',
