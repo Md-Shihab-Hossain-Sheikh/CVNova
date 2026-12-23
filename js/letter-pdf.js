@@ -14,8 +14,12 @@ const FONT_LINK = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;6
 
 const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-export function buildLetterPdfHtml(t, data) {
+export function buildLetterPdfHtml(t, data, accent = '') {
   const cssHref = new URL('css/letters.css', window.location.href).href;
+  const styleCssHref = new URL('css/letter-style.css', window.location.href).href;
+  const accentCss = accent
+    ? `<style>.lt-pdf-root .lt-doc{--lt-accent:${escAttr(accent)};}</style>`
+    : '';
   const fontsCss = new URL('css/fonts.css', window.location.href).href;
   const title = escAttr(t.name || 'Letter');
   const inner = renderLetterHtml(t, data);
@@ -27,6 +31,8 @@ export function buildLetterPdfHtml(t, data) {
 <link rel="stylesheet" href="${FONT_LINK}" />
 <link rel="stylesheet" href="${fontsCss}" />
 <link rel="stylesheet" href="${cssHref}" />
+<link rel="stylesheet" href="${styleCssHref}" />
+${accentCss}
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
@@ -38,7 +44,7 @@ export function buildLetterPdfHtml(t, data) {
 </style>
 </head>
 <body>
-<div class="lt-pdf-root">${inner}</div>
+<div class="lt-pdf-root${accent ? ' lt-accented' : ''}">${inner}</div>
 ${a4FitScript('.lt-pdf-root')}
 </body>
 </html>`;
@@ -49,7 +55,7 @@ ${a4FitScript('.lt-pdf-root')}
  * No token or a rejected token means no PDF opens (returns false).
  * @returns {Promise<boolean>}
  */
-export async function exportLetterPdf(template, data, { token = '' } = {}) {
+export async function exportLetterPdf(template, data, { token = '', accent = '' } = {}) {
   if (!template || !token) return false;
   const res = await redeemDownloadToken(token);
   if (!res || !res.ok) {
@@ -57,7 +63,7 @@ export async function exportLetterPdf(template, data, { token = '' } = {}) {
     return false;
   }
   let html = '';
-  try { html = buildLetterPdfHtml(template, data); } catch (err) { console.error('Letter PDF build error:', err); }
+  try { html = buildLetterPdfHtml(template, data, accent); } catch (err) { console.error('Letter PDF build error:', err); }
   if (!html) return false;
   return openPrintFrame(html);
 }
