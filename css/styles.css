@@ -3055,6 +3055,8 @@ body::before {
 
 /* Signed-in users do not need the marketing footer. */
 body.is-signed-in .footer { display: none !important; }
+/* No trailing gap when the home CTA band is hidden for signed-in users. */
+body.is-signed-in .home-perks { margin-bottom: 0; }
 
 /* ---------- Android install-app button ---------- */
 .install-app-btn[hidden] { display: none !important; }

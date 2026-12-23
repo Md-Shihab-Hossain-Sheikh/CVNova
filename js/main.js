@@ -291,14 +291,50 @@
             }
         });
 
-        // Signed-in users do not see the marketing CTA bands.
-        document.querySelectorAll('.cta-band').forEach(band => {
-            const wrap = band.parentElement;
-            const sec = band.closest('section');
-            const alone = !!(sec && wrap && wrap.children.length === 1);
-            band.hidden = signedIn;
-            if (sec && alone) sec.hidden = signedIn;
+        // Home hero primary button: guests start a build, signed-in users open their dashboard.
+        document.querySelectorAll('.hero-actions a.btn-primary').forEach(link => {
+            if (!link.dataset.guestHref) link.dataset.guestHref = link.getAttribute('href') || 'templates';
+            const icon = link.querySelector('svg');
+            if (!link.dataset.guestLabel) {
+                const copy = link.cloneNode(true);
+                const copyIcon = copy.querySelector('svg');
+                if (copyIcon) copyIcon.remove();
+                link.dataset.guestLabel = copy.textContent.trim();
+            }
+            if (signedIn) {
+                link.href = 'dashboard';
+                link.textContent = 'Open dashboard';
+            } else {
+                link.href = link.dataset.guestHref;
+                link.textContent = link.dataset.guestLabel;
+            }
+            if (icon) link.appendChild(icon);
         });
+
+        // Signed-in users do not see the marketing CTA bands or the empty box around them.
+        document.querySelectorAll('.cta-band').forEach(band => {
+            band.hidden = signedIn;
+            if (!signedIn) return;
+            const sec = band.closest('section');
+            if (!sec) return;
+            const hasOtherContent = Array.from(sec.querySelectorAll('*')).some(el => {
+                if (band.contains(el) || el.contains(band)) return false;
+                if (el.hidden || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return false;
+                const box = el.getBoundingClientRect();
+                if (!box.width && !box.height) return false;
+                return el.textContent.trim() !== '' || /^(IMG|SVG|INPUT|IFRAME|VIDEO|CANVAS)$/.test(el.tagName);
+            });
+            if (!hasOtherContent) {
+                sec.hidden = true;
+                sec.dataset.ctaHid = '';
+            }
+        });
+        if (!signedIn) {
+            document.querySelectorAll('section[data-cta-hid]').forEach(sec => {
+                sec.hidden = false;
+                delete sec.dataset.ctaHid;
+            });
+        }
     }
 
     // -------- Access state (blocked / restricted / admin) --------

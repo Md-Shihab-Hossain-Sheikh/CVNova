@@ -96,7 +96,7 @@
                                 <span style="background: var(--bg-muted); color: var(--text-muted); padding: 4px 12px; border-radius: 999px; font-size: 0.78rem;">ATS-tested</span>
                             </div>
                             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                                <a href="register" class="btn btn-primary">Use this template</a>
+                                <a href="${document.body.classList.contains('is-signed-in') ? 'builder' : 'register'}" class="btn btn-primary">Use this template</a>
                                 <a href="templates" class="btn btn-secondary">Browse more</a>
                             </div>
                         </div>
