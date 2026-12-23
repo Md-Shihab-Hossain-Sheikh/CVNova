@@ -1156,3 +1156,37 @@ on conflict (template_id) do update
       category = excluded.category;
 
 notify pgrst, 'reload schema';
+
+-- 18) Price comes only from template_prices; client design JSON is ignored
+create or replace function public.calc_download_quote(p_template_id text, p_design jsonb default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  tpl public.template_prices;
+  v_price int;
+begin
+  -- The price comes ONLY from public.template_prices. The client design JSON
+  -- (archetype, font, photoShow, extraSections ...) is ignored, so design
+  -- changes made in the browser never change the amount.
+  select * into tpl from public.template_prices where template_id = coalesce(p_template_id, '');
+  if tpl.template_id is null then
+    return jsonb_build_object('valid', false, 'error', 'invalid_template');
+  end if;
+
+  v_price := greatest(30, least(300, tpl.price));
+
+  return jsonb_build_object(
+    'valid', true,
+    'template_id', tpl.template_id,
+    'price', v_price,
+    'service', 5,
+    'total', v_price + 5
+  );
+end;
+$$;
+
+notify pgrst, 'reload schema';

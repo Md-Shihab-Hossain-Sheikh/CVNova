@@ -43,17 +43,12 @@ export function priceForTemplate(t) {
   return clamp(base + arch);
 }
 
-/** Price after the user customizes the design (layout, font, photo, extras). */
+/** Price after the user customizes the design (layout, font, photo, extras).
+ *  Design changes are free now. The price depends only on the template
+ *  (its DB template_prices value), so the shown price always equals the
+ *  amount charged by the server. */
 export function priceForDesign(t, design) {
-  let price = priceForTemplate(t);
-  if (!t || !design) return price;
-  if (design.archetype && design.archetype !== t.archetype) price += 10;
-  const baseFont = t.look && t.look.font;
-  if (baseFont && design.font && design.font !== baseFont) price += 4;
-  if (design.photo && design.photo.show) price += 4;
-  const extras = (design.extraSections || 0);
-  if (extras > 0) price += Math.min(6, extras);
-  return clamp(price);
+  return priceForTemplate(t);
 }
 
 /** Full quote: design price + service charge = total payable. */

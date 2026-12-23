@@ -445,42 +445,17 @@ set search_path = public
 as $$
 declare
   tpl public.template_prices;
-  d jsonb;
   v_price int;
-  v_extra int;
 begin
-  d := coalesce(p_design, jsonb_build_object());
+  -- The price comes ONLY from public.template_prices. The client design JSON
+  -- (archetype, font, photoShow, extraSections ...) is ignored, so design
+  -- changes made in the browser never change the amount.
   select * into tpl from public.template_prices where template_id = coalesce(p_template_id, '');
   if tpl.template_id is null then
     return jsonb_build_object('valid', false, 'error', 'invalid_template');
   end if;
 
-  v_price := tpl.price;
-
-  -- different layout (archetype) than the template default
-  if coalesce(d ->> 'archetype', '') <> '' and (d ->> 'archetype') <> tpl.archetype then
-    v_price := v_price + 10;
-  end if;
-
-  -- different font than the template default
-  if coalesce(tpl.base_font, '') <> '' and coalesce(d ->> 'font', '') <> '' and (d ->> 'font') <> tpl.base_font then
-    v_price := v_price + 4;
-  end if;
-
-  -- photo shown
-  if lower(coalesce(d ->> 'photoShow', 'false')) in ('true', 't', '1') then
-    v_price := v_price + 4;
-  end if;
-
-  -- extra sections (0..6 taka)
-  begin
-    v_extra := least(greatest(coalesce((d ->> 'extraSections')::int, 0), 0), 6);
-  exception when others then
-    v_extra := 0;
-  end;
-  v_price := v_price + v_extra;
-
-  v_price := greatest(30, least(300, v_price));
+  v_price := greatest(30, least(300, tpl.price));
 
   return jsonb_build_object(
     'valid', true,
@@ -6115,5 +6090,39 @@ on conflict (template_id) do update
       archetype = excluded.archetype,
       base_font = excluded.base_font,
       category = excluded.category;
+
+notify pgrst, 'reload schema';
+
+-- 18) Price comes only from template_prices; client design JSON is ignored
+create or replace function public.calc_download_quote(p_template_id text, p_design jsonb default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  tpl public.template_prices;
+  v_price int;
+begin
+  -- The price comes ONLY from public.template_prices. The client design JSON
+  -- (archetype, font, photoShow, extraSections ...) is ignored, so design
+  -- changes made in the browser never change the amount.
+  select * into tpl from public.template_prices where template_id = coalesce(p_template_id, '');
+  if tpl.template_id is null then
+    return jsonb_build_object('valid', false, 'error', 'invalid_template');
+  end if;
+
+  v_price := greatest(30, least(300, tpl.price));
+
+  return jsonb_build_object(
+    'valid', true,
+    'template_id', tpl.template_id,
+    'price', v_price,
+    'service', 5,
+    'total', v_price + 5
+  );
+end;
+$$;
 
 notify pgrst, 'reload schema';
