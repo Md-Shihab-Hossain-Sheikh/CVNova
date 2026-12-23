@@ -1,7 +1,7 @@
 // CVNova service worker — fast repeat visits on slow Android phones.
 // HTML is always fresh from the network when online.
 // CSS, JS and icons are served from cache and refreshed in the background.
-const CACHE = 'cvnova-v3';
+const CACHE = 'cvnova-v4';
 const CORE = [
     './',
     'manifest.json',
@@ -49,6 +49,22 @@ self.addEventListener('fetch', (e) => {
                     return res;
                 })
                 .catch(async () => (await caches.match(req)) || (await caches.match('./')) || Response.error())
+        );
+        return;
+    }
+
+    // JavaScript: network first so code fixes load at once, cached copy offline.
+    if (url.pathname.endsWith('.js')) {
+        e.respondWith(
+            fetch(req)
+                .then((res) => {
+                    if (res && res.ok) {
+                        const copy = res.clone();
+                        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+                    }
+                    return res;
+                })
+                .catch(async () => (await caches.match(req)) || Response.error())
         );
         return;
     }

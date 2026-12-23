@@ -1170,33 +1170,41 @@ function syncDesignUI() {
 }
 function resetDesign() {
   design = designForTemplate(template);
-  surpriseHistory.stack = [];
-  surpriseHistory.pointer = -1;
-  updateSurpriseNav();
+  resetSurprise();
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
 }
 
-/* Surprise: each click creates a new random design. Back / Next walk
-   through the history of surprise designs. */
+/* Surprise: each click moves to the next CV template (every template on the
+   site, one by one, in a shuffled order) with a new random design. Back / Next
+   walk through the history of surprise designs and templates. */
 const surpriseHistory = { stack: [], pointer: -1 };
+const surpriseQueue = { pool: [], index: -1 };
 const SURPRISE_ARCHS = ['sidebar-left','sidebar-right','sidebar-dark','sidebar-bars','timeline','banner-bd','bd-table','classic-boxed','ats-pure','ats-table','europass','banner-split','minimal-teal'];
+function resetSurprise() {
+  surpriseHistory.stack = [];
+  surpriseHistory.pointer = -1;
+  surpriseQueue.pool = [];
+  surpriseQueue.index = -1;
+  updateSurpriseNav();
+}
 function snapDesign(d) { return JSON.parse(JSON.stringify(d)); }
 function designFingerprint(d) {
   return JSON.stringify([d.bg, d.text, d.heading, d.muted, d.accent, d.canvas, d.font, d.fs, d.lh, d.ls,
     d.headingScale, d.headingCase, d.padX, d.gap, d.itemGap, d.layout, d.archetype, d.divider,
     d.photo?.shape, d.photo?.size, d.photo?.position, d.photo?.border, d.photo?.shadow]);
 }
-function buildSurpriseDesign(current) {
+function buildSurpriseDesign(base, avoidDesign) {
   const fonts = FONT_OPTIONS.map(f => f.value);
   const rand = (a,b) => a + Math.random() * (b - a);
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  const curPrint = designFingerprint(current);
+  const avoidPrint = avoidDesign ? designFingerprint(avoidDesign) : '';
+  const start = base || design;
   let d = null;
   for (let tries = 0; tries < 15; tries++) {
     const p = pick(DESIGN_PRESETS);
     const pad = Math.round(rand(32, 56) / 2) * 2;
     d = {
-      ...current,
+      ...start,
       bg: p.bg, text: p.text, heading: p.heading, muted: p.muted, accent: p.accent, canvas: p.canvas,
       font: pick(fonts),
       fs: Math.round(rand(12.5, 16) * 2) / 2,
@@ -1212,7 +1220,7 @@ function buildSurpriseDesign(current) {
       divider: pick(['line','line','dashed','double','none']),
       radius: pick([0, 8, 14, 14, 20]),
       photo: {
-        ...current.photo,
+        ...(start.photo || {}),
         show: true,
         shape: pick(['circle','circle','rounded','square']),
         size: pick(['sm','md','lg','xl']),
@@ -1223,55 +1231,111 @@ function buildSurpriseDesign(current) {
       },
       preset: 'custom'
     };
-    if (designFingerprint(d) !== curPrint) break;
+    if (designFingerprint(d) !== avoidPrint) break;
   }
   return d;
 }
-function applySurpriseSnapshot(snap) {
-  design = JSON.parse(JSON.stringify(snap));
+function shuffleIds(ids) {
+  const a = ids.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function nextSurpriseTemplate() {
+  const ids = TEMPLATES.map(t => t.id);
+  if (!ids.length) return template;
+  for (let guard = 0; guard <= ids.length; guard++) {
+    if (!surpriseQueue.pool.length || surpriseQueue.index < 0 || surpriseQueue.index >= surpriseQueue.pool.length - 1) {
+      surpriseQueue.pool = shuffleIds(ids);
+      surpriseQueue.index = 0;
+    } else {
+      surpriseQueue.index++;
+    }
+    const id = surpriseQueue.pool[surpriseQueue.index];
+    if (id !== template.id) return TEMPLATES.find(t => t.id === id) || template;
+  }
+  return template;
+}
+function currentSurpriseEntry() {
+  return { templateId: template.id, design: snapDesign(design) };
+}
+function applySurpriseEntry(entry) {
+  if (!entry) return;
+  const t = TEMPLATES.find(x => x.id === entry.templateId);
+  if (t) template = t;
+  design = snapDesign(entry.design);
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
+  updateTemplateLabels();
+  renderCompanyBanner();
+  if (currentResumeId) {
+    const rec = getResume(currentResumeId);
+    if (rec) {
+      rec.templateId = template.id;
+      rec.category = template.category;
+      rec.archetype = design.archetype;
+      rec.design = design;
+      rec.data = state;
+      saveResume(rec);
+    }
+  }
+  const url = new URL(location.href);
+  url.searchParams.delete('t');
+  if (currentResumeId) url.searchParams.set('r', currentResumeId);
+  else url.searchParams.set('t', template.id);
+  history.replaceState(null, '', url);
+  updateSurpriseNav();
 }
 function surpriseDesign() {
-  // First surprise keeps the current design as the starting point (Back returns to it).
+  // First surprise keeps the current template + design as the starting point
+  // (Back returns to it).
   if (!surpriseHistory.stack.length) {
-    surpriseHistory.stack.push(snapDesign(design));
+    surpriseHistory.stack.push(currentSurpriseEntry());
     surpriseHistory.pointer = 0;
   } else {
     // Went back, then clicked Surprise: drop the forward designs.
     surpriseHistory.stack.splice(surpriseHistory.pointer + 1);
   }
-  const prevSnap = surpriseHistory.stack[surpriseHistory.pointer];
-  const next = buildSurpriseDesign(prevSnap || design);
-  surpriseHistory.stack.push(next);
-  if (surpriseHistory.stack.length > 40) surpriseHistory.stack.shift();
+  const prevEntry = surpriseHistory.stack[surpriseHistory.pointer];
+  const nextTpl = nextSurpriseTemplate();
+  const base = designForTemplate(nextTpl);
+  const nextDesign = buildSurpriseDesign(base, prevEntry ? prevEntry.design : design);
+  surpriseHistory.stack.push({ templateId: nextTpl.id, design: nextDesign });
+  if (surpriseHistory.stack.length > 1200) surpriseHistory.stack.shift();
   surpriseHistory.pointer = surpriseHistory.stack.length - 1;
-  applySurpriseSnapshot(next);
-  updateSurpriseNav();
+  applySurpriseEntry(surpriseHistory.stack[surpriseHistory.pointer]);
+  const pos = surpriseQueue.index + 1;
+  toast(`🎲 ${nextTpl.name} — template ${pos} of ${TEMPLATES.length}`, 'info');
 }
 function surpriseBack() {
   if (surpriseHistory.pointer <= 0) return;
   surpriseHistory.pointer--;
-  applySurpriseSnapshot(surpriseHistory.stack[surpriseHistory.pointer]);
-  updateSurpriseNav();
+  applySurpriseEntry(surpriseHistory.stack[surpriseHistory.pointer]);
 }
 function surpriseNext() {
   if (surpriseHistory.pointer < surpriseHistory.stack.length - 1) {
     surpriseHistory.pointer++;
-    applySurpriseSnapshot(surpriseHistory.stack[surpriseHistory.pointer]);
-    updateSurpriseNav();
+    applySurpriseEntry(surpriseHistory.stack[surpriseHistory.pointer]);
   } else {
-    // At the newest design: Next creates a new surprise.
+    // At the newest design: Next creates a new surprise (next template).
     surpriseDesign();
   }
 }
 function updateSurpriseNav() {
   const prev = document.getElementById('designPrev');
   const next = document.getElementById('designNext');
+  const rand = document.getElementById('designRandom');
   if (prev) prev.disabled = surpriseHistory.pointer <= 0;
   if (next) {
     const atEnd = surpriseHistory.pointer >= surpriseHistory.stack.length - 1;
-    next.title = atEnd ? 'New surprise design' : 'Next surprise design';
-    next.setAttribute('aria-label', atEnd ? 'New surprise design' : 'Next design');
+    next.title = atEnd ? 'Next CV template (surprise)' : 'Next surprise design';
+    next.setAttribute('aria-label', atEnd ? 'Next CV template' : 'Next design');
+  }
+  if (rand) {
+    const total = TEMPLATES.length;
+    const pos = surpriseQueue.index >= 0 ? (surpriseQueue.index + 1) : 1;
+    rand.title = `Surprise: next CV template (${pos} of ${total})`;
   }
 }
 
@@ -1761,9 +1825,7 @@ function applyTemplateSwitch(id) {
   if (nt.id === template.id) { switchModal.classList.remove('open'); return; }
   template = nt;
   design = designForTemplate(template);
-  surpriseHistory.stack = [];
-  surpriseHistory.pointer = -1;
-  updateSurpriseNav();
+  resetSurprise();
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
   updateTemplateLabels();
   renderCompanyBanner();

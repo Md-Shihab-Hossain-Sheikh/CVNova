@@ -3,6 +3,9 @@
 // unblock time) and CV download request approval.
 
 import { supabase } from './supabaseClient.js';
+import { TEMPLATES, designForTemplate } from './templates-data.js';
+import { gatedDownload } from './download-gate.js';
+import { exportResumePdf } from './pdf-export.js';
 import {
   getMyAccess, adminListUsers, adminListRequests, adminListLogins, adminSetStatus, adminDecideRequest,
   adminListAccounts, adminListGallery, adminGetGalleryItem,
@@ -41,6 +44,7 @@ let logs = [];
 let logsError = '';
 let logsSetupMissing = false;
 let galleryOpenId = null;
+let galleryCurrentItem = null;
 let userQuery = '';
 let loginQuery = '';
 let loading = false;
@@ -803,6 +807,7 @@ function renderGallery() {
 async function openGalleryItem(id) {
   galleryDetailOpen = true;
   galleryOpenId = String(id);
+  galleryCurrentItem = null;
   const modal = $('galleryModal');
   const body = $('galleryModalBody');
   $('galleryModalTitle').textContent = 'CV #' + id; 
@@ -810,6 +815,7 @@ async function openGalleryItem(id) {
   modal.hidden = false;
   try {
     const item = await adminGetGalleryItem(id);
+    galleryCurrentItem = item || null;
     const data = (item && item.data) || {};
     const p = data.personal || {};
     const sections = Array.isArray(data.sections) ? data.sections : [];
@@ -852,7 +858,47 @@ async function openGalleryItem(id) {
 function closeGalleryModal() {
   galleryDetailOpen = false;
   galleryOpenId = null;
+  galleryCurrentItem = null;
   $('galleryModal').hidden = true;
+}
+
+async function downloadGalleryItem() {
+  const item = galleryCurrentItem;
+  if (!item) { toast('Open a CV from the gallery first.', 'error'); return; }
+  const tpl = TEMPLATES.find(t => t.id === item.template_id) || TEMPLATES[0];
+  const data = JSON.parse(JSON.stringify(item.data || {}));
+  data.personal = data.personal || {};
+  if (item.photo) data.personal.photo = item.photo;
+  const design = designForTemplate(tpl);
+  const payload = {
+    data,
+    design,
+    templateId: tpl.id,
+    archetype: design.archetype || tpl.archetype,
+    name: item.resume_name || (tpl.name + ' resume')
+  };
+  const resumeName = item.resume_name ||
+    ((data.personal.fullName || 'CV') + ' - Resume');
+  await gatedDownload({
+    resumeName,
+    templateName: item.template_name || tpl.name,
+    templateId: tpl.id,
+    design: {
+      archetype: design.archetype || tpl.archetype,
+      font: design.font || '',
+      photoShow: !!item.photo,
+      extraSections: 0
+    },
+    quote: { price: 0, service: 0, total: 0 },
+    priceLabel: 'Admin free download',
+    category: 'cv',
+    onFree: () => { exportResumePdf(payload, { watermark: true }); },
+    onApproved: async (token) => {
+      toast('Opening clean PDF — admin free download…');
+      const ok = await exportResumePdf(payload, { watermark: false, token });
+      if (!ok) toast('Clean PDF locked — the download token was not accepted. Try again.', 'error');
+    }
+  });
 }
 
 async function deleteGalleryById(id) {
@@ -877,6 +923,8 @@ $('galleryList').addEventListener('click', async (e) => {
 });
 
 $('galleryModalDelete').addEventListener('click', () => deleteGalleryById(galleryOpenId));
+const galleryDownloadBtn = $('galleryModalDownload');
+if (galleryDownloadBtn) galleryDownloadBtn.addEventListener('click', downloadGalleryItem);
 
 $('gallerySearch').addEventListener('input', (e) => {
   galleryQuery = e.target.value;
