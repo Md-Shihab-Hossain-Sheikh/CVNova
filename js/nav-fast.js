@@ -1,15 +1,13 @@
 // js/nav-fast.js
-// CVNova — faster page changes.
-// 1. Opens the next page in the background as soon as the visitor points at a
-//    menu link, so the old page does not stay on screen for long.
-// 2. Shows a thin progress bar at the top during the change.
-// It only touches links inside this site. No data is sent anywhere.
+// CVNova — progress bar for page changes.
+// A measured test showed that opening pages early (prefetch) saved almost
+// nothing, so this file no longer does that. It only shows a thin bar at the
+// top while the next page loads, then removes it.
 
 (function () {
   if (window.__cvnovaNavFast) return;
   window.__cvnovaNavFast = true;
 
-  /* ---------- thin top progress bar ---------- */
   var css = document.createElement('style');
   css.textContent = [
     '.nf-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483600;',
@@ -28,73 +26,40 @@
   var fill = bar.firstChild;
   var hideTimer = null;
 
-  function startBar() {
+  function start() {
     if (!bar.isConnected) return;
     clearTimeout(hideTimer);
     bar.classList.add('on');
     fill.style.width = '18%';
     setTimeout(function () { fill.style.width = '62%'; }, 60);
-    setTimeout(function () { fill.style.width = '86%'; }, 500);
-    hideTimer = setTimeout(stopBar, 9000);
+    setTimeout(function () { fill.style.width = '86%'; }, 400);
+    hideTimer = setTimeout(stop, 9000);
   }
-  function stopBar() {
+  function stop() {
     clearTimeout(hideTimer);
     fill.style.width = '100%';
     setTimeout(function () {
       bar.classList.remove('on');
       fill.style.width = '0';
-    }, 220);
+    }, 200);
   }
-  window.addEventListener('pageshow', stopBar);
-
-  /* ---------- background open (prefetch) ---------- */
-  var seen = new Set();
+  window.addEventListener('pageshow', stop);
 
   function sameSiteLink(a) {
-    if (!a || !a.href) return null;
-    if (a.target && a.target !== '_self') return null;
-    if (a.hasAttribute('download')) return null;
+    if (!a || !a.href) return false;
+    if (a.target && a.target !== '_self') return false;
+    if (a.hasAttribute('download')) return false;
     var url;
-    try { url = new URL(a.href); } catch (e) { return null; }
-    if (url.origin !== location.origin) return null;
-    if (url.pathname === location.pathname && url.search === location.search) return null;
-    if (!/^https?:$/.test(url.protocol)) return null;
-    return url;
+    try { url = new URL(a.href); } catch (e) { return false; }
+    if (url.origin !== location.origin) return false;
+    if (!/^https?:$/.test(url.protocol)) return false;
+    return true;
   }
-
-  function warm(target) {
-    if (!target) return;
-    var key = target.pathname + target.search;
-    if (seen.has(key)) return;
-    seen.add(key);
-    var link = document.createElement('link');
-    link.rel = 'prefetch';
-    link.href = target.href;
-    link.as = 'document';
-    document.head.appendChild(link);
-  }
-
-  document.addEventListener('pointerover', function (e) {
-    var a = e.target && e.target.closest && e.target.closest('a[href]');
-    warm(sameSiteLink(a));
-  }, { passive: true });
-
-  document.addEventListener('focusin', function (e) {
-    var a = e.target && e.target.closest && e.target.closest('a[href]');
-    warm(sameSiteLink(a));
-  });
-
-  document.addEventListener('touchstart', function (e) {
-    var a = e.target && e.target.closest && e.target.closest('a[href]');
-    warm(sameSiteLink(a));
-  }, { passive: true });
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target && e.target.closest && e.target.closest('a[href]');
-    if (!a) return;
     if (!sameSiteLink(a)) return;
-    warm(sameSiteLink(a));
-    startBar();
+    start();
   }, true);
 })();
