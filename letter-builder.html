@@ -74,6 +74,10 @@
 
 <script type="module" src="js/letter-builder.js"></script>
 <script src="js/page-drawer.js"></script>
+<script type="module">
+import { trackPageView } from './js/track.js';
+trackPageView();
+</script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
