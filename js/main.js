@@ -290,6 +290,15 @@
                 link.hidden = false;
             }
         });
+
+        // Signed-in users do not see the marketing CTA bands.
+        document.querySelectorAll('.cta-band').forEach(band => {
+            const wrap = band.parentElement;
+            const sec = band.closest('section');
+            const alone = !!(sec && wrap && wrap.children.length === 1);
+            band.hidden = signedIn;
+            if (sec && alone) sec.hidden = signedIn;
+        });
     }
 
     // -------- Access state (blocked / restricted / admin) --------

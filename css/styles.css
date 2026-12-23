@@ -3053,6 +3053,9 @@ body::before {
     }
 }
 
+/* Signed-in users do not need the marketing footer. */
+body.is-signed-in .footer { display: none !important; }
+
 /* ---------- Android install-app button ---------- */
 .install-app-btn[hidden] { display: none !important; }
 .footer-bottom .install-app-btn { padding: 7px 14px; min-height: 34px; font-size: 0.82rem; }
