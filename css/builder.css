@@ -771,6 +771,14 @@
   padding-right: 10px;
   white-space: nowrap;
 }
+.dp-foot .dp-nav-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 1.05rem;
+  line-height: 1;
+}
 
 /* Font warning */
 .font-warning {

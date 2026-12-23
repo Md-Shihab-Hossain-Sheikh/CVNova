@@ -294,10 +294,10 @@ function toast(msg, type = 'info') {
    ============================================================ */
 const designHistory = { stack: [], pointer: -1, lastPush: 0 };
 
-function pushHistory() {
+function pushHistory(force = false) {
   const snap = JSON.stringify(design);
   const now = Date.now();
-  if (now - designHistory.lastPush < 400 && designHistory.pointer >= 0) {
+  if (!force && now - designHistory.lastPush < 400 && designHistory.pointer >= 0) {
     designHistory.stack[designHistory.pointer] = snap;
   } else {
     designHistory.stack.splice(designHistory.pointer + 1);
@@ -1170,31 +1170,109 @@ function syncDesignUI() {
 }
 function resetDesign() {
   design = designForTemplate(template);
-  pushHistory(); syncDesignUI(); renderPreview(); scheduleSave();
+  surpriseHistory.stack = [];
+  surpriseHistory.pointer = -1;
+  updateSurpriseNav();
+  pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
 }
-function surpriseDesign() {
-  const p = DESIGN_PRESETS[Math.floor(Math.random() * DESIGN_PRESETS.length)];
+
+/* Surprise: each click creates a new random design. Back / Next walk
+   through the history of surprise designs. */
+const surpriseHistory = { stack: [], pointer: -1 };
+const SURPRISE_ARCHS = ['sidebar-left','sidebar-right','sidebar-dark','sidebar-bars','timeline','banner-bd','bd-table','classic-boxed','ats-pure','ats-table','europass','banner-split','minimal-teal'];
+function snapDesign(d) { return JSON.parse(JSON.stringify(d)); }
+function designFingerprint(d) {
+  return JSON.stringify([d.bg, d.text, d.heading, d.muted, d.accent, d.canvas, d.font, d.fs, d.lh, d.ls,
+    d.headingScale, d.headingCase, d.padX, d.gap, d.itemGap, d.layout, d.archetype, d.divider,
+    d.photo?.shape, d.photo?.size, d.photo?.position, d.photo?.border, d.photo?.shadow]);
+}
+function buildSurpriseDesign(current) {
   const fonts = FONT_OPTIONS.map(f => f.value);
-  const archs = ['sidebar-left','sidebar-right','sidebar-dark','sidebar-bars','timeline','banner-bd','bd-table','classic-boxed','ats-pure','ats-table','europass','banner-split','minimal-teal'];
   const rand = (a,b) => a + Math.random() * (b - a);
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  design.bg = p.bg; design.text = p.text; design.heading = p.heading;
-  design.muted = p.muted; design.accent = p.accent; design.canvas = p.canvas;
-  design.font = pick(fonts);
-  design.fs = Math.round(rand(12.5, 16) * 2) / 2;
-  design.lh = Math.round(rand(1.4, 1.7) * 20) / 20;
-  design.ls = pick([0, 0, 0.01, 0.02]);
-  design.headingScale = pick([0.95, 1, 1.05, 1.1]);
-  design.headingCase = pick(['uppercase','uppercase','capitalize','none']);
-  design.padX = Math.round(rand(32, 56) / 2) * 2;
-  design.padY = design.padX;
-  design.gap = Math.round(rand(16, 30));
-  design.itemGap = Math.round(rand(10, 18));
-  design.layout = pick(['single','sidebar-left','sidebar-right','two-col']);
-  design.archetype = pick(archs);
-  design.divider = pick(['line','line','dashed','none']);
-  design.preset = 'custom';
-  pushHistory(); syncDesignUI(); renderPreview(); scheduleSave();
+  const curPrint = designFingerprint(current);
+  let d = null;
+  for (let tries = 0; tries < 15; tries++) {
+    const p = pick(DESIGN_PRESETS);
+    const pad = Math.round(rand(32, 56) / 2) * 2;
+    d = {
+      ...current,
+      bg: p.bg, text: p.text, heading: p.heading, muted: p.muted, accent: p.accent, canvas: p.canvas,
+      font: pick(fonts),
+      fs: Math.round(rand(12.5, 16) * 2) / 2,
+      lh: Math.round(rand(1.4, 1.7) * 20) / 20,
+      ls: pick([0, 0, 0.01, 0.02]),
+      headingScale: pick([0.95, 1, 1.05, 1.1]),
+      headingCase: pick(['uppercase','uppercase','capitalize','none']),
+      padX: pad, padY: pad,
+      gap: Math.round(rand(16, 30)),
+      itemGap: Math.round(rand(10, 18)),
+      layout: pick(['single','sidebar-left','sidebar-right','two-col']),
+      archetype: pick(SURPRISE_ARCHS),
+      divider: pick(['line','line','dashed','double','none']),
+      radius: pick([0, 8, 14, 14, 20]),
+      photo: {
+        ...current.photo,
+        show: true,
+        shape: pick(['circle','circle','rounded','square']),
+        size: pick(['sm','md','lg','xl']),
+        position: pick(['left','center','right']),
+        border: Math.random() < 0.35,
+        shadow: Math.random() < 0.35,
+        grayscale: Math.random() < 0.15
+      },
+      preset: 'custom'
+    };
+    if (designFingerprint(d) !== curPrint) break;
+  }
+  return d;
+}
+function applySurpriseSnapshot(snap) {
+  design = JSON.parse(JSON.stringify(snap));
+  pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
+}
+function surpriseDesign() {
+  // First surprise keeps the current design as the starting point (Back returns to it).
+  if (!surpriseHistory.stack.length) {
+    surpriseHistory.stack.push(snapDesign(design));
+    surpriseHistory.pointer = 0;
+  } else {
+    // Went back, then clicked Surprise: drop the forward designs.
+    surpriseHistory.stack.splice(surpriseHistory.pointer + 1);
+  }
+  const prevSnap = surpriseHistory.stack[surpriseHistory.pointer];
+  const next = buildSurpriseDesign(prevSnap || design);
+  surpriseHistory.stack.push(next);
+  if (surpriseHistory.stack.length > 40) surpriseHistory.stack.shift();
+  surpriseHistory.pointer = surpriseHistory.stack.length - 1;
+  applySurpriseSnapshot(next);
+  updateSurpriseNav();
+}
+function surpriseBack() {
+  if (surpriseHistory.pointer <= 0) return;
+  surpriseHistory.pointer--;
+  applySurpriseSnapshot(surpriseHistory.stack[surpriseHistory.pointer]);
+  updateSurpriseNav();
+}
+function surpriseNext() {
+  if (surpriseHistory.pointer < surpriseHistory.stack.length - 1) {
+    surpriseHistory.pointer++;
+    applySurpriseSnapshot(surpriseHistory.stack[surpriseHistory.pointer]);
+    updateSurpriseNav();
+  } else {
+    // At the newest design: Next creates a new surprise.
+    surpriseDesign();
+  }
+}
+function updateSurpriseNav() {
+  const prev = document.getElementById('designPrev');
+  const next = document.getElementById('designNext');
+  if (prev) prev.disabled = surpriseHistory.pointer <= 0;
+  if (next) {
+    const atEnd = surpriseHistory.pointer >= surpriseHistory.stack.length - 1;
+    next.title = atEnd ? 'New surprise design' : 'Next surprise design';
+    next.setAttribute('aria-label', atEnd ? 'New surprise design' : 'Next design');
+  }
 }
 
 const panel = document.getElementById('designPanel');
@@ -1205,6 +1283,9 @@ document.getElementById('designClose').addEventListener('click', closePanel);
 document.getElementById('designApply').addEventListener('click', closePanel);
 document.getElementById('designReset').addEventListener('click', resetDesign);
 document.getElementById('designRandom').addEventListener('click', surpriseDesign);
+document.getElementById('designPrev').addEventListener('click', surpriseBack);
+document.getElementById('designNext').addEventListener('click', surpriseNext);
+updateSurpriseNav();
 document.getElementById('designUndo').addEventListener('click', undoDesign);
 document.getElementById('designRedo').addEventListener('click', redoDesign);
 
@@ -1680,7 +1761,10 @@ function applyTemplateSwitch(id) {
   if (nt.id === template.id) { switchModal.classList.remove('open'); return; }
   template = nt;
   design = designForTemplate(template);
-  pushHistory(); syncDesignUI(); renderPreview(); scheduleSave();
+  surpriseHistory.stack = [];
+  surpriseHistory.pointer = -1;
+  updateSurpriseNav();
+  pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
   updateTemplateLabels();
   renderCompanyBanner();
   if (currentResumeId) {
