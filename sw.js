@@ -1,7 +1,7 @@
 // CVNova service worker — fast repeat visits on slow Android phones.
 // HTML is always fresh from the network when online.
 // CSS, JS and icons are served from cache and refreshed in the background.
-const CACHE = 'cvnova-v6';
+const CACHE = 'cvnova-v7';
 const CORE = [
     './',
     'manifest.json',
@@ -10,7 +10,8 @@ const CORE = [
     'css/sidebar.css',
     'css/access.css',
     'js/main.js',
-    'js/polish.js'
+    'js/polish.js',
+    'js/lang.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -41,8 +42,25 @@ self.addEventListener('fetch', (e) => {
     if (req.mode === 'navigate') {
         e.respondWith(
             fetch(req)
-                .then((res) => {
+                .then(async (res) => {
                     if (res && res.ok) {
+                        // Add the English / বাংলা switch to every page. It lives
+                        // in one file, so new pages get it without edits.
+                        const type = res.headers.get('content-type') || '';
+                        if (type.includes('text/html')) {
+                            let html = await res.clone().text();
+                            if (!html.includes('js/lang.js')) {
+                                html = html.replace('</body>', '<script src="js/lang.js" defer></script></body>');
+                            }
+                            const out = new Response(html, {
+                                status: res.status,
+                                statusText: res.statusText,
+                                headers: res.headers
+                            });
+                            const copy = out.clone();
+                            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+                            return out;
+                        }
                         const copy = res.clone();
                         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
                     }
