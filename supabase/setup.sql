@@ -4659,15 +4659,29 @@ security definer
 set search_path = public, auth
 as $$
 declare
+  c_visitor_daily constant int := 40;
+  c_ip_daily constant int := 120;
+  c_global_daily constant int := 3000;
+  c_keep_days constant int := 365;
   v_visitor text := left(regexp_replace(coalesce(p_visitor_id, ''), '[^a-zA-Z0-9_-]', '', 'g'), 64);
   v_page text := left(coalesce(nullif(trim(p_page), ''), '/'), 160);
-  v_ip text := nullif(left(regexp_replace(coalesce(p_ip, ''), '[^0-9a-fA-F:.]', '', 'g'), 45), '');
+  v_ip text := null;
   v_uid uuid := auth.uid();
   v_email text;
+  v_count int;
 begin
   if length(v_visitor) < 8 then
     return jsonb_build_object('ok', false, 'error', 'invalid_visitor');
   end if;
+
+  -- Accept only a real IP address (IPv4 or IPv6). Bad/fake text is dropped.
+  begin
+    if coalesce(trim(p_ip), '') <> '' then
+      v_ip := host(trim(p_ip)::inet);
+    end if;
+  exception when others then
+    v_ip := null;
+  end;
 
   if v_uid is not null then
     select lower(u.email) into v_email from auth.users u where u.id = v_uid;
@@ -4681,6 +4695,44 @@ begin
       and vv.created_at > now() - interval '8 seconds'
   ) then
     return jsonb_build_object('ok', true, 'deduped', true);
+  end if;
+
+  -- Daily limits (rolling 24 hours), checked on the server.
+  select count(*) into v_count
+    from public.visitor_visits
+   where visitor_id = v_visitor
+     and created_at > now() - interval '24 hours';
+  if v_count >= c_visitor_daily then
+    return jsonb_build_object('ok', true, 'limited', 'visitor');
+  end if;
+
+  if v_ip is not null then
+    select count(*) into v_count
+      from public.visitor_visits
+     where ip = v_ip
+       and created_at > now() - interval '24 hours';
+    if v_count >= c_ip_daily then
+      return jsonb_build_object('ok', true, 'limited', 'ip');
+    end if;
+  end if;
+
+  if v_ip is null then
+    -- Without a valid IP, cap by browser only (already checked above) and
+    -- also cap total no-IP rows so fake calls without an IP cannot flood.
+    select count(*) into v_count
+      from public.visitor_visits
+     where ip is null
+       and created_at > now() - interval '24 hours';
+    if v_count >= c_visitor_daily * 5 then
+      return jsonb_build_object('ok', true, 'limited', 'no_ip');
+    end if;
+  end if;
+
+  select count(*) into v_count
+    from public.visitor_visits
+   where created_at > now() - interval '24 hours';
+  if v_count >= c_global_daily then
+    return jsonb_build_object('ok', true, 'limited', 'global');
   end if;
 
   insert into public.visitor_visits (
@@ -4699,11 +4751,29 @@ begin
     left(coalesce(nullif(trim(p_user_agent), ''), ''), 300)
   );
 
-  delete from public.visitor_visits where created_at < now() - interval '400 days';
+  -- Keep only the last 365 days. Old rows are removed as new visits arrive.
+  delete from public.visitor_visits where created_at < now() - (c_keep_days * interval '1 day');
 
   return jsonb_build_object('ok', true);
 exception when others then
   return jsonb_build_object('ok', false, 'error', 'failed');
+end;
+$$;
+
+create or replace function public.cleanup_visitor_visits(p_keep_days int default 365)
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_days int := greatest(30, least(coalesce(p_keep_days, 365), 400));
+  v_deleted int := 0;
+begin
+  delete from public.visitor_visits
+   where created_at < now() - (v_days * interval '1 day');
+  get diagnostics v_deleted = row_count;
+  return v_deleted;
 end;
 $$;
 
