@@ -52,6 +52,10 @@ self.addEventListener('fetch', (e) => {
                             if (!html.includes('js/lang.js')) {
                                 html = html.replace('</body>', '<script src="js/lang.js" defer></script></body>');
                             }
+                            // Skip drawing off-screen blocks: lighter pages on phones.
+                            if (!html.includes('css/page-fast.css')) {
+                                html = html.replace('</head>', '<link rel="stylesheet" href="css/page-fast.css"></head>');
+                            }
                             // Faster page changes: open the next page early and show a progress bar.
                             if (!html.includes('js/nav-fast.js')) {
                                 html = html.replace('</body>', '<script src="js/nav-fast.js" defer></script></body>');
