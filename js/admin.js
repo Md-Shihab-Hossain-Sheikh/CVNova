@@ -1158,7 +1158,7 @@ async function boot() {
     return;
   }
 
-  const OWNER_EMAILS = ['mdshihabshak5@gmail.com', 'mdshihabhak5@gmail.com', 'mdshihabshak62@gmail.com'];
+  const OWNER_EMAILS = ['mdshihabshak62@gmail.com'];
   const myEmail = String((me && me.email) || (access && access.email) || '').trim().toLowerCase();
   const ownerAdmin = OWNER_EMAILS.includes(myEmail);
   if (!ownerAdmin && (!access || !access.is_admin)) {

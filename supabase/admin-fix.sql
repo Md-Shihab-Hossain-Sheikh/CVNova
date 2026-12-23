@@ -4,12 +4,14 @@
 -- Safe to run again.
 -- ============================================================
 
--- 1. Owner emails are always admin. Both spellings are included.
+-- 1. The real owner email is always admin.
 insert into public.admin_users (email) values
-  ('mdshihabshak5@gmail.com'),
-  ('mdshihabhak5@gmail.com'),
   ('mdshihabshak62@gmail.com')
 on conflict do nothing;
+
+-- Remove the guessed emails if they were added earlier.
+delete from public.admin_users
+ where lower(email) in ('mdshihabshak5@gmail.com', 'mdshihabhak5@gmail.com');
 
 create or replace function public.is_admin()
 returns boolean
@@ -19,11 +21,7 @@ security definer
 set search_path = public, auth
 as $$
   select auth.uid() is not null and (
-    lower(coalesce(public.current_email(), '')) in (
-      'mdshihabshak5@gmail.com',
-      'mdshihabhak5@gmail.com',
-      'mdshihabshak62@gmail.com'
-    )
+    lower(coalesce(public.current_email(), '')) = 'mdshihabshak62@gmail.com'
     or exists (
       select 1 from public.admin_users a
       where lower(a.email) = lower(public.current_email())

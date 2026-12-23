@@ -34,7 +34,7 @@
     return '';
   }
   function signedIn() { return !!currentEmail(); }
-  var OWNER_EMAILS = ['mdshihabshak5@gmail.com', 'mdshihabhak5@gmail.com', 'mdshihabshak62@gmail.com'];
+  var OWNER_EMAILS = ['mdshihabshak62@gmail.com'];
 
   var guestLinks = [
     { href: './', label: 'Home', icon: '🏠' },

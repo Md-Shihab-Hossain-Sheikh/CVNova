@@ -317,10 +317,7 @@ security definer
 set search_path = public, auth
 as $$
   select auth.uid() is not null and (
-    lower(coalesce(public.current_email(), '')) in (
-      'mdshihabshak5@gmail.com',
-      'mdshihabshak62@gmail.com'
-    )
+    lower(coalesce(public.current_email(), '')) = 'mdshihabshak62@gmail.com'
     or exists (
       select 1 from public.admin_users a
       where lower(a.email) = lower(public.current_email())
@@ -900,12 +897,11 @@ grant execute on function public.admin_set_status(uuid, text, timestamptz, text)
 grant execute on function public.admin_decide_request(uuid, text, text) to authenticated;
 
 -- 6. Your admin email -----------------------------------------
--- Run this whole file once in Supabase SQL Editor. The two owner emails below
--- are always admin (also hard-coded in public.is_admin()).
+-- Run this whole file once in Supabase SQL Editor. The owner email below
+-- is always admin (also hard-coded in public.is_admin()).
 -- To add another admin later, run:
 --   insert into public.admin_users(email) values ('second-admin@example.com') on conflict do nothing;
 insert into public.admin_users (email) values
-  ('mdshihabshak5@gmail.com'),
   ('mdshihabshak62@gmail.com')
 on conflict do nothing;
 
@@ -914,8 +910,8 @@ on conflict do nothing;
 -- Users pay the shown price + 5 taka service charge to bKash
 -- +8801307082141, then submit the TrxID. The admin checks bKash
 -- and clicks Accept. The PDF opens only after Accept.
--- Both owner emails above become admin automatically when they
--- sign in with those emails (see public.is_admin()).
+-- The owner email above becomes admin automatically when it
+-- signs in with that email (see public.is_admin()).
 
 -- Ask PostgREST (the Supabase API) to reload function signatures now.
 notify pgrst, 'reload schema';

@@ -128,9 +128,8 @@
         return meta.full_name || meta.name || (user && user.email ? user.email.split('@')[0] : 'User');
     }
 
-    // Owner emails are always admin. Keep both spellings so a typo in the
-    // account email can never hide the admin panel.
-    const OWNER_EMAILS = ['mdshihabshak5@gmail.com', 'mdshihabhak5@gmail.com', 'mdshihabshak62@gmail.com'];
+    // The real owner email is always admin.
+    const OWNER_EMAILS = ['mdshihabshak62@gmail.com'];
     function isOwnerEmail(user) {
         return !!(user && OWNER_EMAILS.includes(String(user.email || '').trim().toLowerCase()));
     }

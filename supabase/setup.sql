@@ -338,10 +338,7 @@ security definer
 set search_path = public, auth
 as $$
   select auth.uid() is not null and (
-    lower(coalesce(public.current_email(), '')) in (
-      'mdshihabshak5@gmail.com',
-      'mdshihabshak62@gmail.com'
-    )
+    lower(coalesce(public.current_email(), '')) = 'mdshihabshak62@gmail.com'
     or exists (
       select 1 from public.admin_users a
       where lower(a.email) = lower(public.current_email())
@@ -1070,12 +1067,11 @@ revoke all on function public.admin_set_free_items(uuid, jsonb) from public, ano
 grant execute on function public.admin_set_free_items(uuid, jsonb) to authenticated;
 
 -- 6. Your admin email -----------------------------------------
--- Run this whole file once in Supabase SQL Editor. The two owner emails below
--- are always admin (also hard-coded in public.is_admin()).
+-- Run this whole file once in Supabase SQL Editor. The owner email below
+-- is always admin (also hard-coded in public.is_admin()).
 -- To add another admin later, run:
 --   insert into public.admin_users(email) values ('second-admin@example.com') on conflict do nothing;
 insert into public.admin_users (email) values
-  ('mdshihabshak5@gmail.com'),
   ('mdshihabshak62@gmail.com')
 on conflict do nothing;
 
@@ -1084,8 +1080,8 @@ on conflict do nothing;
 -- Users pay the shown price + 5 taka service charge to bKash
 -- +8801307082141, then submit the TrxID. The admin checks bKash
 -- and clicks Accept. The PDF opens only after Accept.
--- Both owner emails above become admin automatically when they
--- sign in with those emails (see public.is_admin()).
+-- The owner email above becomes admin automatically when it
+-- signs in with that email (see public.is_admin()).
 
 -- Ask PostgREST (the Supabase API) to reload function signatures now.
 notify pgrst, 'reload schema';
@@ -4295,11 +4291,11 @@ begin
   select x.email, x.source, x.created_at
   from (
     select e::text as email, 'owner'::text as source, null::timestamptz as created_at
-    from unnest(array['mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com']) as e
+    select 'mdshihabshak62@gmail.com'::text as email, 'owner'::text as source, null::timestamptz as created_at
     union all
     select lower(a.email)::text as email, 'added'::text as source, a.created_at
     from public.admin_users a
-    where lower(a.email) not in ('mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com')
+    where lower(a.email) <> 'mdshihabshak62@gmail.com'
   ) x
   order by (x.source = 'owner') desc, x.email;
 end;
@@ -4325,7 +4321,7 @@ begin
     raise exception 'Enter a valid email address';
   end if;
 
-  if lower(v_email) in ('mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com')
+  if lower(v_email) = 'mdshihabshak62@gmail.com'
      or exists (select 1 from public.admin_users a where lower(a.email) = v_email) then
     return jsonb_build_object('ok', true, 'email', v_email, 'already', true);
   end if;
@@ -4361,7 +4357,7 @@ begin
     raise exception 'Enter an email address';
   end if;
 
-  if v_email in ('mdshihabshak5@gmail.com', 'mdshihabshak62@gmail.com') then
+  if v_email = 'mdshihabshak62@gmail.com' then
     raise exception 'Owner admin emails cannot be removed';
   end if;
 
