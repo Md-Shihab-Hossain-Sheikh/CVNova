@@ -1,0 +1,105 @@
+/* css/letter-style.css
+   CVNova — optional colour styles for appointment and application letters.
+   No colour is picked by default: the letter stays plain black & white.
+   The chosen colour is kept in the letter draft and also used in the PDF. */
+
+/* ---------- picker card in the builder ---------- */
+.ls-color-card {
+  background: #fff;
+  border: 1px solid #e5eaf1;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  padding: 14px 15px 15px;
+  margin: 0 0 12px;
+}
+.ls-color-card h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.ls-color-card p {
+  margin: 0 0 10px;
+  font-size: 11.8px;
+  line-height: 1.5;
+  color: #64748b;
+}
+.ls-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.ls-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #dbe3ef;
+  background: #fff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 6px 11px 6px 7px;
+  font: 600 11.5px/1.2 Inter, "Noto Sans Bengali", sans-serif;
+  cursor: pointer;
+}
+.ls-swatch:hover { border-color: #c7d2fe; background: #f8fafc; }
+.ls-swatch.on { border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79, 70, 229, .18); }
+.ls-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, .15);
+  flex: none;
+}
+.ls-swatch[data-color=""] .ls-dot {
+  background: linear-gradient(135deg, #fff 45%, #111827 46%, #111827 55%, #fff 56%);
+}
+
+/* ---------- application letter: plain by default ---------- */
+.lt-kind-application { --lt-accent: #111827; }
+.lt-kind-application .lt-app-head {
+  margin-bottom: 5mm;
+  padding-bottom: 3mm;
+  border-bottom: 0.3mm solid #d1d5db;
+  font-size: 9.6pt;
+  line-height: 1.5;
+  color: #374151;
+}
+.lt-kind-application .lt-app-name {
+  font-size: 15pt;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  color: var(--lt-accent);
+  margin-bottom: 1.2mm;
+}
+
+/* ---------- chosen colour (optional) ---------- */
+.lt-kind-application.lt-accented::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3mm;
+  background: var(--lt-accent);
+}
+.lt-doc.lt-accented .lt-app-name { color: var(--lt-accent); }
+.lt-kind-application.lt-accented .lt-app-head { border-bottom-color: color-mix(in srgb, var(--lt-accent) 35%, #ffffff); }
+.lt-kind-application.lt-accented .lt-subject {
+  border-left: 1.2mm solid var(--lt-accent);
+  padding-left: 3mm;
+}
+.lt-kind-application.lt-accented .lt-subject b { color: var(--lt-accent); }
+.lt-kind-application.lt-accented .lt-sign-line { border-bottom-color: var(--lt-accent); }
+.lt-kind-appointment.lt-accented .lt-ack { border-color: color-mix(in srgb, var(--lt-accent) 45%, #ffffff); }
+
+/* PDF wrapper follows the same rules. */
+.lt-pdf-root.lt-accented .lt-kind-application::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3mm;
+  background: var(--lt-accent);
+}
+.lt-pdf-root.lt-accented .lt-app-name { color: var(--lt-accent); }
+
+@media print {
+  .ls-color-card { display: none; }
+}
