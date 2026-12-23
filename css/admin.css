@@ -796,3 +796,29 @@
     .tc-bar-wrap { height: 104px; }
     .tc-col { min-width: 6px; }
 }
+
+/* Premium packages (admin) */
+.premium-pkg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--bg, #fff);
+}
+.premium-pkg-row .pk-name { font-weight: 700; flex: 1; min-width: 160px; }
+.premium-pkg-row .pk-price { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.premium-pkg-row .pk-price input {
+  width: 92px;
+  padding: 6px 8px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+}
+.premium-pkg-row .pk-active { display: inline-flex; align-items: center; gap: 5px; font-size: 0.84rem; }
+[data-theme="dark"] .premium-pkg-row { background: #1e293b; border-color: rgba(148, 163, 184, 0.25); }
+[data-theme="dark"] .premium-pkg-row .pk-price input { background: #0f172a; color: #e2e8f0; border-color: rgba(148, 163, 184, 0.3); }

@@ -32,22 +32,15 @@ const ARCHETYPE_BONUS = {
 
 const clamp = (n) => Math.max(MIN_PRICE, Math.min(MAX_PRICE, Math.round(n)));
 
-function popularityBonus(pop) {
-  const p = Number(pop) || 0;
-  if (p >= 95) return 25;
-  if (p >= 90) return 16;
-  if (p >= 85) return 8;
-  return 0;
-}
-
-/** Price (৳30–৳300) for a template, based on its design. */
+/** Price (৳30–৳300) for a template, based only on its design value:
+ *  category base + layout bonus. The database (template_prices) uses the same
+ *  formula in supabase/v2-upgrade.sql, so the shown price and the bKash amount
+ *  always match. */
 export function priceForTemplate(t) {
   if (!t) return MIN_PRICE;
   const base = CATEGORY_BASE[t.category] ?? 60;
   const arch = ARCHETYPE_BONUS[t.archetype] ?? 12;
-  // Entry-level ATS templates start at ৳30 — popularity does not raise them.
-  const pop = t.category === 'ats' ? 0 : popularityBonus(t.popularity);
-  return clamp(base + arch + pop);
+  return clamp(base + arch);
 }
 
 /** Price after the user customizes the design (layout, font, photo, extras). */

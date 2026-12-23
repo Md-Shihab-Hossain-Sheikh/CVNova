@@ -13,6 +13,8 @@ import {
   adminRevokeRequest, adminDeleteRequest, adminDeleteGalleryItem,
   adminListAdmins, adminAddAdmin, adminRemoveAdmin, adminListLogs,
   adminTrafficStats, adminListVisits, adminUserActivity,
+  adminSetFreeCredits, adminGrantPremium, adminUpdatePremiumPackage,
+  adminListPremiumRequests, adminDecidePremiumRequest, adminListPremiumPackages,
   formatDateTime, formatRemaining
 } from './access.js';
 
@@ -44,6 +46,17 @@ let trafficError = '';
 let trafficSetupMissing = false;
 let userActivity = [];
 let galleryDetailOpen = false;
+let premiumPackages = [];
+let premiumRequests = [];
+let premiumError = '';
+let premiumSetupMissing = false;
+let seenPendingReqs = null;
+let seenPendingPrem = null;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem('cvnova-admin-sound') !== 'off'; } catch (e) {}
+let audioCtx = null;
+let titleTimer = null;
+const BASE_TITLE = document.title;
 let reqFilter = 'pending';
 let reqQuery = '';
 let admins = [];
@@ -101,6 +114,8 @@ function adminError(err) {
   if (/valid email address/i.test(m)) return 'Enter a valid email address.';
   if (/request not found|not approved/i.test(m)) return 'This request was not found or is not approved.';
   if (/cv not found/i.test(m)) return 'That CV was already deleted.';
+  if (/package not found/i.test(m)) return 'That premium package was not found.';
+  if (/request not found/i.test(m)) return 'This request was not found.';
   if (/could not find the function|schema cache|does not exist|PGRST202/i.test(m)) {
     return 'Admin database is not set up. Run supabase/setup.sql (or supabase/free-items.sql) in Supabase SQL Editor.';
   }
@@ -378,13 +393,20 @@ function renderUsers() {
     const reason = u.reason && userStatus(u) !== 'active'
       ? `<div class="ar-note">Reason: ${esc(u.reason)}</div>` : '';
     const freeList = (!u.free_access && u.free_items) ? freeItemsText(u.free_items) : [];
-    const freeLine = freeList.length
-      ? `<div class="ar-meta">Free items: ${esc(freeList.join(', '))}</div>` : '';
+    const extraBits = [];
+    if (freeList.length) extraBits.push('Free items: ' + freeList.join(', '));
+    if (Number(u.free_cv_credits) === -1) extraBits.push('All CVs free (admin offer)');
+    else if (Number(u.free_cv_credits) > 0) extraBits.push(Number(u.free_cv_credits) + ' free CV download' + (Number(u.free_cv_credits) === 1 ? '' : 's') + ' left');
+    const premActive = u.premium_until && new Date(u.premium_until).getTime() > Date.now();
+    if (premActive) extraBits.push('Premium until ' + formatDateTime(u.premium_until) + ' (' + formatRemaining(u.premium_until) + ')');
+    const freeLine = extraBits.length
+      ? `<div class="ar-meta">${esc(extraBits.join(' · '))}</div>` : '';
+    const premPill = premActive ? pill('approved', '⭐ Premium') : '';
     const ipInfo = activityText(activityFor(u.user_id, u.email));
     const ipLine = ipInfo ? `<div class="ar-meta ar-ip">${esc(ipInfo)}</div>` : '';
     return `<div class="admin-row" data-user-id="${esc(u.user_id)}">
       <div class="ar-main">
-        <div class="ar-title">${esc(title)} ${userStatusPill(u)} ${u.free_access ? pill('approved', 'Free access') : ''}</div>
+        <div class="ar-title">${esc(title)} ${userStatusPill(u)} ${u.free_access ? pill('approved', 'Free access') : ''} ${premPill}</div>
         <div class="ar-meta">${esc(meta)}</div>
         <div class="ar-meta" style="font-family:monospace;font-size:0.76rem;">User ID: ${esc(u.user_id)}</div>
         ${freeLine}
@@ -1263,10 +1285,304 @@ function renderLogs() {
   }).join('');
 }
 
+/* ---------------- Premium ---------------- */
+
+function renderPremium() {
+  const host = $('premiumReqList');
+  if (!host) return;
+  const badge = $('premTabBadge');
+  const pendingPrem = premiumRequests.filter((r) => r.status === 'pending').length;
+  if (badge) badge.textContent = pendingPrem || premiumRequests.length;
+  const setupHost = $('premiumSetup');
+  const body = $('premiumBody');
+  if (!setupHost || !body) return;
+
+  if (premiumSetupMissing) {
+    body.hidden = true;
+    setupHost.hidden = false;
+    setupHost.innerHTML = `
+      <div class="login-setup">
+        <div class="ls-ico" aria-hidden="true">⭐</div>
+        <h3>Premium system is not set up yet</h3>
+        <p>Run one SQL file in Supabase to turn the Premium tab on. It takes about a minute.</p>
+        <ol>
+          <li>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+          <li>Paste the whole file <code>supabase/v2-upgrade.sql</code>.</li>
+          <li>Click <strong>Run</strong>.</li>
+          <li>Come back here and click <strong>Check again</strong>.</li>
+        </ol>
+        <button type="button" class="btn btn-primary btn-sm" id="premiumRetryBtn">↻ Check again</button>
+      </div>`;
+    const retry = $('premiumRetryBtn');
+    if (retry) retry.addEventListener('click', () => loadAll());
+    return;
+  }
+  setupHost.hidden = true;
+  body.hidden = false;
+
+  const pkgHost = $('adminPremiumPackages');
+  if (pkgHost) {
+    pkgHost.innerHTML = premiumPackages.length
+      ? premiumPackages.map((p) => `<div class="premium-pkg-row" data-pkg="${esc(p.code)}">
+          <span class="pk-name">${esc(p.name)} <span class="lc-ago">· ${esc(p.days)} days</span></span>
+          <label class="pk-price">৳ <input type="number" min="1" max="100000" step="1" data-pkg-price="${esc(p.code)}" value="${Number(p.price) || 0}" aria-label="Price for ${esc(p.name)}" /></label>
+          <label class="pk-active"><input type="checkbox" data-pkg-active="${esc(p.code)}" ${p.active ? 'checked' : ''} /> Active</label>
+          <button type="button" class="btn btn-secondary btn-sm" data-pkg-save="${esc(p.code)}">Save</button>
+          <span class="lc-ago">Code: ${esc(p.code)}</span>
+        </div>`).join('')
+      : '<div class="admin-empty">No packages yet.</div>';
+  }
+
+  const sel = $('premiumGrantCode');
+  if (sel) {
+    const cur = sel.value;
+    sel.innerHTML = premiumPackages.map((p) =>
+      `<option value="${esc(p.code)}">${esc(p.name)}${p.active ? '' : ' (off)'} — ৳${esc(p.price)}</option>`).join('');
+    if (cur && premiumPackages.some((p) => p.code === cur)) sel.value = cur;
+  }
+
+  if (premiumError) {
+    host.innerHTML = `<div class="admin-empty">${esc(premiumError)}</div>`;
+    return;
+  }
+  if (!premiumRequests.length) {
+    host.innerHTML = '<div class="admin-empty">No premium requests yet. When a user pays by bKash on the Pricing page, the request appears here with a sound alert.</div>';
+    return;
+  }
+  host.innerHTML = premiumRequests.map((r) => {
+    const who = r.email || r.user_name || 'Unknown user';
+    const payBits = [`${r.package_name || 'Premium'} (${r.days || '?'} days)`, '৳' + (r.amount ?? '')];
+    if (r.bkash_trx) payBits.push('TrxID: ' + r.bkash_trx);
+    if (r.bkash_from) payBits.push('From: ' + r.bkash_from);
+    const meta = [who, ...payBits, 'Requested ' + timeAgo(r.created_at)].filter(Boolean).join(' · ');
+    let actions = '';
+    const del = '';
+    if (r.status === 'pending') {
+      actions = `<button type="button" class="btn btn-primary btn-sm" data-prem-act="approved" data-id="${esc(r.id)}">Accept</button>
+        <button type="button" class="btn btn-secondary btn-sm admin-reject" data-prem-act="rejected" data-id="${esc(r.id)}">Reject</button>`;
+    } else {
+      const bits = [];
+      if (r.decided_at) bits.push((r.status === 'approved' ? 'Accepted ' : 'Rejected ') + formatDateTime(r.decided_at));
+      if (r.status === 'approved' && r.expires_at) bits.push('Premium until ' + formatDateTime(r.expires_at));
+      if (r.decided_by) bits.push('by ' + r.decided_by);
+      actions = `<div class="admin-decision">${esc(bits.join(' · '))}</div>${del}`;
+    }
+    return `<div class="admin-row" data-prem-id="${esc(r.id)}">
+      <div class="ar-main">
+        <div class="ar-title">${esc(who)} ${statusPill(r.status === 'approved' ? 'approved' : r.status === 'rejected' ? 'rejected' : 'pending')}</div>
+        <div class="ar-meta">${esc(meta)}</div>
+        ${r.admin_note ? `<div class="ar-note">Admin note: ${esc(r.admin_note)}</div>` : ''}
+      </div>
+      <div class="ar-actions">${actions}</div>
+    </div>`;
+  }).join('');
+}
+
+function resolveUserId(raw) {
+  const v = String(raw || '').trim();
+  if (!v) return { error: 'Enter a user ID or email.' };
+  const found = users.find((u) => u.user_id === v || (u.email && u.email.toLowerCase() === v.toLowerCase()));
+  if (found) return { id: found.user_id };
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) return { id: v };
+  return { error: 'Enter a valid user ID (UUID) or an email from the Users list.' };
+}
+
+function wirePremiumControls() {
+  const reqHost = $('premiumReqList');
+  if (reqHost) reqHost.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-prem-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const decision = btn.dataset.premAct;
+    let note = null;
+    if (decision === 'rejected') {
+      note = window.prompt('Reason for rejecting this premium payment (optional):', '');
+      if (note === null) return;
+    }
+    const row = btn.closest('.admin-row');
+    const oldLabel = btn.textContent;
+    if (row) row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    btn.textContent = decision === 'approved' ? 'Accepting…' : 'Rejecting…';
+    try {
+      const res = await adminDecidePremiumRequest(id, decision, note);
+      toast(decision === 'approved'
+        ? 'Premium accepted. The user can download every CV and letter free now.'
+        : 'Premium payment rejected.');
+      await loadAll({ silent: true });
+    } catch (err) {
+      toast(adminError(err), 'error');
+      if (row && row.isConnected) {
+        row.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+        btn.textContent = oldLabel;
+      }
+      if (/already decided/i.test(String((err && err.message) || ''))) await loadAll({ silent: true });
+    }
+  });
+
+  const pkgHost = $('adminPremiumPackages');
+  if (pkgHost) pkgHost.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-pkg-save]');
+    if (!btn) return;
+    const code = btn.dataset.pkgSave;
+    const priceEl = pkgHost.querySelector(`[data-pkg-price="${code}"]`);
+    const activeEl = pkgHost.querySelector(`[data-pkg-active="${code}"]`);
+    const price = Number(priceEl && priceEl.value);
+    if (!Number.isFinite(price) || price < 1) { toast('Enter a price of 1 taka or more.', 'error'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    try {
+      await adminUpdatePremiumPackage(code, Math.round(price), !!(activeEl && activeEl.checked));
+      toast('Package price saved.');
+      await loadAll({ silent: true });
+    } catch (err) {
+      toast(adminError(err), 'error');
+      btn.disabled = false;
+      btn.textContent = 'Save';
+    }
+  });
+
+  const grantBtn = $('premiumGrantBtn');
+  if (grantBtn) grantBtn.addEventListener('click', async () => {
+    const input = $('premiumUserId');
+    const resolved = resolveUserId(input && input.value);
+    if (resolved.error) { toast(resolved.error, 'error'); return; }
+    const code = ($('premiumGrantCode') && $('premiumGrantCode').value) || '30d';
+    grantBtn.disabled = true;
+    grantBtn.textContent = 'Granting…';
+    try {
+      const res = await adminGrantPremium(resolved.id, code);
+      toast('Premium granted' + (res && res.premium_until ? ' until ' + formatDateTime(res.premium_until) + '.' : '.'));
+      await loadAll({ silent: true });
+    } catch (err) {
+      toast(adminError(err), 'error');
+    } finally {
+      if (grantBtn.isConnected) { grantBtn.disabled = false; grantBtn.textContent = 'Grant premium'; }
+    }
+  });
+}
+
+/* ---------------- New request notifications (sound + browser alert) ---------------- */
+
+function updateSoundBtn() {
+  const b = $('soundBtn');
+  if (b) b.textContent = soundEnabled ? '🔔 Sound: on' : '🔕 Sound: off';
+}
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch (e) { return null; }
+}
+
+function playNotifySound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    [0, 0.22, 0.44].forEach((offset, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = i === 2 ? 1175 : 880;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.2);
+    });
+  } catch (e) {}
+}
+
+function flashTitle() {
+  clearInterval(titleTimer);
+  let flip = false;
+  let n = 0;
+  titleTimer = setInterval(() => {
+    document.title = (flip = !flip) ? '🔔 New request — CVNova Admin' : BASE_TITLE;
+    if (++n >= 12) { clearInterval(titleTimer); document.title = BASE_TITLE; }
+  }, 1000);
+}
+
+function announceRequest(title, body) {
+  playNotifySound();
+  toast(title + ' — ' + body);
+  flashTitle();
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const n = new Notification(title, { body, tag: 'cvnova-admin', renotify: true });
+      n.onclick = () => { try { window.focus(); n.close(); } catch (e) {} };
+    }
+  } catch (e) {}
+}
+
+function checkNewRequests() {
+  const pend = requests.filter((r) => r.status === 'pending');
+  const pendIds = pend.map((r) => r.id);
+  const premPend = premiumRequests.filter((r) => r.status === 'pending');
+  const premIds = premPend.map((r) => r.id);
+
+  if (seenPendingReqs === null) {
+    seenPendingReqs = new Set(pendIds);
+  } else {
+    const fresh = pend.filter((r) => !seenPendingReqs.has(r.id));
+    fresh.forEach((r) => seenPendingReqs.add(r.id));
+    if (fresh.length) {
+      const r = fresh[fresh.length - 1];
+      announceRequest(
+        fresh.length === 1 ? 'New download request' : fresh.length + ' new download requests',
+        `${r.email || r.user_name || 'User'} — ${r.resume_name || 'Resume'}${r.template_name ? ' (' + r.template_name + ')' : ''}${r.amount != null ? ' · ৳' + r.amount : ''}`
+      );
+    }
+  }
+
+  if (seenPendingPrem === null) {
+    seenPendingPrem = new Set(premIds);
+  } else {
+    const fresh = premPend.filter((r) => !seenPendingPrem.has(r.id));
+    fresh.forEach((r) => seenPendingPrem.add(r.id));
+    if (fresh.length) {
+      const r = fresh[fresh.length - 1];
+      announceRequest(
+        fresh.length === 1 ? 'New premium payment' : fresh.length + ' new premium payments',
+        `${r.email || r.user_name || 'User'} — ${r.package_name || 'Premium'} · ৳${r.amount}`
+      );
+    }
+  }
+}
+
+function wireSoundButton() {
+  updateSoundBtn();
+  const btn = $('soundBtn');
+  if (btn) btn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem('cvnova-admin-sound', soundEnabled ? 'on' : 'off'); } catch (e) {}
+    updateSoundBtn();
+    if (soundEnabled) {
+      ensureAudio();
+      playNotifySound();
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission().catch(() => {}); } catch (e) {}
+      }
+      toast('Sound alerts on. A sound plays when a user sends a new request.');
+    } else {
+      toast('Sound alerts off.');
+    }
+  });
+  document.addEventListener('pointerdown', () => { if (soundEnabled) ensureAudio(); }, { once: true, passive: true });
+}
+
 /* ---------------- Tabs / refresh / boot ---------------- */
 
 const TAB_IDS = {
   requests: { btn: 'tabBtnRequests', panel: 'tabRequests' },
+  premium: { btn: 'tabBtnPremium', panel: 'tabPremium' },
   users: { btn: 'tabBtnUsers', panel: 'tabUsers' },
   logins: { btn: 'tabBtnLogins', panel: 'tabLogins' },
   accounts: { btn: 'tabBtnAccounts', panel: 'tabAccounts' },
@@ -1287,6 +1603,7 @@ function setTab(tab) {
 }
 
 $('tabBtnRequests').addEventListener('click', () => setTab('requests'));
+$('tabBtnPremium').addEventListener('click', () => setTab('premium'));
 $('tabBtnUsers').addEventListener('click', () => setTab('users'));
 $('tabBtnLogins').addEventListener('click', () => setTab('logins'));
 $('tabBtnAccounts').addEventListener('click', () => setTab('accounts'));
@@ -1307,6 +1624,7 @@ function renderAll() {
   $('statPending').textContent = pending;
   $('statVisits').textContent = (traffic && Number(traffic.today_visits)) || 0;
   renderRequests();
+  renderPremium();
   renderUsers();
   renderTraffic();
   renderLogins();
@@ -1334,7 +1652,9 @@ async function loadAll({ silent = false } = {}) {
     let logsErr = null;
     let trafficErr = null;
     let visitsErr = null;
-    const [u, r, l, a, g, ad, lg, ts, vs, ua] = await Promise.all([
+    let premPkgErr = null;
+    let premReqErr = null;
+    const [u, r, l, a, g, ad, lg, ts, vs, ua, pp, pr] = await Promise.all([
       adminListUsers(),
       adminListRequests(''),
       adminListLogins().catch((err) => { loginErr = err; return null; }),
@@ -1344,8 +1664,14 @@ async function loadAll({ silent = false } = {}) {
       adminListLogs().catch((err) => { logsErr = err; return null; }),
       adminTrafficStats(trafficDays).catch((err) => { trafficErr = err; return null; }),
       adminListVisits(trafficDays, 300).catch((err) => { visitsErr = err; return null; }),
-      adminUserActivity().catch(() => null)
+      adminUserActivity().catch(() => null),
+      adminListPremiumPackages().catch((err) => { premPkgErr = err; return null; }),
+      adminListPremiumRequests('').catch((err) => { premReqErr = err; return null; })
     ]);
+    premiumPackages = pp || [];
+    premiumRequests = pr || [];
+    premiumSetupMissing = pp === null && (isMissingFunction(premPkgErr) || isMissingFunction(premReqErr));
+    premiumError = (pp === null && !premiumSetupMissing) ? 'Could not load premium data. ' + adminError(premPkgErr || premReqErr) : '';
     traffic = ts || null;
     trafficSetupMissing = ts === null && (isMissingFunction(trafficErr) || isMissingFunction(visitsErr));
     trafficError = (ts === null && !trafficSetupMissing) ? 'Could not load traffic. ' + adminError(trafficErr || visitsErr) : '';
@@ -1368,6 +1694,7 @@ async function loadAll({ silent = false } = {}) {
     logs = lg || [];
     logsSetupMissing = lg === null && isMissingFunction(logsErr);
     logsError = (lg === null && !logsSetupMissing) ? 'Could not load activity logs. ' + adminError(logsErr) : '';
+    checkNewRequests();
     renderAll();
     if (!silent) showNotice('');
   } catch (err) {
@@ -1428,20 +1755,13 @@ async function boot() {
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = setInterval(() => {
     if (!document.hidden && !modalOpen && !blockTarget && !galleryDetailOpen) loadAll({ silent: true });
-  }, 12000);
+  }, 7000);
 }
 
 function wireFreeAccessControl() {
   const input = $('freeAccessUserId');
   if (!input) return;
-  const resolveId = (raw) => {
-    const v = String(raw || '').trim();
-    if (!v) return { error: 'Enter a user ID or email.' };
-    const found = users.find((u) => u.user_id === v || (u.email && u.email.toLowerCase() === v.toLowerCase()));
-    if (found) return { id: found.user_id };
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) return { id: v };
-    return { error: 'Enter a valid user ID (UUID) or an email from the Users list.' };
-  };
+  const resolveId = resolveUserId;
   const run = async (fn, okMsg) => {
     const resolved = resolveId(input.value);
     if (resolved.error) { toast(resolved.error, 'error'); return; }
@@ -1471,7 +1791,29 @@ function wireFreeAccessControl() {
   if (restrictBtn) restrictBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'restricted', null, 'Restricted by admin'), 'User restricted.'));
   const blockBtn = $('freeAccessBlockBtn');
   if (blockBtn) blockBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'blocked', new Date(Date.now() + 86400000).toISOString(), 'Blocked by admin'), 'User blocked for 24 hours.'));
+
+  // Free CV download offers (1 / 2 / 3 / all) and direct premium grants
+  const extras = $('userExtras');
+  if (extras) extras.addEventListener('click', (e) => {
+    const cBtn = e.target.closest('[data-cv-credits]');
+    const pBtn = e.target.closest('[data-grant-premium]');
+    if (!cBtn && !pBtn) return;
+    const resolved = resolveId(input.value);
+    if (resolved.error) { toast(resolved.error, 'error'); return; }
+    if (cBtn) {
+      const credits = Number(cBtn.dataset.cvCredits);
+      const msg = credits === -1 ? 'All CVs are free for this user.'
+        : credits === 0 ? 'Free CV credits removed for this user.'
+        : credits + ' free CV download' + (credits === 1 ? '' : 's') + ' given to this user.';
+      run(() => adminSetFreeCredits(resolved.id, credits), msg);
+    } else {
+      const code = pBtn.dataset.grantPremium;
+      run(() => adminGrantPremium(resolved.id, code), 'Premium granted: ' + code + '.');
+    }
+  });
 }
 wireFreeAccessControl();
+wirePremiumControls();
+wireSoundButton();
 
 boot();

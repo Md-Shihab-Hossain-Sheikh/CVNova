@@ -45,6 +45,7 @@
             <p>Manage users, downloads, CV gallery, traffic and visitor IPs.</p>
         </div>
         <div class="app-head-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="soundBtn" title="Play a sound when a new download or premium request arrives">🔔 Sound: on</button>
             <button type="button" class="btn btn-secondary btn-sm" id="adminRefreshBtn">↻ Refresh</button>
             <a href="dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
         </div>
@@ -112,6 +113,9 @@
             <button type="button" class="admin-tab active" id="tabBtnRequests" data-tab="requests" role="tab" aria-selected="true" aria-controls="tabRequests">
                 📥 Download requests <span class="admin-badge" id="reqTabBadge" hidden>0</span>
             </button>
+            <button type="button" class="admin-tab" id="tabBtnPremium" data-tab="premium" role="tab" aria-selected="false" aria-controls="tabPremium">
+                ⭐ Premium <span class="admin-badge muted" id="premTabBadge">0</span>
+            </button>
             <button type="button" class="admin-tab" id="tabBtnUsers" data-tab="users" role="tab" aria-selected="false" aria-controls="tabUsers">
                 👥 Users <span class="admin-badge muted" id="userTabBadge">0</span>
             </button>
@@ -151,6 +155,25 @@
             <div class="admin-list" id="reqList" aria-live="polite"></div>
         </section>
 
+        <!-- Premium -->
+        <section class="app-card admin-panel-card" id="tabPremium" role="tabpanel" aria-labelledby="tabBtnPremium" hidden>
+            <div class="admin-toolbar"><h2>Premium packages &amp; requests</h2></div>
+            <p class="admin-help">Premium gives a user every CV and letter free (clean PDF) for 7 days, 30 days or 12 months. Prices and requests are stored in Supabase tables <code>premium_packages</code> and <code>premium_requests</code> — the admin panel and the Supabase dashboard (Table Editor) always show and change the same data. When a user pays by bKash and submits the TrxID, a pending request appears here with a sound alert. Accept to start the premium time.</p>
+            <div id="premiumSetup" hidden></div>
+            <div id="premiumBody">
+                <h3 style="margin:0 0 8px;font-size:0.98rem;">Package prices</h3>
+                <div class="premium-packages" id="adminPremiumPackages"></div>
+                <div class="admin-free-control" style="margin:14px 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <strong>Give premium directly:</strong>
+                    <input type="text" id="premiumUserId" placeholder="User ID (UUID) or email" aria-label="User ID or email for premium" autocomplete="off" style="flex:1;min-width:200px;" />
+                    <select id="premiumGrantCode" aria-label="Premium package"></select>
+                    <button type="button" class="btn btn-primary btn-sm" id="premiumGrantBtn">Grant premium</button>
+                </div>
+                <h3 style="margin:16px 0 8px;font-size:0.98rem;">Premium payment requests</h3>
+                <div class="admin-list" id="premiumReqList" aria-live="polite"></div>
+            </div>
+        </section>
+
         <!-- Users -->
         <section class="app-card admin-panel-card" id="tabUsers" role="tabpanel" aria-labelledby="tabBtnUsers" hidden>
             <div class="admin-toolbar">
@@ -172,7 +195,19 @@
                 <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="appointment" checked /> Appointment letter</label>
                 <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="application" checked /> Application letter</label>
             </div>
-            <p class="admin-help"><strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal. Enter a user ID above and tick the items to give free — no bKash payment and no approval for that user. The admin account always uses every CV and letter free.</p>
+            <div class="admin-free-control" id="userExtras" style="margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <strong>Free CV downloads:</strong>
+                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="1">1 CV</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="2">2 CV</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="3">3 CV</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="-1">All CV</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-cv-credits="0">Off</button>
+                <strong style="margin-left:8px;">Premium:</strong>
+                <button type="button" class="btn btn-primary btn-sm" data-grant-premium="7d">7 days</button>
+                <button type="button" class="btn btn-primary btn-sm" data-grant-premium="30d">30 days</button>
+                <button type="button" class="btn btn-primary btn-sm" data-grant-premium="12m">12 months</button>
+            </div>
+            <p class="admin-help">The buttons above use the user in the <strong>Enter user ID or email</strong> box. <strong>1 CV / 2 CV / 3 CV</strong> gives that many free clean CV downloads; <strong>All CV</strong> makes every CV free; <strong>Off</strong> removes the credits. <strong>Premium</strong> gives every CV and letter free for 7 days, 30 days or 12 months. <strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal. Enter a user ID above and tick the items to give free — no bKash payment and no approval for that user. The admin account always uses every CV and letter free.</p>
             <div class="admin-list" id="userList" aria-live="polite"></div>
         </section>
 

@@ -504,7 +504,9 @@ export const SAMPLE_STATES_BN = {
   })
 };
 
-/** Deep-cloned sample CV for a template's category (Bangla or English). */
+/** Deep-cloned sample CV for a template's category (Bangla or English).
+ *  BD-person templates get their own Bangladeshi name, target company,
+ *  role and city, kept in serial order (summary → experience → education → skills). */
 export function sampleStateFor(template) {
   const cat = template && template.category;
   const isBn = !!template && template.lang === 'bn';
@@ -512,6 +514,33 @@ export function sampleStateFor(template) {
   const base = table[cat] || table.modern;
   const clone = JSON.parse(JSON.stringify(base));
   if (isBn) clone.labels = { ...DEFAULT_LABELS_BN };
+
+  if (template && template.person) {
+    const slug = String(template.person).toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+    const p = clone.personal || (clone.personal = {});
+    p.fullName = template.person;
+    p.email = slug + '@email.com';
+    if (!p.phone) p.phone = '01' + String(7 + (template.person.length % 3)) + '-XXXX-XXXX';
+    p.location = (template.city || 'Dhaka') + ', Bangladesh';
+    p.title = template.role || p.title;
+    p.linkedin = 'linkedin.com/in/' + slug.replace(/\./g, '');
+    p.github = '';
+    p.website = '';
+    const sum = (clone.sections || []).find(s => s.type === 'summary');
+    if (sum) {
+      const target = `Target: ${template.role} at ${template.company}, ${template.city}. `;
+      sum.content = target + String(sum.content || '');
+    }
+    const exp = (clone.sections || []).find(s => s.type === 'experience');
+    if (exp && Array.isArray(exp.items) && exp.items.length) {
+      exp.items[0].role = template.role || exp.items[0].role;
+      exp.items[0].company = template.company || exp.items[0].company;
+      exp.items[0].location = template.city || exp.items[0].location;
+      if (exp.items[1] && template.company) {
+        exp.items[1].company = template.company;
+      }
+    }
+  }
   return clone;
 }
 

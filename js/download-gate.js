@@ -166,7 +166,8 @@ function showGate(state, opts = {}) {
       <p class="dl-gate-text">${opts.paid
         ? `Your bKash payment details for <strong>“${esc(name)}”</strong> were sent to the admin. Keep this window open — the PDF opens by itself after the payment is checked and approved.`
         : `Your request to download <strong>“${esc(name)}”</strong> was sent to the admin. Keep this window open — the PDF opens by itself when the admin accepts it.`}</p>
-      <p class="dl-gate-hint">Checking for approval every few seconds. If you close this window, the request stays pending.</p>
+      <p class="dl-gate-hint">The admin gets a notification with sound right away. Please wait a little — checking for approval every few seconds. If you close this window, the request stays pending.</p>
+      <p class="dl-pay-help">Want a faster reply? <a href="${FACEBOOK_URL}" target="_blank" rel="noopener noreferrer">Message our Facebook page</a> (optional).</p>
       <div class="dl-gate-actions"><button type="button" class="btn btn-ghost btn-sm" data-gate-close>Cancel</button></div>`;
   } else if (state === 'approved') {
     html = `${iconBox('approved')}<h2 id="dlGateTitle">Approved!</h2>
@@ -474,6 +475,10 @@ export async function gatedDownload({ resumeName, templateName, templateId, desi
     }
   }
   if (active) active.freeAccess = freeFor(access, active.category);
+  // Free CV download credits (1, 2, 3 … or -1 = all) given by the admin.
+  if (active && active.category === 'cv' && access && Number(access.free_cv_credits) !== 0) {
+    active.freeAccess = true;
+  }
 
   // Paid-only products (appointment / application letters): no free option.
   if (active.skipChoose) {

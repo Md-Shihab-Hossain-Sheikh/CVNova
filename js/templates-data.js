@@ -1,9 +1,10 @@
 // js/templates-data.js
-// CVNova — 700 unique English CV designs across 8 categories (200 original +
-// 500 new). Every template has its own name, archetype, accent color, font and
-// paper tint.
+// CVNova — 1,700 unique English CV designs across 8 categories (200 original +
+// 500 named designs + 1,000 BD-person CVs). Every template has its own name,
+// archetype, accent color, font and paper tint.
 import { defaultDesignFor } from './design-presets.js';
 import { EXTRA_TEMPLATES } from './templates-extra.js';
+import { BD_TEMPLATES } from './templates-extra2.js';
 
 const STYLE_MAP = {
   modern: 't-modern', professional: 't-pro', minimal: 't-minimal',
@@ -277,7 +278,16 @@ const EXTRA_MAPPED = EXTRA_TEMPLATES.map(t => ({
   langLabel: t.lang === 'bn' ? 'বাংলা' : 'English'
 }));
 
-export const TEMPLATES = [...BASE_TEMPLATES, ...EXTRA_MAPPED];
+// Add 1,000 BD-person CV templates (Bangladeshi names, companies, serial text).
+const BD_MAPPED = BD_TEMPLATES.map(t => ({
+  ...t,
+  categoryLabel: LABEL[t.category],
+  styleClass: STYLE_MAP[t.category],
+  lang: t.lang || 'en',
+  langLabel: 'English'
+}));
+
+export const TEMPLATES = [...BASE_TEMPLATES, ...EXTRA_MAPPED, ...BD_MAPPED];
 
 /* ============================================================
    UNIQUE LOOK PER TEMPLATE

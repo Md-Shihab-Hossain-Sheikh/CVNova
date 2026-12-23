@@ -128,7 +128,7 @@
 
   function captionFor(s) {
     if (s < T.homeOut) return 'Step 1 · Start on CVNova — building a CV is free';
-    if (s < T.builderIn) return 'Step 2 · Pick a template — 700 designs with live previews';
+    if (s < T.builderIn) return 'Step 2 · Pick a template — 1,700 designs with live previews';
     if (s < T.styleClose + 0.1) return 'Step 3 · Open “Style & colors”, pick a color and a quick style';
     if (s < T.exp - 0.2) return 'Step 4 · Type your details — name, title, email and summary';
     if (s < T.dlClick - 0.6) return 'Step 5 · Add experience, education, skills and extra sections';

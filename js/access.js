@@ -128,6 +128,9 @@ export async function getMyAccess({ force = false } = {}) {
     is_admin: !!data.is_admin,
     free_access: !!data.free_access,
     free_items: (data.free_items && typeof data.free_items === 'object') ? data.free_items : {},
+    free_cv_credits: Number(data.free_cv_credits) || 0,
+    premium_until: data.premium_until || null,
+    premium_active: !!data.premium_active,
     pending_requests: Number(data.pending_requests) || 0,
     fetchedAt: Date.now(),
     not_setup: false,
@@ -154,6 +157,9 @@ function cachedFallback(uid, user, allowOld) {
     is_admin: false,
     free_access: false,
     free_items: {},
+    free_cv_credits: 0,
+    premium_until: null,
+    premium_active: false,
     pending_requests: 0,
     fetchedAt: Date.now()
   };
@@ -411,6 +417,99 @@ export async function adminListVisits(days = 7, limit = 300) {
   const { data, error } = await supabase.rpc('admin_list_visits', { p_days: days, p_limit: limit });
   if (error) throw error;
   return Array.isArray(data) ? data : [];
+}
+
+/** Admin: give free CV download credits (1, 2, 3 … or -1 = all CVs free, 0 = off). */
+export async function adminSetFreeCredits(userId, credits) {
+  const { data, error } = await supabase.rpc('admin_set_free_cv_credits', {
+    p_user_id: userId,
+    p_credits: Number(credits) || 0
+  });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: give premium directly (7d / 30d / 12m). */
+export async function adminGrantPremium(userId, code) {
+  const { data, error } = await supabase.rpc('admin_grant_premium', {
+    p_user_id: userId,
+    p_package_code: code || '30d'
+  });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: edit a premium package price / active state. */
+export async function adminUpdatePremiumPackage(code, price, active = true) {
+  const { data, error } = await supabase.rpc('admin_update_premium_package', {
+    p_code: code,
+    p_price: Number(price) || 0,
+    p_active: !!active
+  });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: list every premium package (active and inactive). */
+export async function adminListPremiumPackages() {
+  const { data, error } = await supabase.rpc('admin_list_premium_packages');
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** Admin: list premium purchase requests. */
+export async function adminListPremiumRequests(status = '') {
+  const { data, error } = await supabase.rpc('admin_list_premium_requests', { p_status: status || null });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** Admin: accept or reject a premium purchase request. */
+export async function adminDecidePremiumRequest(id, decision, note = null) {
+  const { data, error } = await supabase.rpc('admin_decide_premium_request', {
+    p_id: id,
+    p_decision: decision,
+    p_note: note || null
+  });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Public: active premium packages (7 days / 30 days / 12 months). */
+export async function getPremiumPackages() {
+  try {
+    const { data, error } = await supabase.rpc('get_premium_packages');
+    if (error) return [];
+    return Array.isArray(data) ? data : [];
+  } catch (e) { return []; }
+}
+
+/** Premium: submit a bKash payment request for a package. */
+export async function requestPremium(packageCode, payment = {}) {
+  try {
+    const { data, error } = await supabase.rpc('request_premium', {
+      p_package_code: packageCode,
+      p_bkash_trx: payment.trx || null,
+      p_bkash_from: payment.from || null
+    });
+    if (error) {
+      if (isMissingFunction(error)) return { ok: false, error: 'unavailable' };
+      return { ok: false, error: 'network', message: error.message || '' };
+    }
+    return data && typeof data === 'object' ? data : { ok: false, error: 'network' };
+  } catch (err) {
+    return { ok: false, error: 'network', message: (err && err.message) || '' };
+  }
+}
+
+/** Premium: poll the caller's own premium request. */
+export async function getMyPremiumRequest(id) {
+  if (!id) return null;
+  try {
+    const { data, error } = await supabase.rpc('get_my_premium_request', { p_id: id });
+    if (error) return null;
+    return data && typeof data === 'object' ? data : null;
+  } catch (err) { return null; }
 }
 
 /** Admin: last IP and visit count for each signed-in user. */
