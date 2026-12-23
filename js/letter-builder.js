@@ -21,6 +21,27 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 
 const DRAFT_KEY = 'cvnova-letter-drafts';
 
+// Optional colour styles. No colour is picked by default (plain black & white).
+const COLOR_PRESETS = [
+  { id: '',      name: 'Plain',        hex: '' },
+  { id: 'navy',  name: 'Navy',         hex: '#0f2a4a' },
+  { id: 'royal', name: 'Royal blue',   hex: '#1d4ed8' },
+  { id: 'green', name: 'Emerald',      hex: '#047857' },
+  { id: 'maroon',name: 'Maroon',       hex: '#9f1239' },
+  { id: 'teal',  name: 'Teal',         hex: '#0f766e' },
+  { id: 'gold',  name: 'Warm gold',    hex: '#b45309' },
+  { id: 'violet',name: 'Violet',       hex: '#6d28d9' }
+];
+
+// The colour card needs its own styles on the live preview page too.
+if (!document.querySelector('link[data-letter-style]')) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'css/letter-style.css';
+  link.setAttribute('data-letter-style', '');
+  document.head.appendChild(link);
+}
+
 const params = new URLSearchParams(location.search);
 const template = getLetterTemplate(params.get('t'));
 
@@ -73,7 +94,7 @@ const FORM = {
   application: [
     {
       title: '1. Your details', open: true,
-      hint: 'This is a plain black & white application letter — no colour is printed.',
+      hint: 'Plain black & white by default. You can add one colour above if you want.',
       fields: [
         ['applicantName', 'Full name'], ['applicantAddress', 'Address', 'area'],
         ['applicantPhone', 'Phone'], ['applicantEmail', 'Email'], ['date', 'Date']
@@ -174,6 +195,22 @@ function init() {
     });
   }
 
+  // Chosen colour for this letter ('' means plain, no colour).
+  let color = saved && typeof saved.__color === 'string' ? saved.__color : '';
+  if (color && !COLOR_PRESETS.some((c) => c.hex === color)) color = '';
+
+  const colorHtml = `
+    <section class="ls-color-card" data-no-translate>
+      <h3>Colour style (optional)</h3>
+      <p>Keep it plain black &amp; white, or pick one colour for the name and the lines. Your choice is saved and used in the PDF.<br><span lang="bn">রঙ না চাইলে “Plain” রাখুন। চাইলে একটি রঙ বাছুন।</span></p>
+      <div class="ls-swatches" role="group" aria-label="Letter colour style">
+        ${COLOR_PRESETS.map((c) => `
+          <button type="button" class="ls-swatch" data-color="${c.hex}" aria-pressed="false">
+            <span class="ls-dot" style="background:${c.hex || 'transparent'}"></span>${c.name}
+          </button>`).join('')}
+      </div>
+    </section>`;
+
   /* ---------------- Build the form ---------------- */
   const groups = FORM[template.kind] || FORM.application;
   const formHtml = groups.map((g, gi) => `
@@ -202,12 +239,29 @@ function init() {
     </section>`;
 
   const noteHtml = '<p class="a4-fit-note"><span class="a4n-ico" aria-hidden="true">📄</span><span class="a4n-text"><strong>One-page A4:</strong> if your text is long, the paper shrinks a little so everything fits on one A4 page. That is why the preview text can look smaller. <button type="button" class="a4n-help" aria-label="Tips to keep your text on one page" aria-describedby="a4nTip">?</button><span class="a4n-tip" id="a4nTip" role="tooltip"><strong>Tips to keep it on one page:</strong><br>• Keep your summary short — 2 to 3 lines.<br>• Use fewer bullet lines — 2 or 3 per job.<br>• Remove jobs, skills or terms you do not need.<br>• Shorter lines and fewer details keep the text bigger.</span></span></p>';
-  formHost.innerHTML = noteHtml + formHtml + bottomHtml;
+  formHost.innerHTML = noteHtml + colorHtml + formHtml + bottomHtml;
 
   /* ---------------- Preview ---------------- */
   let previewQueued = false;
+
+  // Put the chosen colour on the paper itself (also used by Print).
+  function applyColor() {
+    const doc = stage.querySelector('.lt-doc');
+    if (doc) {
+      if (color) doc.style.setProperty('--lt-accent', color);
+      else doc.style.removeProperty('--lt-accent');
+      doc.classList.toggle('lt-accented', !!color);
+    }
+    formHost.querySelectorAll('.ls-swatch').forEach((b) => {
+      const on = (b.dataset.color || '') === color;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   function renderPreview() {
     stage.innerHTML = '<div class="a4-page">' + renderLetterHtml(template, data) + '</div>';
+    applyColor();
     fitPreview();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(fitPreview).catch(() => {});
@@ -247,7 +301,7 @@ function init() {
   let statusTimer = null;
   function saveDraft() {
     const all = readDrafts();
-    all[template.id] = data;
+    all[template.id] = { ...data, __color: color };
     writeDrafts(all);
     if (saveStatus) {
       saveStatus.textContent = 'Draft saved ✓';
@@ -260,6 +314,14 @@ function init() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveDraft, 450);
   }
+
+  formHost.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ls-swatch');
+    if (!btn) return;
+    color = btn.dataset.color || '';
+    applyColor();
+    saveDraft();
+  });
 
   formHost.addEventListener('input', (e) => {
     const el = e.target.closest('[data-lf]');
@@ -306,7 +368,7 @@ function init() {
       category: isApp ? 'application' : 'appointment',
       requestFn: requestLetterDownload,
       onApproved: async (token) => {
-        const ok = await exportLetterPdf(template, data, { token });
+        const ok = await exportLetterPdf(template, data, { token, accent: color });
         if (!ok) toast('The token was not accepted. The PDF did not open. Please try again.', 'error');
       }
     });
