@@ -16,7 +16,9 @@ const TIMEOUT_MS = 25000;
 // Status codes that mean "this key is no good right now, use the next one".
 const ROTATE_ON = new Set([401, 402, 403, 429]);
 
-const MODEL = Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile';
+// llama-3.3-70b-versatile was shut down for free and developer tiers on
+// 16 August 2026. openai/gpt-oss-120b is Groq's replacement for it.
+const MODEL = Deno.env.get('GROQ_MODEL') ?? 'openai/gpt-oss-120b';
 
 const ALLOWED_ORIGINS = (
     Deno.env.get('ALLOWED_ORIGINS') ??
@@ -170,13 +172,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
         });
     }
 
-    const payload = {
+    const maxTokens = typeof input.max_tokens === 'number' ? input.max_tokens : 1024;
+
+    // gpt-oss models think before they answer, and the thinking eats the token
+    // budget. "low" keeps most of the budget for the answer.
+    const buildPayload = (tokens: number) => ({
         model: MODEL,
         messages,
         stream: false,
+        reasoning_effort: 'low',
         temperature: typeof input.temperature === 'number' ? input.temperature : 0.7,
-        max_tokens: typeof input.max_tokens === 'number' ? input.max_tokens : 1024
-    };
+        max_tokens: tokens
+    });
+    const payload = buildPayload(maxTokens);
 
     const skipped: string[] = [];
 
@@ -185,9 +193,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
         const keyNumber = index + 1;
 
         if (result.ok) {
-            const text = answerText(result.raw);
+            let text = answerText(result.raw);
             if (text === null) {
                 return reply(origin, 502, { error: 'Groq sent a reply we could not read.', key: keyNumber });
+            }
+            // The whole budget went to the thinking, so the answer is empty.
+            // Try once more with a bigger budget.
+            if (text.trim() === '' && maxTokens < 3000) {
+                const retry = await askGroq(keys[index], buildPayload(3000));
+                const retryText = retry.ok ? answerText(retry.raw) : null;
+                if (retryText && retryText.trim() !== '') text = retryText;
+            }
+            if (text.trim() === '') {
+                return reply(origin, 502, { error: 'Groq sent an empty answer. Please try again.', key: keyNumber });
             }
             return reply(origin, 200, { text, model: MODEL, key: keyNumber, keys_tried: keyNumber });
         }
