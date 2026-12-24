@@ -186,6 +186,17 @@ img, video, canvas, iframe, svg {
   .template-grid { gap: 8px !important; }
 }
 
+/* Builder pages have their own top bar, so the language switch moves to the
+   bottom-left corner (above the tab bar) and covers no link or button. */
+@media (max-width: 800px) {
+  html body .builder-wrap ~ .lang-switch {
+    left: 10px;
+    right: auto;
+    top: auto;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* A phone held sideways: a slim bottom bar keeps the page visible. */
 @media (max-height: 480px) and (orientation: landscape) {
   .app-bottom-nav { height: calc(52px + env(safe-area-inset-bottom, 0px)); }
