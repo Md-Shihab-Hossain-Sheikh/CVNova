@@ -2,6 +2,7 @@
 // CVNova — one part at a time on the marketing pages.
 // A small tab bar lists the page parts. Tap one part: it opens and the others
 // hide. Tap another: it opens and the first one hides. The page stays short.
+// The search box of a page is never a part: it must stay on screen.
 (function () {
   'use strict';
 
@@ -17,7 +18,7 @@
     return !!el.querySelector('h2, h3, strong');
   }
 
-  var NAME_BY_CLASS = { faq: 'Questions', 'company-grid': 'Companies', 'tpl-searchbar': 'Search', 'cta-band': 'Start' };
+  var NAME_BY_CLASS = { faq: 'Questions', 'company-grid': 'Companies', 'cta-band': 'Start' };
 
   function labelOf(el, i) {
     var text = '';
@@ -39,7 +40,9 @@
   }
 
   /* The page parts: whole sections when the page has several, otherwise the
-     big blocks inside the single section (card grid, FAQ list, CTA band). */
+     big blocks inside the single section (card grid, FAQ list, CTA band).
+     The search box and its filters stay out of the tab list, so they never
+     hide together with the content. */
   function findParts() {
     var sections = Array.prototype.filter.call(
       document.querySelectorAll('section.section, .section'),
@@ -59,7 +62,7 @@
       } else if (el.matches('.company-grid')) {
         // The list comes first so the page opens on the companies themselves.
         out.unshift(el);
-      } else if (el.matches('.faq, .tpl-searchbar')) {
+      } else if (el.matches('.faq')) {
         out.push(el);
       } else if (el.matches('.feature-detailed, .cta-band, .about-grid, .steps')) {
         if (hasHeading(el)) out.push(el);
