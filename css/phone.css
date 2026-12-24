@@ -186,15 +186,12 @@ img, video, canvas, iframe, svg {
   .template-grid { gap: 8px !important; }
 }
 
-/* Builder pages have their own top bar, so the language switch moves to the
-   bottom-left corner (above the tab bar) and covers no link or button. */
+/* Builder pages have their own top bar and a narrow tools column. The two
+   floating helpers covered the form text, so hide them on phones.
+   The language is still changed from any other page and stays saved. */
 @media (max-width: 800px) {
-  html body .builder-wrap ~ .lang-switch {
-    left: 10px;
-    right: auto;
-    top: auto;
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-  }
+  html body .builder-wrap ~ .lang-switch { display: none !important; }
+  html body .bg-fab { display: none !important; }
 }
 
 /* A phone held sideways: a slim bottom bar keeps the page visible. */
