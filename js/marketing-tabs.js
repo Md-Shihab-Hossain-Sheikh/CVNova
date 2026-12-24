@@ -20,13 +20,14 @@
   var NAME_BY_CLASS = { faq: 'Questions', 'company-grid': 'Companies', 'tpl-searchbar': 'Search', 'cta-band': 'Start' };
 
   function labelOf(el, i) {
-    var h = el.querySelector('h2, h3, strong');
-    var text = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var text = '';
+    Object.keys(NAME_BY_CLASS).some(function (cls) {
+      if (el.classList.contains(cls)) { text = NAME_BY_CLASS[cls]; return true; }
+      return false;
+    });
     if (!text) {
-      Object.keys(NAME_BY_CLASS).some(function (cls) {
-        if (el.classList.contains(cls)) { text = NAME_BY_CLASS[cls]; return true; }
-        return false;
-      });
+      var h = el.querySelector('h2, h3, strong');
+      text = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
     }
     if (!text) text = 'Part ' + (i + 1);
     if (text.length > MAX_LABEL) {
@@ -55,7 +56,10 @@
         Array.prototype.forEach.call(el.children, function (card) {
           if (hasHeading(card)) out.push(card);
         });
-      } else if (el.matches('.faq, .company-grid, .tpl-searchbar')) {
+      } else if (el.matches('.company-grid')) {
+        // The list comes first so the page opens on the companies themselves.
+        out.unshift(el);
+      } else if (el.matches('.faq, .tpl-searchbar')) {
         out.push(el);
       } else if (el.matches('.feature-detailed, .cta-band, .about-grid, .steps')) {
         if (hasHeading(el)) out.push(el);
