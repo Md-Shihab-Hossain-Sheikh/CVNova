@@ -1,0 +1,4 @@
+# Secret files. Never commit these.
+.env
+.env.*
+!.env.example
