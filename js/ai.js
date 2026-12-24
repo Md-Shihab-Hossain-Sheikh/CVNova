@@ -55,8 +55,17 @@ export async function askAI(messages, options = {}) {
         });
     } catch (err) {
         const stopped = err && err.name === 'AbortError';
+        if (stopped) {
+            throw new AIError('The AI took too long. Please try again.', 'FAILED');
+        }
+        // A missing function fails at the preflight step, and the browser
+        // reports that the same way as a dead network. While the browser is
+        // online, the AI endpoint is the likely cause, so say that.
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
         throw new AIError(
-            stopped ? 'The AI took too long. Please try again.' : 'Could not reach the AI service. Check your connection.',
+            offline
+                ? 'Could not reach the AI service. Check your connection.'
+                : 'AI is not available yet. Please try again later.',
             'FAILED'
         );
     } finally {
@@ -78,7 +87,7 @@ export async function askAI(messages, options = {}) {
             throw new AIError('The AI is busy right now. Please try again in a minute.', 'LIMIT');
         }
         if (res.status === 404) {
-            throw new AIError('The AI service is not deployed yet.', 'FAILED');
+            throw new AIError('AI is not available yet. Please try again later.', 'FAILED');
         }
         if (res.status === 500 && body && /GROQ_KEY/i.test(body.error || '')) {
             throw new AIError('The AI keys are not set on the server.', 'NO_KEY');
