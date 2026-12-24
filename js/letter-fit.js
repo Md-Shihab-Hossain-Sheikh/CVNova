@@ -14,7 +14,7 @@
     var w = stage.offsetWidth;
     var fw = frame.clientWidth;
     if (w > fw + 1 && fw > 60) {
-      stage.style.zoom = Math.max(0.3, fw / w).toFixed(3);
+      stage.style.zoom = Math.max(0.12, fw / w).toFixed(3);
     }
   }
 
