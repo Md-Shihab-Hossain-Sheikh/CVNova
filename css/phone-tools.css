@@ -1,0 +1,127 @@
+/* css/phone-tools.css
+   CVNova — phone view of the CV and letter builders.
+   1. Removes the long note cards. Only the tools stay on screen.
+   2. Makes the colour and style tools big enough to tap on any Android phone.
+   Desktop keeps the old look: every rule sits inside a media query. */
+
+@media (max-width: 820px) {
+
+  /* ---------- 1. Notes and comments: not needed on a phone ---------- */
+  .a4-fit-note,
+  .a4n-tip,
+  .bcheck-tip,
+  .lt-form-note,
+  .ls-color-card > p,
+  .dp-hint,
+  .dp-note,
+  .dp-more p,
+  .font-warning {
+    display: none !important;
+  }
+
+  /* ---------- 2. Letter colour card: swatches only ---------- */
+  .ls-color-card {
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .ls-color-card h3 {
+    margin: 0 0 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted, #64748b);
+  }
+  .ls-swatches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ls-swatch {
+    min-height: 44px;
+    justify-content: flex-start;
+    padding: 0 10px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+  .ls-dot {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+  }
+
+  /* ---------- 3. Design panel: clean tools ---------- */
+  .design-panel .dp-body { padding: 10px 12px 20px; }
+
+  .dp-section {
+    padding: 10px 0;
+    border-top: 1px solid var(--border, #e2e8f0);
+  }
+  .dp-section:first-child { border-top: 0; padding-top: 4px; }
+
+  .dp-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted, #64748b);
+    margin-bottom: 8px;
+  }
+
+  /* Quick styles: two big cards in a row. */
+  .dp-look-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dp-look { min-height: 56px; padding: 8px 10px; border-radius: 10px; }
+
+  /* Colour palettes: four clean dots in a row. */
+  .dp-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-height: none;
+    overflow: visible;
+  }
+  .dp-preset {
+    min-height: 52px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .dp-preset-dot { width: 20px; height: 20px; }
+  .dp-preset-name { font-size: 9.5px; line-height: 1.15; }
+
+  /* Chips and small buttons: a finger can hit them. */
+  .dp-grid-2, .dp-grid-3 { gap: 8px; }
+  .dp-chip {
+    min-height: 42px;
+    padding: 8px 6px;
+    font-size: 0.76rem;
+    border-radius: 10px;
+  }
+
+  /* "More style options": a clear button, not a line of small text. */
+  .dp-more > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 10px 0 4px;
+    padding: 0 12px;
+    border: 1.5px solid var(--border-strong, #cbd5e1);
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    list-style: none;
+  }
+
+  /* Range sliders: a thumb that works with a thumb. */
+  .design-panel input[type="range"] { height: 32px; }
+  .design-panel select { min-height: 42px; font-size: 0.82rem; }
+
+  /* ---------- 4. Builder form: compact steps ---------- */
+  .form-step > summary { min-height: 44px; }
+  .bcheck { padding: 12px; border-radius: 12px; }
+  .bcheck-head strong { font-size: 0.85rem; }
+}
