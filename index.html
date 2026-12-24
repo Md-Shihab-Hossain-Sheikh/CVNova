@@ -22,8 +22,48 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <link rel="stylesheet" href="css/performance.css" />
 <script src="js/human-check.js"></script>
+<style>
+/* Phones: a shorter landing page. The desktop layout is unchanged. */
+@media (max-width: 680px) {
+    .page-landing .hero { padding: 24px 0 16px; }
+    .page-landing .hero .eyebrow { font-size: 0.64rem; }
+    .page-landing .hero h1 { font-size: 1.55rem; line-height: 1.25; margin-top: 10px; }
+    .page-landing .hero .lead { font-size: 0.92rem; margin-top: 10px; }
+    /* The typing line and the second template button only add height on a phone. */
+    .page-landing .hero-typing { display: none; }
+    .page-landing .hero-actions { margin-top: 16px; gap: 8px; }
+    .page-landing .hero-actions .btn { width: 100%; justify-content: center; padding: 11px 14px; font-size: 0.92rem; }
+    .page-landing .hero-actions .btn-secondary { display: none; }
+    .page-landing .hero-trust { margin-top: 12px; font-size: 0.74rem; gap: 6px; }
+
+    .page-landing .section { padding: 20px 0; }
+    .page-landing .section-head h2 { font-size: 1.2rem; }
+    .page-landing .section-head .lead { font-size: 0.88rem; margin-top: 6px; }
+    /* Two example CVs are enough on a phone; the full list is one tap away. */
+    .page-landing .template-card:nth-child(n+3) { display: none; }
+    .page-landing .template-cta { gap: 6px; }
+    .page-landing .template-cta .btn { font-size: 0.78rem; padding: 7px 10px; }
+
+    /* The four perk boxes repeat the hero and the cards. On a phone they only add length. */
+    .page-landing .home-perks { display: none; }
+
+    .page-landing .cta-band { padding: 18px 14px; }
+    .page-landing .cta-band h2 { font-size: 1.1rem; }
+    .page-landing .cta-band p { display: none; }
+    .page-landing .cta-actions { flex-direction: column; gap: 8px; margin-top: 14px; }
+    .page-landing .cta-actions .btn { width: 100%; justify-content: center; padding: 11px 14px; font-size: 0.92rem; }
+    .page-landing .cta-actions .btn-secondary { display: none; }
+
+    /* Footer: tighter spacing, the links stay. */
+    .page-landing .footer { padding-top: 18px; }
+    .page-landing .footer-grid { gap: 16px; }
+    .page-landing .footer-brand p { display: none; }
+    .page-landing .footer-col h4 { margin-bottom: 6px; }
+    .page-landing .footer-col a { line-height: 1.7; }
+}
+</style>
 </head>
-<body>
+<body class="page-landing">
 
 <!-- HERO -->
 <section class="hero">
