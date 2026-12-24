@@ -82,8 +82,14 @@
       var more = document.getElementById('mkMoreCompanies');
       var shown = Number(grid.getAttribute('data-mk-shown') || LIMIT);
       Array.prototype.forEach.call(cards, function (c, i) {
-        if (i < shown) c.removeAttribute('data-mk-hidden');
-        else c.setAttribute('data-mk-hidden', '1');
+        if (i < shown) {
+          c.removeAttribute('data-mk-hidden');
+          c.style.display = '';
+        } else {
+          c.setAttribute('data-mk-hidden', '1');
+          // Inline too: the tab stylesheet is not there when a page has no tabs.
+          c.style.display = 'none';
+        }
       });
       if (more) more.remove();
       if (shown < cards.length) {
