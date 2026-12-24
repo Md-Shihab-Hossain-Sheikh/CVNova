@@ -1,6 +1,7 @@
 /* css/phone.css
    CVNova — phone app shell.
-   The site fits every phone size: 320, 360, 390, 412, 430 and landscape. */
+   The site fits every phone size: 320, 360, 390, 412, 430 and landscape.
+   Loaded on every page by sw.js. */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -45,6 +46,8 @@ img, video, canvas, iframe, svg {
     padding-top: 4px;
     padding-bottom: 8px;
   }
+  /* The tiles replace the two text links under the cards. */
+  .page-landing .tpl-more-links { display: none; }
   .page-landing .aq-tile {
     display: flex;
     flex-direction: column;
@@ -80,6 +83,7 @@ img, video, canvas, iframe, svg {
 @media (max-width: 768px) {
   /* The bottom tab bar already gives quick navigation. */
   .fab-back-to-top { display: none !important; }
+  /* Keep the brand in the middle of the app header. */
   .app-topbar .brand { margin: 0 auto; }
 
   /* The English / বাংলা switch sits inside the app header, so it covers no text.
