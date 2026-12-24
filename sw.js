@@ -4,7 +4,7 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v12';
+const CACHE = 'cvnova-v13';
 const CORE = [
     './',
     'manifest.json',
