@@ -4,12 +4,13 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v13';
+const CACHE = 'cvnova-v14';
 const CORE = [
     './',
     'manifest.json',
     'css/styles.css',
     'css/performance.css',
+    'css/phone.css',
     'css/sidebar.css',
     'css/access.css',
     'js/main.js',
@@ -46,6 +47,18 @@ async function addSiteFiles(res, url) {
     // Skip drawing off-screen blocks: lighter pages on phones.
     if (!html.includes('css/page-fast.css')) {
         html = html.replace('</head>', '<link rel="stylesheet" href="css/page-fast.css"></head>');
+    }
+    // Phone app shell: the page fits every phone size.
+    if (!html.includes('css/phone.css')) {
+        html = html.replace('</head>', '<link rel="stylesheet" href="css/phone.css"></head>');
+    }
+    // App-style shortcut tiles on the landing page (phones only).
+    if (!html.includes('js/app-home.js')) {
+        html = html.replace('</body>', '<script src="js/app-home.js" defer></script></body>');
+    }
+    // One page part at a time on the marketing pages.
+    if (!html.includes('js/marketing-tabs.js')) {
+        html = html.replace('</body>', '<script src="js/marketing-tabs.js" defer></script></body>');
     }
     // The small AI help box (and its "Write with AI" button) on every page.
     if (!html.includes('js/ai-chat.js')) {
