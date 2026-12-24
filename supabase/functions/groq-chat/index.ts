@@ -32,8 +32,21 @@ const ALLOWED_ORIGINS = (
 
 type Turn = { role: 'system' | 'user' | 'assistant'; content: string };
 
+// Preview and dev hosts of this project (they change per chat, so match the end).
+const DEV_ORIGIN_ENDS = ['.agent37.app', '.freebuff.site'];
+
+function isAllowedOrigin(origin: string): boolean {
+    if (ALLOWED_ORIGINS.includes(origin)) return true;
+    try {
+        const { protocol, hostname } = new URL(origin);
+        return protocol === 'https:' && DEV_ORIGIN_ENDS.some((end) => hostname.endsWith(end));
+    } catch {
+        return false;
+    }
+}
+
 function headersFor(origin: string | null): Record<string, string> {
-    const allow = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0] ?? '';
+    const allow = origin && isAllowedOrigin(origin) ? origin : ALLOWED_ORIGINS[0] ?? '';
     return {
         'Access-Control-Allow-Origin': allow,
         'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
