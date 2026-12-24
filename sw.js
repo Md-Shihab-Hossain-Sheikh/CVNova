@@ -4,12 +4,12 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v20';
+const CACHE = 'cvnova-v21';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
-const PHONE_CSS = 'css/phone.css?v=20';
+const PHONE_CSS = 'css/phone.css?v=21';
 // Same reason for the injected scripts: a versioned URL skips the CDN cache.
-const ASSET_V = '?v=20';
+const ASSET_V = '?v=21';
 const CORE = [
     './',
     'manifest.json',
@@ -56,6 +56,10 @@ async function addSiteFiles(res, url) {
     // Phone app shell: the page fits every phone size.
     if (!html.includes('css/phone.css')) {
         html = html.replace('</head>', '<link rel="stylesheet" href="' + PHONE_CSS + '"></head>');
+    }
+    // Phone view of the builders: no note cards, bigger colour and style tools.
+    if (!html.includes('css/phone-tools.css')) {
+        html = html.replace('</head>', '<link rel="stylesheet" href="css/phone-tools.css' + ASSET_V + '"></head>');
     }
     // App-style shortcut tiles on the landing page (phones only).
     if (!html.includes('js/app-home.js')) {
