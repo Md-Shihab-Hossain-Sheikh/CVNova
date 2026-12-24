@@ -4,10 +4,12 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v16';
+const CACHE = 'cvnova-v17';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
-const PHONE_CSS = 'css/phone.css?v=16';
+const PHONE_CSS = 'css/phone.css?v=17';
+// Same reason for the injected scripts: a versioned URL skips the CDN cache.
+const ASSET_V = '?v=17';
 const CORE = [
     './',
     'manifest.json',
@@ -57,11 +59,11 @@ async function addSiteFiles(res, url) {
     }
     // App-style shortcut tiles on the landing page (phones only).
     if (!html.includes('js/app-home.js')) {
-        html = html.replace('</body>', '<script src="js/app-home.js" defer></script></body>');
+        html = html.replace('</body>', '<script src="js/app-home.js' + ASSET_V + '" defer></script></body>');
     }
     // One page part at a time on the marketing pages.
     if (!html.includes('js/marketing-tabs.js')) {
-        html = html.replace('</body>', '<script src="js/marketing-tabs.js" defer></script></body>');
+        html = html.replace('</body>', '<script src="js/marketing-tabs.js' + ASSET_V + '" defer></script></body>');
     }
     // The small AI help box (and its "Write with AI" button) on every page.
     if (!html.includes('js/ai-chat.js')) {
@@ -69,7 +71,7 @@ async function addSiteFiles(res, url) {
     }
     // The letter preview always fits its column on phones.
     if (!html.includes('js/letter-fit.js')) {
-        html = html.replace('</body>', '<script src="js/letter-fit.js" defer></script></body>');
+        html = html.replace('</body>', '<script src="js/letter-fit.js' + ASSET_V + '" defer></script></body>');
     }
     // The builder gets a cleaner sidebar and the help panel.
     if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
