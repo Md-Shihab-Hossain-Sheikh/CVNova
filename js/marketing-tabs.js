@@ -5,41 +5,61 @@
 (function () {
   'use strict';
 
-  var PAGES = ['', 'index', 'features', 'pricing', 'about', 'faq', 'companies', 'contact', 'letters', 'privacy', 'terms'];
+  var PAGES = ['features', 'pricing', 'about', 'faq', 'companies', 'contact', 'letters', 'privacy', 'terms'];
   var MAX_LABEL = 16;
 
   function pageName() {
-    var path = location.pathname.replace(/\/+$/, '');
-    var last = path.split('/').pop() || '';
+    var last = location.pathname.split('/').pop() || '';
     return last.replace(/\.html$/, '');
   }
 
-  function labelOf(section, i) {
-    var h = section.querySelector('h2, h3');
+  function hasHeading(el) {
+    return !!el.querySelector('h2, h3, strong');
+  }
+
+  function labelOf(el, i) {
+    var h = el.querySelector('h2, h3, strong');
     var text = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
     if (!text) text = 'Part ' + (i + 1);
     if (text.length > MAX_LABEL) {
       var cut = text.slice(0, MAX_LABEL);
       var space = cut.lastIndexOf(' ');
-      text = (space > 6 ? cut.slice(0, space) : cut).replace(/[.,:;—-]$/, '') + '…';
+      text = (space > 6 ? cut.slice(0, space) : cut).replace(/[.,:;—–-]$/, '') + '…';
     }
     return text;
   }
 
+  /* The page parts: whole sections when the page has several, otherwise the
+     big blocks inside the single section (card grid, FAQ list, CTA band). */
+  function findParts() {
+    var sections = Array.prototype.filter.call(
+      document.querySelectorAll('section.section, .section'),
+      function (s) { return hasHeading(s) && !s.classList.contains('home-perks'); }
+    );
+    if (sections.length >= 2) return sections;
+
+    var box = document.querySelector('.section > .container') || document.querySelector('.section');
+    if (!box) return [];
+
+    var out = [];
+    Array.prototype.forEach.call(box.children, function (el) {
+      if (el.matches('.feature-grid')) {
+        Array.prototype.forEach.call(el.children, function (card) {
+          if (hasHeading(card)) out.push(card);
+        });
+      } else if (el.matches('.feature-detailed, .faq, .cta-band, .about-grid, .steps, .company-grid, .tpl-searchbar')) {
+        if (hasHeading(el)) out.push(el);
+      }
+    });
+    return out;
+  }
+
   function build() {
-    var name = pageName();
-    if (PAGES.indexOf(name) === -1) return;
+    if (PAGES.indexOf(pageName()) === -1) return;
     if (document.querySelector('.mk-tabs')) return;
 
-    var sections = Array.prototype.filter.call(
-      document.querySelectorAll('.section, section.section'),
-      function (s) {
-        if (s.closest('.mk-tabs')) return false;
-        if (s.classList.contains('home-perks')) return false;
-        return !!s.querySelector('h2, h3');
-      }
-    );
-    if (sections.length < 2) return;
+    var parts = findParts();
+    if (parts.length < 2) return;
 
     var style = document.createElement('style');
     style.textContent = [
@@ -61,10 +81,11 @@
     var bar = document.createElement('nav');
     bar.className = 'mk-tabs container';
     bar.setAttribute('aria-label', 'Page parts');
+    bar.setAttribute('role', 'tablist');
 
     var buttons = [];
     function show(i) {
-      sections.forEach(function (s, k) {
+      parts.forEach(function (s, k) {
         if (k === i) s.removeAttribute('data-mk-hidden');
         else s.setAttribute('data-mk-hidden', '1');
       });
@@ -74,15 +95,16 @@
       });
     }
 
-    sections.forEach(function (s, i) {
+    parts.forEach(function (el, i) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'mk-tab';
-      b.textContent = labelOf(s, i);
+      b.textContent = labelOf(el, i);
       b.setAttribute('role', 'tab');
       b.addEventListener('click', function () {
         show(i);
-        var top = s.getBoundingClientRect().top + window.pageYOffset - (bar.offsetHeight + 10);
+        var anchor = el.closest('.section') || el;
+        var top = anchor.getBoundingClientRect().top + window.pageYOffset - (bar.offsetHeight + 12);
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         b.scrollIntoView({ inline: 'center', block: 'nearest' });
       });
@@ -90,8 +112,8 @@
       buttons.push(b);
     });
 
-    var first = sections[0];
-    first.parentNode.insertBefore(bar, first);
+    var host = parts[0].closest('.section') || parts[0];
+    host.parentNode.insertBefore(bar, host);
 
     show(0);
   }
