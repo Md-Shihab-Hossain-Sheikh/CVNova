@@ -1,5 +1,6 @@
 // CVNova — small AI chat box.
 // One round button at the bottom right. It opens a short chat panel.
+// Every CV section also gets its own "AI help" and "Write with AI" buttons.
 // Answers come from the Supabase Edge Function through js/ai.js.
 import { askAI, AI_CHAT_SYSTEM } from './ai.js';
 
@@ -35,8 +36,12 @@ const CSS = `
 .ai-chat-send[disabled]{opacity:.55;cursor:default}
 @media (max-width:600px){.ai-chat-btn{padding:9px 14px}}
 @media print{.ai-chat-btn,.ai-chat-panel{display:none}}
-/* The "Write with AI" row in the builder summary card. */
-.ai-summary-row{margin:8px 0 0}
+/* The "Write with AI" row in every builder section card. */
+.ai-sec-row{margin:10px 0 0;flex-wrap:wrap;align-items:center}
+.ai-sec-row .form-hint{flex:1;min-width:140px;margin:0;font-size:0.78rem}
+.ai-step-row{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ai-step-row .form-hint{flex:1;min-width:140px;margin:0;font-size:0.78rem}
+.ai-dp-btn{margin-left:4px}
 `;
 
 /** Read what the user already typed in the builder, from the page itself. */
@@ -71,47 +76,146 @@ function readCVFacts() {
     };
 }
 
-/** Add the "Write with AI" button to the summary card. Runs again after every re-render. */
-function mountSummaryAI() {
+function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+}
+
+/** Read one section card: its title, text box, field names and item values. */
+function readSectionInfo(card) {
+    const contentEl = card.querySelector('[data-content]');
+    const fields = [];
+    const items = [];
+    card.querySelectorAll('.sec-item').forEach((row) => {
+        const item = {};
+        row.querySelectorAll('[data-field]').forEach((input) => {
+            const name = input.dataset.field;
+            if (!name) return;
+            if (!fields.includes(name)) fields.push(name);
+            item[name] = input.value || '';
+        });
+        items.push(item);
+    });
+    const titleEl = card.querySelector('[data-field="title"]');
+    // The footer (date / place / signature) of a declaration is not AI text.
+    card.querySelectorAll('[data-decl]').forEach((input) => {
+        const name = input.dataset.decl;
+        if (name && !fields.includes(name)) fields.push(name);
+    });
+    return {
+        title: titleEl ? titleEl.value.trim() : '',
+        type: card.dataset.type || 'custom',
+        content: contentEl ? contentEl.value : '',
+        hasContent: Boolean(contentEl),
+        fields,
+        items
+    };
+}
+
+/** Write an AI draft into the card and keep the builder state in sync. */
+function applyDraft(card, draft) {
+    const contentEl = card.querySelector('[data-content]');
+    if (contentEl && draft && typeof draft.content === 'string' && draft.content.trim()) {
+        contentEl.value = draft.content.trim();
+        contentEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (!draft || !Array.isArray(draft.items)) return;
+    const rows = Array.from(card.querySelectorAll('.sec-item'));
+    draft.items.forEach((item, i) => {
+        const row = rows[i];
+        if (!row || !item) return;
+        Object.entries(item).forEach(([key, value]) => {
+            if (typeof value !== 'string' || !value.trim()) return;
+            const input = row.querySelector('[data-field="' + key + '"]');
+            if (!input) return;
+            input.value = value.trim();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+}
+
+function sectionQuestion(info) {
+    const parts = [];
+    if (info.content.trim()) parts.push('What I typed: ' + info.content.trim().slice(0, 300));
+    const filled = info.items.filter((item) =>
+        Object.values(item).some((value) => String(value || '').trim())
+    );
+    if (filled.length) {
+        parts.push('What I typed: ' + JSON.stringify(filled).slice(0, 500));
+    }
+    return (
+        'Help me with the "' + (info.title || info.type) + '" section of my CV. ' +
+        'Tell me in 2 or 3 short lines what to write here, then give one short example. ' +
+        'Also say if another style or template would look better for this part.' +
+        (parts.length ? '\n\n' + parts.join('\n') : '')
+    );
+}
+
+function showError(hint, err) {
+    if (err && err.code === 'SIGN_IN') {
+        hint.textContent = 'Please sign in to use AI.';
+    } else if (err && err.code === 'EMPTY') {
+        hint.textContent = 'Fill in your job title or one detail first.';
+    } else {
+        hint.textContent = (err && err.message) || 'The AI did not answer. Please try again.';
+    }
+}
+
+/** Add "AI help" and "Write with AI" to every section card, including new ones. */
+function mountSectionAI() {
     const host = document.getElementById('sectionsForm');
-    if (!host) return;
+    if (!host || !window.cvnovaAI) return;
 
-    host.querySelectorAll('.sec-card[data-type="summary"] .sec-body').forEach((body) => {
-        if (body.querySelector('.ai-summary-row')) return;
-        const box = body.querySelector('textarea[data-content]');
-        if (!box) return;
+    host.querySelectorAll('.sec-card').forEach((card) => {
+        const body = card.querySelector('.sec-body');
+        if (!body || body.querySelector('.ai-sec-row')) return;
 
-        const row = el('div', 'prefill-row ai-summary-row');
-        const btn = el('button', 'btn btn-secondary btn-sm', '✨ Write with AI');
-        btn.type = 'button';
-        const hint = el('span', 'form-hint', 'Writes this box from your job title and your jobs.');
-        row.appendChild(btn);
+        const row = el('div', 'prefill-row ai-sec-row');
+        const helpBtn = el('button', 'btn btn-ghost btn-sm', '✨ AI help');
+        helpBtn.type = 'button';
+        helpBtn.title = 'Ask the AI what to write here';
+        const writeBtn = el('button', 'btn btn-secondary btn-sm', '✨ Write with AI');
+        writeBtn.type = 'button';
+        const hint = el('span', 'form-hint', 'AI can draft this from your details. You can also write it yourself.');
+
+        row.appendChild(helpBtn);
+        row.appendChild(writeBtn);
         row.appendChild(hint);
 
+        helpBtn.addEventListener('click', () => {
+            window.cvnovaAI.ask(sectionQuestion(readSectionInfo(card)));
+        });
+
         let busy = false;
-        btn.addEventListener('click', async () => {
+        writeBtn.addEventListener('click', async () => {
             if (busy) return;
             busy = true;
-            btn.disabled = true;
-            btn.textContent = '✨ Writing…';
+            writeBtn.disabled = true;
+            writeBtn.textContent = '✨ Writing…';
+            hint.textContent = 'Writing this section…';
+            const info = readSectionInfo(card);
             try {
-                const { writeSummary } = await import('./ai.js');
-                const text = await writeSummary({ ...readCVFacts(), existing: box.value });
-                box.value = text;
-                box.dispatchEvent(new Event('input', { bubbles: true }));
-                hint.textContent = 'Done. Edit any line you like.';
-            } catch (err) {
-                if (err && err.code === 'SIGN_IN') {
-                    hint.textContent = 'Please sign in to use AI.';
-                } else if (err && err.code === 'EMPTY') {
-                    hint.textContent = 'Add your job title or one job first.';
+                if (info.type === 'summary') {
+                    const { writeSummary } = await import('./ai.js');
+                    const text = await writeSummary({
+                        ...readCVFacts(),
+                        existing: info.content
+                    });
+                    applyDraft(card, { content: text, items: [] });
                 } else {
-                    hint.textContent = (err && err.message) || 'The AI did not answer. Please try again.';
+                    const { writeSection } = await import('./ai.js');
+                    const draft = await writeSection({ ...info, facts: readCVFacts() });
+                    applyDraft(card, draft);
                 }
+                hint.textContent = 'Done. Edit any line you like, or write it yourself.';
+            } catch (err) {
+                showError(hint, err);
             } finally {
                 busy = false;
-                btn.disabled = false;
-                btn.textContent = '✨ Write with AI';
+                writeBtn.disabled = false;
+                writeBtn.textContent = '✨ Write with AI';
             }
         });
 
@@ -119,26 +223,64 @@ function mountSummaryAI() {
     });
 }
 
+/** Add an "AI help" button to each step (personal details, photo, sections…). */
+function mountStepAI() {
+    document.querySelectorAll('.builder-form details.form-step').forEach((step) => {
+        if (step.querySelector('.ai-step-row')) return;
+        const nameEl = step.querySelector('.step-name');
+        const name = nameEl ? nameEl.textContent.trim() : 'this step';
+        const row = el('div', 'ai-step-row');
+        const btn = el('button', 'btn btn-ghost btn-sm', '✨ AI help');
+        btn.type = 'button';
+        const hint = el('span', 'form-hint', 'Ask what to write here. Writing without AI is fine too.');
+        btn.addEventListener('click', () => {
+            if (!window.cvnovaAI) return;
+            window.cvnovaAI.ask(
+                'I am filling the "' + name + '" step of my CV. ' +
+                    'Tell me in 2 or 3 short lines what to write in each field, then give one short example.'
+            );
+        });
+        row.appendChild(btn);
+        row.appendChild(hint);
+        step.appendChild(row);
+    });
+}
+
+/** Add an "AI help" button to the style panel, so the AI can pick a design. */
+function mountDesignAI() {
+    const head = document.querySelector('.design-panel .dp-head');
+    if (!head || head.querySelector('.ai-dp-btn')) return;
+    const btn = el('button', 'dp-close ai-dp-btn', '✨');
+    btn.type = 'button';
+    btn.title = 'Ask which style looks best';
+    btn.setAttribute('aria-label', 'Ask which style looks best');
+    btn.addEventListener('click', () => {
+        if (!window.cvnovaAI) return;
+        const archetype = document.getElementById('dArchetype');
+        const picked = archetype && archetype.selectedOptions[0] ? archetype.selectedOptions[0].textContent : '';
+        window.cvnovaAI.ask(
+            'Which style and color should I pick for my CV' +
+                (picked ? '? I have "' + picked + '" selected now.' : '?') +
+                ' My job title is "' + (document.getElementById('p_title')?.value || 'not set') + '". ' +
+                'Pick one clear option and say why in 2 or 3 short lines.'
+        );
+    });
+    head.insertBefore(btn, head.querySelector('div'));
+}
+
 function watchBuilder() {
     const host = document.getElementById('sectionsForm');
     if (!host) return;
-    mountSummaryAI();
+    mountSectionAI();
     let queued = false;
     new MutationObserver(() => {
         if (queued) return;
         queued = true;
         requestAnimationFrame(() => {
             queued = false;
-            mountSummaryAI();
+            mountSectionAI();
         });
     }).observe(host, { childList: true });
-}
-
-function el(tag, cls, text) {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text != null) node.textContent = text;
-    return node;
 }
 
 function start() {
@@ -165,7 +307,14 @@ function start() {
     head.appendChild(close);
 
     const log = el('div', 'ai-chat-log');
-    log.appendChild(el('div', 'ai-chat-msg bot', 'Hi! Ask me about your CV. For example: “Make my summary shorter.”'));
+    log.appendChild(
+        el(
+            'div',
+            'ai-chat-msg bot',
+            'Hi! Ask me what to write in any CV section, or which style looks best. ' +
+                'You can also fill everything yourself — AI is only a helper.'
+        )
+    );
 
     const form = el('form', 'ai-chat-form');
     const input = el('textarea');
@@ -182,8 +331,6 @@ function start() {
     panel.appendChild(form);
     document.body.appendChild(openBtn);
     document.body.appendChild(panel);
-
-    watchBuilder();
 
     let busy = false;
     const history = [];
@@ -214,19 +361,10 @@ function start() {
         if (open) input.focus();
     }
 
-    openBtn.addEventListener('click', () => toggle(true));
-    close.addEventListener('click', () => toggle(false));
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !panel.hidden) toggle(false);
-    });
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const text = input.value.trim();
+    async function ask(text) {
         if (!text || busy) return;
         busy = true;
         send.disabled = true;
-        input.value = '';
         add('me', text);
         history.push({ role: 'user', content: text });
         const waiting = add('bot', 'Thinking…');
@@ -248,7 +386,43 @@ function start() {
             log.scrollTop = log.scrollHeight;
             input.focus();
         }
+    }
+
+    openBtn.addEventListener('click', () => toggle(true));
+    close.addEventListener('click', () => toggle(false));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !panel.hidden) toggle(false);
     });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text || busy) return;
+        input.value = '';
+        ask(text);
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            form.requestSubmit();
+        }
+    });
+
+    // Other scripts use this to open the chat with a ready question.
+    window.cvnovaAI = {
+        ask(question) {
+            toggle(true);
+            return ask(question);
+        },
+        open() {
+            toggle(true);
+        }
+    };
+
+    watchBuilder();
+    mountStepAI();
+    mountDesignAI();
 }
 
 if (document.readyState === 'loading') {
