@@ -280,7 +280,7 @@ function init() {
     const doc = page && page.querySelector('.lt-doc');
     if (!page || !doc) return;
     const holder = stage.parentElement;
-    const maxW = Math.max(240, Math.min(holder.clientWidth || 800, 820));
+    const maxW = Math.max(140, Math.min(holder.clientWidth || 800, 820));
     // The letter must always stay on ONE A4 page: shrink long content a little.
     doc.style.width = '';
     doc.style.transform = 'none';
