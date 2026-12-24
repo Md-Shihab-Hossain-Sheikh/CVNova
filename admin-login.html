@@ -112,6 +112,14 @@ function setLoading(on, label) {
     btn.textContent = on ? label : BTN_TEXT;
 }
 
+// Page to open after the admin sign-in: ?next=admin only, else the admin panel.
+function adminTarget() {
+    try {
+        const next = new URLSearchParams(location.search).get('next') || '';
+        return /^admin(\?|#|$)/.test(next) ? next : 'admin';
+    } catch (e) { return 'admin'; }
+}
+
 // True only for an admin account. Throws if the check itself fails.
 async function isAdmin() {
     const { data, error } = await supabase.rpc('get_my_access');
@@ -125,7 +133,7 @@ async function isAdmin() {
         const { data } = await supabase.auth.getSession();
         const session = data && data.session;
         if (!session || !session.user) return;
-        if (await isAdmin()) { window.location.replace('admin'); return; }
+        if (await isAdmin()) { window.location.replace(adminTarget()); return; }
         setMsg('You are signed in as ' + (session.user.email || 'another account') +
             '. That is not an admin account. Sign out below, then use the admin email.', 'error');
         switchBtn.hidden = false;
@@ -166,7 +174,7 @@ form.addEventListener('submit', async (e) => {
         }
 
         setLoading(false);
-        window.location.replace('admin');
+        window.location.replace(adminTarget());
     } catch (err) {
         setLoading(false);
         setMsg(authErrorMessage(err && err.message), 'error');
