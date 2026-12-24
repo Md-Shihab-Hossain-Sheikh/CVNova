@@ -112,7 +112,9 @@
 <script>CVNova.init('login');</script>
 
 <script type="module">
-import { signInUser, signInWithProvider, authErrorMessage, takeOAuthError, redirectIfSignedIn } from './js/auth.js';
+import { signInUser, signInWithProvider, authErrorMessage, takeOAuthError, redirectIfSignedIn, nextPage, rememberNext } from './js/auth.js';
+
+try { rememberNext(new URLSearchParams(location.search).get('next') || ''); } catch (e) {}
 
 const form = document.getElementById('loginForm');
 const msg  = document.getElementById('loginMsg');
@@ -176,8 +178,8 @@ form.addEventListener('submit', async (e) => {
             return;
         }
         setLoading(false);
-        setMsg('Signed in! Opening your dashboard…', 'success');
-        window.location.href = 'dashboard';
+        setMsg('Signed in! Opening your page…', 'success');
+        window.location.href = nextPage();
     } catch (err) {
         setLoading(false);
         setMsg(authErrorMessage(err && err.message), 'error');
