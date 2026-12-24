@@ -1,0 +1,199 @@
+/* css/phone.css
+   CVNova — phone app shell.
+   The site fits every phone size: 320, 360, 390, 412, 430 and landscape. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+img, video, canvas, iframe, svg {
+  max-width: 100%;
+}
+
+/* Long words never push a card outside the screen. */
+.hero h1,
+.section-head h2,
+.cta-band h2,
+.page-header h1,
+.template-info .name,
+.company-card .cc-head h3,
+.bn-item span,
+.cb-text strong,
+.blog-card h3,
+.card-title {
+  overflow-wrap: anywhere;
+}
+
+/* Full-height panels use the real screen height (phone browser bars excluded). */
+@supports (height: 100dvh) {
+  .app-sidebar { height: 100dvh; }
+  .tpl-modal-panel { max-height: 100dvh; }
+}
+
+/* ---------- App home tiles (landing page, phones only) ---------- */
+.app-quick { display: none; }
+
+@media (max-width: 680px) {
+  .page-landing .app-quick {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 4px;
+    padding-bottom: 8px;
+  }
+  .page-landing .aq-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 80px;
+    padding: 10px 4px;
+    border-radius: 16px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e2e8f0);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    color: var(--text-main, #0f172a);
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .page-landing .aq-tile:active { transform: scale(0.97); }
+  .page-landing .aq-ico {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--primary-50, #eef2ff);
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  /* The bottom tab bar already gives quick navigation. */
+  .fab-back-to-top { display: none !important; }
+  .app-topbar .brand { margin: 0 auto; }
+
+  /* The English / বাংলা switch sits inside the app header, so it covers no text.
+     (lang.js adds its own style later, so these rules need the stronger selector.) */
+  html body .lang-switch {
+    left: 10px;
+    right: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 9px);
+    bottom: auto;
+    padding: 2px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  }
+  html body .lang-switch button { padding: 6px 8px; font-size: 11px; }
+
+  /* The AI button sits just above the bottom tab bar. */
+  html body .ai-chat-btn {
+    right: 10px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    padding: 9px 13px;
+    font-size: 0.84rem;
+  }
+  html body .ai-chat-panel {
+    left: 10px;
+    right: 10px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: min(70dvh, 520px);
+  }
+}
+
+/* ---------- Builder + letter builder on phones ----------
+   Tools stay on the left, the live A4 preview stays on the right,
+   and the top bar stays on top. The two columns scroll on their own. */
+@media (max-width: 800px) {
+  .builder-wrap {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .builder-topbar {
+    position: static !important;
+    flex: 0 0 auto;
+  }
+  .builder-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr) !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .builder-form {
+    max-height: none !important;
+    min-height: 0;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 10px 24px !important;
+    border-right: 1px solid var(--border);
+    border-bottom: 0;
+  }
+  .builder-preview-wrap {
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px !important;
+    position: relative;
+  }
+  /* The preview is always on screen now, so the old switch is not needed. */
+  .mobile-view-toggle { display: none !important; }
+
+  /* Narrow tools column: keep every field readable and easy to tap. */
+  .builder-form input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+  .builder-form textarea,
+  .builder-form select {
+    padding: 8px;
+    font-size: 16px !important;
+  }
+  .builder-form label { font-size: 0.74rem; }
+  .builder-form .btn { min-height: 38px; padding: 8px 10px; font-size: 0.8rem; }
+  .builder-form .form-hint { font-size: 0.72rem; }
+  .builder-form .a4-fit-note { font-size: 0.72rem; }
+  .resume-preview { width: 100%; }
+}
+
+@media (max-width: 420px) {
+  .builder-layout { grid-template-columns: minmax(0, 48%) minmax(0, 1fr) !important; }
+  .builder-form { padding: 8px 8px 20px !important; }
+}
+
+/* Small phones: less padding, so nothing is cut. */
+@media (max-width: 400px) {
+  .container { padding-left: 12px; padding-right: 12px; }
+  .btn { padding: 10px 14px; }
+  .section-head h2 { font-size: 1.15rem; }
+  .bn-item { font-size: 0.6rem; }
+  .bn-item .bn-ico { font-size: 1.05rem; }
+  .app-topbar .brand { font-size: 0.95rem; gap: 6px; }
+  .app-topbar .brand-mark { width: 26px; height: 26px; }
+  .template-grid { gap: 8px !important; }
+}
+
+/* A phone held sideways: a slim bottom bar keeps the page visible. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .app-bottom-nav { height: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .bn-item { min-height: 44px; padding: 4px 2px; }
+  .bn-item.bn-center .bn-ico {
+    width: 34px;
+    height: 34px;
+    margin-top: -10px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+  body.has-sidebar { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .hero { padding: 16px 0 12px; }
+  .section { padding: 24px 0; }
+}
