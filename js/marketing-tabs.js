@@ -17,9 +17,17 @@
     return !!el.querySelector('h2, h3, strong');
   }
 
+  var NAME_BY_CLASS = { faq: 'Questions', 'company-grid': 'Companies', 'tpl-searchbar': 'Search', 'cta-band': 'Start' };
+
   function labelOf(el, i) {
     var h = el.querySelector('h2, h3, strong');
     var text = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if (!text) {
+      Object.keys(NAME_BY_CLASS).some(function (cls) {
+        if (el.classList.contains(cls)) { text = NAME_BY_CLASS[cls]; return true; }
+        return false;
+      });
+    }
     if (!text) text = 'Part ' + (i + 1);
     if (text.length > MAX_LABEL) {
       var cut = text.slice(0, MAX_LABEL);
@@ -47,15 +55,54 @@
         Array.prototype.forEach.call(el.children, function (card) {
           if (hasHeading(card)) out.push(card);
         });
-      } else if (el.matches('.feature-detailed, .faq, .cta-band, .about-grid, .steps, .company-grid, .tpl-searchbar')) {
+      } else if (el.matches('.faq, .company-grid, .tpl-searchbar')) {
+        out.push(el);
+      } else if (el.matches('.feature-detailed, .cta-band, .about-grid, .steps')) {
         if (hasHeading(el)) out.push(el);
       }
     });
     return out;
   }
 
+  /* Long company list: show 24 cards, then a Show more button. */
+  function limitCompanies() {
+    var grid = document.querySelector('.company-grid');
+    if (!grid) return;
+    var LIMIT = 24;
+    function cap() {
+      var cards = grid.querySelectorAll('.company-card');
+      if (cards.length <= LIMIT) return;
+      var more = document.getElementById('mkMoreCompanies');
+      var shown = Number(grid.getAttribute('data-mk-shown') || LIMIT);
+      Array.prototype.forEach.call(cards, function (c, i) {
+        if (i < shown) c.removeAttribute('data-mk-hidden');
+        else c.setAttribute('data-mk-hidden', '1');
+      });
+      if (more) more.remove();
+      if (shown < cards.length) {
+        more = document.createElement('button');
+        more.type = 'button';
+        more.id = 'mkMoreCompanies';
+        more.className = 'btn btn-secondary';
+        more.style.cssText = 'display:block;margin:18px auto 0;min-height:44px';
+        more.textContent = 'Show more companies (' + (cards.length - shown) + ' left)';
+        more.addEventListener('click', function () {
+          grid.setAttribute('data-mk-shown', String(shown + LIMIT));
+          cap();
+        });
+        grid.parentNode.insertBefore(more, grid.nextSibling);
+      }
+    }
+    grid.setAttribute('data-mk-shown', String(LIMIT));
+    cap();
+    var mo = new MutationObserver(function () { cap(); });
+    mo.observe(grid, { childList: true });
+    setTimeout(function () { mo.disconnect(); }, 8000);
+  }
+
   function build() {
     if (PAGES.indexOf(pageName()) === -1) return;
+    limitCompanies();
     if (document.querySelector('.mk-tabs')) return;
 
     var parts = findParts();
