@@ -91,26 +91,35 @@
           c.style.display = 'none';
         }
       });
-      if (more) more.remove();
-      if (shown < cards.length) {
+      if (!more) {
         more = document.createElement('button');
         more.type = 'button';
         more.id = 'mkMoreCompanies';
         more.className = 'btn btn-secondary';
         more.style.cssText = 'display:block;margin:18px auto 0;min-height:44px';
-        more.textContent = 'Show more companies (' + (cards.length - shown) + ' left)';
         more.addEventListener('click', function () {
-          grid.setAttribute('data-mk-shown', String(shown + LIMIT));
+          var now = Number(grid.getAttribute('data-mk-shown') || LIMIT);
+          grid.setAttribute('data-mk-shown', String(now + LIMIT));
           cap();
         });
-        grid.parentNode.insertBefore(more, grid.nextSibling);
+        // Last child of the section, so a grid re-render cannot remove it.
+        (grid.parentNode || document.body).appendChild(more);
+      }
+      if (shown < cards.length) {
+        more.textContent = 'Show more companies (' + (cards.length - shown) + ' left)';
+        more.style.display = 'block';
+      } else {
+        more.style.display = 'none';
       }
     }
     grid.setAttribute('data-mk-shown', String(LIMIT));
     cap();
     var mo = new MutationObserver(function () { cap(); });
     mo.observe(grid, { childList: true });
-    setTimeout(function () { mo.disconnect(); }, 8000);
+    // The list may render late on a slow phone.
+    setTimeout(cap, 1200);
+    setTimeout(cap, 3500);
+    setTimeout(function () { cap(); mo.disconnect(); }, 8000);
   }
 
   function build() {
