@@ -151,9 +151,129 @@ export async function writeSummary(input) {
     return askAI(messages, { temperature: 0.5, maxTokens: 260 });
 }
 
+/** Build the facts block used by the per-section writer. */
+function cvFactsText(facts) {
+    const f = facts || {};
+    const lines = [];
+    if (f.personal && f.personal.title) lines.push('Job title: ' + f.personal.title);
+    if (f.personal && f.personal.location) lines.push('Location: ' + f.personal.location);
+    (f.experience || []).slice(0, 3).forEach((job) => {
+        const head = [job.role, job.company].filter(Boolean).join(' at ');
+        if (!head) return;
+        const dates = job.dates ? ' (' + job.dates + ')' : '';
+        lines.push('Job: ' + head + dates);
+        if (job.bullets) lines.push('  Work: ' + String(job.bullets).replace(/\n/g, '; '));
+    });
+    if (f.skills) lines.push('Skills: ' + String(f.skills).slice(0, 400));
+    if (f.education) lines.push('Education: ' + f.education);
+    return lines.join('\n');
+}
+
+/** Read the JSON object out of a model answer, even if it added a code fence. */
+function readJsonObject(text) {
+    const raw = String(text || '').trim();
+    const start = raw.indexOf('{');
+    const end = raw.lastIndexOf('}');
+    if (start === -1 || end === -1 || end <= start) return null;
+    try {
+        const parsed = JSON.parse(raw.slice(start, end + 1));
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Write one CV section from what the user already typed.
+ * input: { title, type, content, hasContent, fields, items, facts, existing }
+ * Returns { content, items } — items keep the same keys as the form fields.
+ */
+export async function writeSection(input) {
+    const data = input || {};
+    const facts = cvFactsText(data.facts);
+    const fields = Array.isArray(data.fields) ? data.fields.filter(Boolean) : [];
+    const items = Array.isArray(data.items) ? data.items : [];
+
+    const hasSomething = Boolean(
+        facts.trim() ||
+            String(data.content || '').trim() ||
+            items.some((item) => Object.values(item || {}).some((value) => String(value || '').trim()))
+    );
+    if (!hasSomething) {
+        throw new AIError('Fill in your job title or one detail first, then try again.', 'EMPTY');
+    }
+
+    const sampleItem = JSON.stringify(
+        Object.fromEntries(fields.map((key) => [key, '']))
+    );
+    const count = Math.max(items.length, 1);
+    const shape = data.hasContent
+        ? '{"content":"the section text","items":[]}'
+        : '{"content":"","items":[' + Array(count).fill(sampleItem).join(',') + ']}';
+
+    const system =
+        'You write one section of a CV (resume). Answer in the same language as the ' +
+        'user text; if there is no user text, use plain English. ' +
+        'Reply with JSON only. No markdown, no code fence, no extra words. ' +
+        'Shape: ' + shape + '. ' +
+        'When there is a content box, write 1 to 3 short lines in "content" and leave ' +
+        '"items" empty. When there are items, fill one object per input item, in the ' +
+        'same order and with exactly these keys: ' + (fields.join(', ') || 'none') + '. ' +
+        'Use only the facts the user gives. Never invent employers, schools, dates, ' +
+        'numbers, awards or skills. Keep every value short and plain. No bullet symbols.';
+
+    const payload = {
+        section: data.title || data.type || 'Section',
+        user_details: facts || '(none yet)',
+        current_text: String(data.content || data.existing || '').slice(0, 1500),
+        items: items.map((item) => {
+            const clean = {};
+            fields.forEach((key) => {
+                clean[key] = String(item?.[key] || '');
+            });
+            return clean;
+        })
+    };
+
+    const answer = await askAI(
+        [
+            { role: 'system', content: system },
+            { role: 'user', content: JSON.stringify(payload) }
+        ],
+        { temperature: 0.5, maxTokens: fields.length ? 900 : 400 }
+    );
+
+    const parsed = readJsonObject(answer);
+    if (!parsed) {
+        throw new AIError('The AI sent a reply we could not read. Please try again.', 'FAILED');
+    }
+
+    const outItems = Array.isArray(parsed.items)
+        ? parsed.items
+              .filter((item) => item && typeof item === 'object')
+              .map((item) => {
+                  const clean = {};
+                  fields.forEach((key) => {
+                      if (typeof item[key] === 'string') clean[key] = item[key].trim();
+                  });
+                  return clean;
+              })
+        : [];
+
+    const content = typeof parsed.content === 'string' ? parsed.content.trim() : '';
+    const wroteItems = outItems.some((item) => Object.values(item).some(Boolean));
+    if (!content && !wroteItems) {
+        throw new AIError('The AI sent an empty answer. Please try again.', 'FAILED');
+    }
+    return { content, items: outItems };
+}
+
 export const AI_CHAT_SYSTEM =
     'You are the CVNova helper. You answer short questions about CVs, resumes, ' +
     'job applications and how to use CVNova (templates, editing, A4 PDF download, ' +
     'bKash payment). Keep every answer under 90 words, plain and friendly. ' +
     'Use short sentences. If the user writes in Bangla or Banglish, answer in Bangla. ' +
-    'Do not invent prices or features. If you are not sure, say so.';
+    'When the user asks what to write in a CV section, say in 2 or 3 short lines what ' +
+    'belongs there, then give one short example. When the user asks which style, ' +
+    'template or design looks good, suggest one clear choice and say why in a few ' +
+    'words. Do not invent prices or features. If you are not sure, say so.';
