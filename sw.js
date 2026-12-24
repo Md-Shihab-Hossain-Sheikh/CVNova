@@ -64,6 +64,10 @@ async function addSiteFiles(res, url) {
     if (!html.includes('js/ai-chat.js')) {
         html = html.replace('</body>', '<script type="module" src="js/ai-chat.js"></script></body>');
     }
+    // The letter preview always fits its column on phones.
+    if (!html.includes('js/letter-fit.js')) {
+        html = html.replace('</body>', '<script src="js/letter-fit.js" defer></script></body>');
+    }
     // The builder gets a cleaner sidebar and the help panel.
     if (/\/builder(\.html)?$/.test(url.pathname) && !html.includes('builder-guide.js')) {
         html = html.replace('</body>', '<link rel="stylesheet" href="css/builder-guide.css"><script src="js/builder-guide.js" defer></script></body>');
