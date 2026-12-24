@@ -442,7 +442,9 @@
     function applyAuthState(user) {
         // Signed-in users do not need the sign-in / register forms.
         if (user && (currentPage === 'login' || currentPage === 'register')) {
-            window.location.replace('dashboard');
+            import(AUTH_URL)
+                .then((mod) => window.location.replace(mod.nextPage()))
+                .catch(() => window.location.replace('dashboard'));
             return;
         }
         currentUser = user || null;
@@ -540,9 +542,10 @@
                     }
                     applyAuthState(user || null);
                     recordLoginOnce(user);
-                    // Google/Facebook লগইন সফল হলে যেকোনো পেজ থেকে ড্যাশবোর্ডে যান
-                    if (fromCallback && currentPage !== 'dashboard') {
-                        window.location.replace('dashboard');
+                    // Google/Facebook লগইন সফল হলে যে পেজে যেতে চেয়েছিল সেখানে যান
+                    if (fromCallback) {
+                        const target = mod.nextPage();
+                        if (currentPage !== target.split(/[?#]/)[0]) window.location.replace(target);
                     }
                 })
                 .catch(() => { /* offline: keep cached state */ });
