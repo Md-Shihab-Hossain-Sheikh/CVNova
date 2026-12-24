@@ -242,7 +242,9 @@
 <script>CVNova.init('register');</script>
 
 <script type="module">
-import { signUpUser, signInWithProvider, authErrorMessage, takeOAuthError, redirectIfSignedIn } from './js/auth.js';
+import { signUpUser, signInWithProvider, authErrorMessage, takeOAuthError, redirectIfSignedIn, nextPage, rememberNext } from './js/auth.js';
+
+try { rememberNext(new URLSearchParams(location.search).get('next') || ''); } catch (e) {}
 
 const form = document.getElementById('registerForm');
 const msg  = document.getElementById('registerMsg');
@@ -309,8 +311,8 @@ form.addEventListener('submit', async (e) => {
         }
         setLoading(false);
         if (data && data.session) {
-            setMsg('Account created! Opening your dashboard…', 'success');
-            window.location.href = 'dashboard';
+            setMsg('Account created! Opening your page…', 'success');
+            window.location.href = nextPage();
         } else {
             setMsg('Account created! Check your inbox and click the confirmation link, then sign in.', 'success');
             form.reset();
