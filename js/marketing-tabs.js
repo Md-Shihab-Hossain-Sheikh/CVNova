@@ -87,7 +87,7 @@
           c.style.display = '';
         } else {
           c.setAttribute('data-mk-hidden', '1');
-          // Inline too: the tab stylesheet is not there when a page has no tabs.
+          // Inline too: the hide style can arrive a moment later.
           c.style.display = 'none';
         }
       });
@@ -116,6 +116,13 @@
   function build() {
     if (PAGES.indexOf(pageName()) === -1) return;
     limitCompanies();
+    // The company list hides its extra cards even on a page with no tabs.
+    if (!document.getElementById('mkHiddenStyle') && document.querySelector('[data-mk-hidden="1"]')) {
+      var capStyle = document.createElement('style');
+      capStyle.id = 'mkHiddenStyle';
+      capStyle.textContent = '[data-mk-hidden="1"]{display:none !important}';
+      document.head.appendChild(capStyle);
+    }
     if (document.querySelector('.mk-tabs')) return;
 
     var parts = findParts();
