@@ -496,6 +496,8 @@
     .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .admin-access-box { padding: 12px; }
     .aab-row .btn { flex: 1 1 auto; min-width: 0; }
+    .aab-group { flex: 1 1 100%; }
+    .aab-split { margin-left: 0; padding-left: 0; border-left: 0; }
     .app-wrap.admin-wrap { padding: 16px 12px 34px; }
     .admin-panel-card { padding: 15px 14px 16px; }
     .ar-actions { width: 100%; }
@@ -818,6 +820,13 @@
 }
 .aab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .aab-row .btn { min-width: 96px; justify-content: center; }
+.aab-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
 #freeAccessUserId {
     flex: 1 1 260px;
     min-width: 200px;
@@ -863,7 +872,11 @@
     color: var(--text-soft);
 }
 .admin-free-items label { display: inline-flex; align-items: center; gap: 5px; }
-.aab-split { margin-left: 8px; }
+.aab-split {
+    margin-left: 4px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border);
+}
 [data-theme="dark"] .admin-access-box { background: rgba(15, 23, 42, 0.35); }
 [data-theme="dark"] .admin-target.ok { color: #6ee7b7; }
 [data-theme="dark"] .admin-target.bad { color: #fca5a5; }
