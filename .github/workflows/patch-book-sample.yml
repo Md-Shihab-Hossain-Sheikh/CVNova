@@ -1,0 +1,38 @@
+name: patch-book-sample
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-book-sample.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch files
+        run: |
+          python3 - <<'PY'
+          p = 'js/sample-data.js'
+          s = open(p, encoding='utf-8').read()
+          if 'bookSampleFor' not in s:
+              s = s.replace("// js/sample-data.js\n", "// js/sample-data.js\nimport { bookSampleFor } from './templates-book.js';\nimport { DEFAULT_LABELS } from './renderers.js';\n", 1)
+              marker = "  const cat = template && template.category;"
+              ins = "  // 1,000 book-format CVs carry their own sample text (book order).\n  if (template && template.kind === 'book') {\n    const s = bookSampleFor(template);\n    s.labels = { ...DEFAULT_LABELS, ...(s.labels || {}) };\n    return s;\n  }\n"
+              s = s.replace(marker, ins + marker, 1)
+              open(p, 'w', encoding='utf-8').write(s)
+              print('sample-data patched')
+          else:
+              print('sample-data already patched')
+          t = 'js/templates-data.js'
+          d = open(t, encoding='utf-8').read()
+          d = d.replace("mk('freshman','Freshman',['student'][0],", "mk('freshman','Freshman','student',")
+          open(t, 'w', encoding='utf-8').write(d)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/sample-data.js js/templates-data.js
+          git commit -m 'Route book-format templates to their own sample text' || exit 0
+          git push
