@@ -301,8 +301,27 @@ function flash(text, bad) {
     flash.timer = setTimeout(() => box.classList.remove('show'), 3200);
 }
 
+/** All the text already typed in the letter form. */
+function letterFacts() {
+    const parts = [];
+    document.querySelectorAll('#letterForm [data-lf]').forEach((input) => {
+        const text = String(input.value || '').trim();
+        if (!text) return;
+        const label = input.closest('label');
+        let name = '';
+        if (label) {
+            label.childNodes.forEach((node) => {
+                if (node.nodeType === 3) name += node.nodeValue;
+            });
+        }
+        parts.push((name.replace(/\s+/g, ' ').trim() || input.dataset.lf) + ': ' + text.slice(0, 220));
+    });
+    return parts.join('\n').slice(0, 1400);
+}
+
 /** Facts from the whole CV, used to write one field well. */
 function fieldFacts() {
+    if (document.getElementById('letterForm')) return letterFacts();
     const value = (selector) => {
         const node = document.querySelector(selector);
         return node && typeof node.value === 'string' ? node.value.trim() : '';
@@ -355,6 +374,7 @@ async function writeField(input, btn) {
     const name = fieldName(input);
     const current = String(input.value || '').trim();
     const longText = input.tagName === 'TEXTAREA';
+    const inLetter = Boolean(input.closest('#letterForm'));
     btn.dataset.busy = '1';
     btn.textContent = '…';
     try {
@@ -363,7 +383,10 @@ async function writeField(input, btn) {
                 {
                     role: 'system',
                     content:
-                        'You fill one field of a CV (resume). Reply with the field text only. ' +
+                        (inLetter
+                            ? 'You fill one field of a formal business letter (appointment letter or job application letter). '
+                            : 'You fill one field of a CV (resume). ') +
+                        'Reply with the field text only. ' +
                         'No label, no quotes, no explanation, no bullet symbols. Keep it short and plain. ' +
                         'Use the same language as the current text. If the field is empty, use the language of the CV details, else plain English. ' +
                         'If the field already has text, fix spelling and make the wording neat and professional, but keep every true fact. ' +
@@ -402,6 +425,7 @@ async function writeField(input, btn) {
 function mountFieldAI() {
     const form = document.querySelector('.builder-form');
     if (!form) return;
+    const letterForm = form.id === 'letterForm';
     const skip = ['email', 'tel', 'url', 'file', 'checkbox', 'radio', 'hidden', 'number', 'date', 'color', 'range'];
     form.querySelectorAll('label').forEach((label) => {
         if (label.dataset.aiMounted) return;
@@ -411,6 +435,7 @@ function mountFieldAI() {
         const type = String(input.getAttribute('type') || 'text').toLowerCase();
         if (skip.includes(type)) return;
         if (input.id === 'resumeName') return;
+        if (letterForm && !input.dataset.lf) return;
         label.dataset.aiMounted = '1';
         label.classList.add('has-ai');
         input.classList.add('has-ai-pad');
@@ -425,6 +450,22 @@ function mountFieldAI() {
         });
         label.appendChild(btn);
     });
+}
+
+/** Keep the ✨ button on every field, also on fields added later. */
+function watchFieldAI() {
+    const form = document.querySelector('.builder-form');
+    if (!form) return;
+    mountFieldAI();
+    let queued = false;
+    new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+            queued = false;
+            mountFieldAI();
+        });
+    }).observe(form, { childList: true, subtree: true });
 }
 
 function watchBuilder() {
@@ -575,6 +616,7 @@ function start() {
     };
 
     watchBuilder();
+    watchFieldAI();
     mountStepAI();
     mountDesignAI();
 }
