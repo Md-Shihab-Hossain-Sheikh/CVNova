@@ -230,7 +230,7 @@ const BASE_TEMPLATES = [
   mk('campus-ace','Campus Ace','student',['student','academic','scholarship'],'Fresh right accent for high achievers.',87,'minimal-teal'),
   mk('coed','Co-Ed','student',['student','entry-level','clean'],'Plain and safe for first applications.',85,'ats-pure'),
   mk('college-pro','College Pro','student',['student','internship','campus'],'Sidebar layout for internship seekers.',86,'sidebar-left'),
-  mk('freshman','Freshman',['student'][0],['student','entry-level','first-job'],'Timeline that puts education first.',86,'timeline'),
+  mk('freshman','Freshman','student',['student','entry-level','first-job'],'Timeline that puts education first.',86,'timeline'),
   mk('grad-launch','Grad Launch','student',['student','graduate','entry-level'],'Right accent built for new graduates.',87,'minimal-teal'),
   mk('headstart','Headstart','student',['student','entry-level','tech'],'Plain ATS layout for tech starters.',86,'ats-pure'),
   mk('junior-pro','Junior Pro','student',['student','corporate','entry-level'],'Banner header for junior corporate roles.',85,'banner-bd'),

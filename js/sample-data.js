@@ -1,4 +1,6 @@
 // js/sample-data.js
+import { bookSampleFor } from './templates-book.js';
+import { DEFAULT_LABELS } from './renderers.js';
 // CVNova — sample CV data per category (shown in template previews and loaded
 // into the builder so users edit real content instead of empty placeholders).
 
@@ -508,6 +510,12 @@ export const SAMPLE_STATES_BN = {
  *  BD-person templates get their own Bangladeshi name, target company,
  *  role and city, kept in serial order (summary → experience → education → skills). */
 export function sampleStateFor(template) {
+  // 1,000 book-format CVs carry their own sample text (book order).
+  if (template && template.kind === 'book') {
+    const s = bookSampleFor(template);
+    s.labels = { ...DEFAULT_LABELS, ...(s.labels || {}) };
+    return s;
+  }
   const cat = template && template.category;
   const isBn = !!template && template.lang === 'bn';
   const table = isBn ? SAMPLE_STATES_BN : SAMPLE_STATES;
