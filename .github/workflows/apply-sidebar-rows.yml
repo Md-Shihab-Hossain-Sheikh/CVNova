@@ -7,6 +7,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: apply-sidebar-rows
+  cancel-in-progress: false
+
 jobs:
   apply:
     runs-on: ubuntu-latest
@@ -14,19 +18,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Apply the patch
-        run: |
-          if git apply --check sidebar-rows.patch 2>/dev/null; then
-            git apply sidebar-rows.patch
-            echo "APPLIED=1" >> $GITHUB_ENV
-          else
-            echo "Patch is already applied or not needed."
-          fi
-      - name: Commit and push
-        if: env.APPLIED == '1'
+      - name: Apply the patch parts
         run: |
           git config user.name "CVNova Bot"
           git config user.email "bot@users.noreply.github.com"
+          applied=0
+          for f in sidebar-parts/*.patch; do
+            if git apply --check "$f" 2>/dev/null; then
+              git apply "$f"
+              applied=1
+              echo "applied $f"
+            else
+              echo "skipped $f"
+            fi
+          done
+          echo "APPLIED=$applied" >> $GITHUB_ENV
+      - name: Commit and push
+        if: env.APPLIED == '1'
+        run: |
           git add -A
           git commit -m "Tidy the builder sidebar: numbered rows, one open at a time [skip ci]"
           git push
