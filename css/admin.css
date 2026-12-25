@@ -494,6 +494,8 @@
 }
 @media (max-width: 560px) {
     .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-access-box { padding: 12px; }
+    .aab-row .btn { flex: 1 1 auto; min-width: 0; }
     .app-wrap.admin-wrap { padding: 16px 12px 34px; }
     .admin-panel-card { padding: 15px 14px 16px; }
     .ar-actions { width: 100%; }
@@ -796,6 +798,79 @@
     .tc-bar-wrap { height: 104px; }
     .tc-col { min-width: 6px; }
 }
+
+/* ---------- Users: give or change access box ---------- */
+.admin-access-box {
+    display: grid;
+    gap: 10px;
+    margin: 10px 0 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-soft);
+}
+.aab-head h3 { margin: 0; font-size: 0.92rem; color: var(--text-main); }
+.aab-head p {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+.aab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.aab-row .btn { min-width: 96px; justify-content: center; }
+#freeAccessUserId {
+    flex: 1 1 260px;
+    min-width: 200px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-strong, var(--border));
+    background: var(--surface);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.84rem;
+}
+#freeAccessUserId:focus {
+    outline: none;
+    border-color: var(--primary-200, #a5b4fc);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+.admin-target {
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.admin-target[hidden] { display: none; }
+.admin-target.ok {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.13);
+    color: #047857;
+}
+.admin-target.bad {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+}
+.admin-free-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.84rem;
+    color: var(--text-soft);
+}
+.admin-free-items label { display: inline-flex; align-items: center; gap: 5px; }
+.aab-split { margin-left: 8px; }
+[data-theme="dark"] .admin-access-box { background: rgba(15, 23, 42, 0.35); }
+[data-theme="dark"] .admin-target.ok { color: #6ee7b7; }
+[data-theme="dark"] .admin-target.bad { color: #fca5a5; }
+
+/* The floating language pill is for public pages. On the admin panel it covers
+   row buttons, so keep the panel clean. */
+.page-admin .lang-switch { display: none !important; }
 
 /* Premium packages (admin) */
 .premium-pkg-row {

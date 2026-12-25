@@ -64,6 +64,20 @@
     </section>
 
     <div id="adminContent" hidden>
+        <details class="admin-setup-note" id="supabaseRunNote">
+            <summary>🗄️ Supabase: what to run</summary>
+            <div class="asn-body">
+                <p>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>. Paste one file, click <strong>Run</strong>, then repeat for the next file. Every file is safe to run again.</p>
+                <ol>
+                    <li><code>supabase/setup.sql</code> — the full database: users, access, letters, CV gallery, traffic and premium.</li>
+                    <li><code>supabase/photo-vault.sql</code> — private <code>cv-photos</code> bucket and its access rules (Photo vault tab).</li>
+                    <li><code>supabase/log-cleanup.sql</code> — delete one activity log, or clear all logs.</li>
+                </ol>
+                <p>Click <strong>↻ Refresh</strong> after each file. A tab that still says “not set up” means its file has not run yet.</p>
+                <a class="asn-link" href="https://github.com/Md-Shihab-Hossain-Sheikh/CVNova/blob/main/supabase/RUN-ORDER.md" target="_blank" rel="noopener">Full run order: supabase/RUN-ORDER.md →</a>
+            </div>
+        </details>
+
         <details class="admin-setup-note" id="resetSetupNote">
             <summary>🔑 Setup note: password reset (Supabase Redirect URLs)</summary>
             <div class="asn-body">
@@ -183,34 +197,43 @@
                 <h2>Users</h2>
                 <input type="search" id="userSearch" placeholder="Search by name or email" aria-label="Search users" autocomplete="off" />
             </div>
-            <div class="admin-free-control" style="margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <input type="text" id="freeAccessUserId" placeholder="Enter user ID (UUID) or email" aria-label="User ID or email" autocomplete="off" style="flex:1;min-width:220px;" />
-                <button type="button" class="btn btn-primary btn-sm" id="freeAccessGrantBtn">Grant selected free</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRevokeBtn">Revoke all free</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessActivateBtn">Set active</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRestrictBtn">Restrict</button>
-                <button type="button" class="btn btn-secondary btn-sm admin-block-btn" id="freeAccessBlockBtn">Block 24h</button>
+            <div class="admin-access-box">
+                <div class="aab-head">
+                    <h3>Give or change access</h3>
+                    <p>Type a user ID or email from the list below. Every button in this box acts on that one user.</p>
+                </div>
+                <div class="aab-row">
+                    <input type="text" id="freeAccessUserId" placeholder="User ID (UUID) or email" aria-label="User ID or email" autocomplete="off" />
+                    <span class="admin-target" id="freeAccessTarget" hidden></span>
+                </div>
+                <div class="aab-row">
+                    <button type="button" class="btn btn-primary btn-sm" id="freeAccessGrantBtn">Grant ticked items</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRevokeBtn">Remove all free</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="freeAccessActivateBtn">Unblock / activate</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="freeAccessRestrictBtn">Restrict</button>
+                    <button type="button" class="btn btn-secondary btn-sm admin-block-btn" id="freeAccessBlockBtn">Block 24h</button>
+                </div>
+                <div class="admin-free-items" id="freeAccessItems">
+                    <strong>Free items:</strong>
+                    <label><input type="checkbox" data-free-item="cv" checked /> CV (clean PDF)</label>
+                    <label><input type="checkbox" data-free-item="templates" checked /> Paid templates</label>
+                    <label><input type="checkbox" data-free-item="appointment" checked /> Appointment letter</label>
+                    <label><input type="checkbox" data-free-item="application" checked /> Application letter</label>
+                </div>
+                <div class="aab-row" id="userExtras">
+                    <strong>Free CV downloads:</strong>
+                    <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="1">1 CV</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="2">2 CV</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="3">3 CV</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="-1">All CV</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-cv-credits="0">Off</button>
+                    <strong class="aab-split">Premium:</strong>
+                    <button type="button" class="btn btn-primary btn-sm" data-grant-premium="7d">7 days</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-grant-premium="30d">30 days</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-grant-premium="12m">12 months</button>
+                </div>
             </div>
-            <div class="admin-free-items" id="freeAccessItems" style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px;font-size:0.86rem;">
-                <strong>Free items:</strong>
-                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="cv" checked /> CV (clean PDF)</label>
-                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="templates" checked /> Paid templates</label>
-                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="appointment" checked /> Appointment letter</label>
-                <label style="display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" data-free-item="application" checked /> Application letter</label>
-            </div>
-            <div class="admin-free-control" id="userExtras" style="margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <strong>Free CV downloads:</strong>
-                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="1">1 CV</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="2">2 CV</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="3">3 CV</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-cv-credits="-1">All CV</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-cv-credits="0">Off</button>
-                <strong style="margin-left:8px;">Premium:</strong>
-                <button type="button" class="btn btn-primary btn-sm" data-grant-premium="7d">7 days</button>
-                <button type="button" class="btn btn-primary btn-sm" data-grant-premium="30d">30 days</button>
-                <button type="button" class="btn btn-primary btn-sm" data-grant-premium="12m">12 months</button>
-            </div>
-            <p class="admin-help">The buttons above use the user in the <strong>Enter user ID or email</strong> box. <strong>1 CV / 2 CV / 3 CV</strong> gives that many free clean CV downloads; <strong>All CV</strong> makes every CV free; <strong>Off</strong> removes the credits. <strong>Premium</strong> gives every CV and letter free for 7 days, 30 days or 12 months. <strong>Block</strong> stops resume editing and downloads. You can set an unblock time — the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock</strong> returns the user to normal. Enter a user ID above and tick the items to give free — no bKash payment and no approval for that user. The admin account always uses every CV and letter free.</p>
+            <p class="admin-help"><strong>Grant ticked items</strong> gives only the ticked free items — no bKash payment and no approval. <strong>1 CV / 2 CV / 3 CV</strong> gives that many free clean CV downloads; <strong>All CV</strong> makes every CV free; <strong>Off</strong> removes them. <strong>Premium</strong> gives every CV and letter free for 7, 30 or 12 months. <strong>Block 24h</strong> stops resume editing and downloads for one day. Use <strong>Block…</strong> on a user row to pick a different time; the block lifts by itself at that time. <strong>Restrict</strong> stops downloads but keeps the editor. <strong>Unblock / activate</strong> returns the user to normal. The admin account always uses every CV and letter free.</p>
             <div class="admin-list" id="userList" aria-live="polite"></div>
         </section>
 

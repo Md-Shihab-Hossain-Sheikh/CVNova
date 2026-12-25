@@ -322,7 +322,7 @@ function activityText(a) {
 
 function userMeta(u) {
   const bits = [];
-  if (u.full_name && u.email) bits.push(u.email);
+  if (u.email) bits.push(u.email);
   if (u.joined_at) bits.push('Joined ' + formatDateTime(u.joined_at));
   if (u.last_sign_in_at) bits.push('Last sign in ' + timeAgo(u.last_sign_in_at));
   if (userStatus(u) === 'blocked') {
@@ -368,7 +368,7 @@ function userActions(u) {
     buttons.push(`<button type="button" class="btn btn-secondary btn-sm" data-user-act="restricted" data-id="${id}">Restrict</button>`);
   }
   buttons.push(`<button type="button" class="btn btn-secondary btn-sm admin-block-btn" data-user-act="block" data-id="${id}">${st === 'blocked' ? 'Change time' : 'Block…'}</button>`);
-  buttons.push(`<button type="button" class="btn btn-ghost btn-sm" data-user-act="pick" data-id="${id}">Use ID ↑</button>`);
+  buttons.push(`<button type="button" class="btn btn-ghost btn-sm" data-user-act="pick" data-id="${id}" title="Put this user in the Give or change access box">Select ↑</button>`);
   return buttons.join('');
 }
 
@@ -433,9 +433,10 @@ $('userList').addEventListener('click', async (e) => {
     const input = $('freeAccessUserId');
     if (input) {
       input.value = id;
+      input.dispatchEvent(new Event('input'));
       input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       input.focus({ preventScroll: true });
-      toast('User ID added above. Tick the free items or click an action.');
+      toast('This user is selected above. Tick the free items or click an action.');
     }
     return;
   }
@@ -1933,11 +1934,52 @@ function wireFreeAccessControl() {
   const input = $('freeAccessUserId');
   if (!input) return;
   const resolveId = resolveUserId;
-  const run = async (fn, okMsg) => {
+  const box = document.querySelector('.admin-access-box');
+  const targetEl = $('freeAccessTarget');
+
+  const targetUser = (id) => users.find((u) => u.user_id === id) || null;
+  const targetLabel = (id) => {
+    const u = targetUser(id);
+    if (!u) return id;
+    return [u.full_name, u.email].filter(Boolean).join(' · ') || id;
+  };
+  const showTarget = () => {
+    if (!targetEl) return;
+    const raw = input.value.trim();
+    if (!raw) { targetEl.hidden = true; targetEl.textContent = ''; return; }
+    targetEl.hidden = false;
+    const resolved = resolveId(raw);
+    if (resolved.error) {
+      targetEl.className = 'admin-target bad';
+      targetEl.textContent = resolved.error;
+      return;
+    }
+    const u = targetUser(resolved.id);
+    const st = u ? userStatus(u) : 'active';
+    targetEl.className = 'admin-target ok';
+    targetEl.textContent = 'Target: ' + targetLabel(resolved.id) +
+      (st !== 'active' ? ' — now ' + st : '');
+  };
+  input.addEventListener('input', showTarget);
+  input.addEventListener('change', showTarget);
+  showTarget();
+
+  const run = async (fn, okMsg, ask) => {
     const resolved = resolveId(input.value);
-    if (resolved.error) { toast(resolved.error, 'error'); return; }
-    try { await fn(resolved.id); toast(okMsg); await loadAll({ silent: true }); }
-    catch (err) { toast(adminError(err), 'error'); }
+    if (resolved.error) { toast(resolved.error, 'error'); input.focus(); return; }
+    if (ask && !window.confirm(ask.replace('{user}', targetLabel(resolved.id)))) return;
+    const btns = box ? Array.from(box.querySelectorAll('button')) : [];
+    btns.forEach((b) => { b.disabled = true; });
+    try {
+      await fn(resolved.id);
+      toast(okMsg);
+      await loadAll({ silent: true });
+      showTarget();
+    } catch (err) {
+      toast(adminError(err), 'error');
+    } finally {
+      btns.forEach((b) => { if (b.isConnected) b.disabled = false; });
+    }
   };
   const selectedItems = () => {
     const out = {};
@@ -1955,13 +1997,28 @@ function wireFreeAccessControl() {
     return adminSetFreeItems(id, items);
   }, 'Free items saved for this user.'));
   const revokeBtn = $('freeAccessRevokeBtn');
-  if (revokeBtn) revokeBtn.addEventListener('click', () => run((id) => adminGrantFreeAccess(id, false), 'Free access revoked.'));
+  if (revokeBtn) revokeBtn.addEventListener('click', () => run(
+    (id) => adminGrantFreeAccess(id, false),
+    'Free access removed.',
+    'Remove all free access from {user}?'
+  ));
   const activeBtn = $('freeAccessActivateBtn');
-  if (activeBtn) activeBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'active', null, null), 'User set to active.'));
+  if (activeBtn) activeBtn.addEventListener('click', () => run(
+    (id) => adminSetStatus(id, 'active', null, null),
+    'User is active again.'
+  ));
   const restrictBtn = $('freeAccessRestrictBtn');
-  if (restrictBtn) restrictBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'restricted', null, 'Restricted by admin'), 'User restricted.'));
+  if (restrictBtn) restrictBtn.addEventListener('click', () => run(
+    (id) => adminSetStatus(id, 'restricted', null, 'Restricted by admin'),
+    'User restricted. Downloads are off, the editor stays.',
+    'Restrict {user}? Downloads stop, the CV editor stays open.'
+  ));
   const blockBtn = $('freeAccessBlockBtn');
-  if (blockBtn) blockBtn.addEventListener('click', () => run((id) => adminSetStatus(id, 'blocked', new Date(Date.now() + 86400000).toISOString(), 'Blocked by admin'), 'User blocked for 24 hours.'));
+  if (blockBtn) blockBtn.addEventListener('click', () => run(
+    (id) => adminSetStatus(id, 'blocked', new Date(Date.now() + 86400000).toISOString(), 'Blocked by admin'),
+    'User blocked for 24 hours.',
+    'Block {user} for 24 hours?'
+  ));
 
   // Free CV download offers (1 / 2 / 3 / all) and direct premium grants
   const extras = $('userExtras');
