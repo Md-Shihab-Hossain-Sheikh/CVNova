@@ -20,19 +20,19 @@ jobs:
           ref: main
       - name: Download and unpack the files
         run: |
-          curl -sSL --fail -o /tmp/cv.tar.gz "https://filebin.net/cvnova2512/cv.tar.gz"
+          curl -sSL --fail -o /tmp/cv.tar.gz "https://filebin.net/cvnova2512b/cv.tar.gz"
           file /tmp/cv.tar.gz
           mkdir -p /tmp/cv
           tar xzf /tmp/cv.tar.gz -C /tmp/cv
           cp -r /tmp/cv/. .
+          grep -c "letterFacts" js/ai-chat.js
           grep -c "cv-photos" js/photo-vault.js
           grep -c "cvnova-v25" sw.js
-          grep -c "field-ai-btn" js/ai-chat.js
       - name: Commit and push
         run: |
           git config user.name "CVNova Bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "nothing to do"; exit 0; fi
-          git commit -m "Add private photo vault, log cleanup and AI buttons in every field [skip ci]"
+          git commit -m "Add the AI helper inside letter fields [skip ci]"
           git push
