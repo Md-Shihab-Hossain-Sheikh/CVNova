@@ -1,0 +1,169 @@
+diff --git a/css/builder.css b/css/builder.css
+index b463482..bdab6dc 100644
+--- a/css/builder.css
++++ b/css/builder.css
+@@ -1465,3 +1465,164 @@
+ .a4n-help:focus ~ .a4n-tip { opacity: 1; visibility: visible; }
+ [data-theme="dark"] .a4n-tip { background: #e2e8f0; color: #0f172a; }
+ [data-theme="dark"] .a4n-tip strong { color: #0f172a; }
++
++/* ============================================================
++   17. TIDY SIDEBAR: NUMBERED ROWS, ONE OPEN AT A TIME
++   Steps 1-4 and the CV sections show only their number and name.
++   A tap opens one row; the other rows close.
++   (html body keeps these rules above the injected builder-guide.css.)
++   ============================================================ */
++html body .builder-form details.form-step {
++  margin-bottom: 10px;
++  border: 1px solid var(--border);
++  border-radius: 14px;
++  background: var(--surface);
++  overflow: hidden;
++}
++html body .builder-form details.form-step[open] {
++  border-color: var(--primary-200, #c7d2fe);
++  box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
++}
++html body .builder-form details.form-step > summary {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  min-height: 54px;
++  padding: 12px 14px;
++  margin: 0;
++  font-size: .92rem;
++  font-weight: 700;
++  color: var(--text-main);
++  cursor: pointer;
++  list-style: none;
++  user-select: none;
++  -webkit-tap-highlight-color: transparent;
++  background: var(--surface);
++}
++html body .builder-form details.form-step > summary:hover { background: var(--bg-soft); }
++html body .builder-form details.form-step[open] > summary {
++  border-bottom: 1px solid var(--border);
++  background: var(--bg-soft);
++}
++html body .builder-form details.form-step > summary::-webkit-details-marker { display: none; }
++html body .builder-form details.form-step > summary::after {
++  content: '';
++  flex: 0 0 auto;
++  width: 8px;
++  height: 8px;
++  margin-left: auto;
++  border-right: 2px solid var(--text-muted);
++  border-bottom: 2px solid var(--text-muted);
++  transform: rotate(45deg);
++  transition: transform .2s ease;
++}
++html body .builder-form details.form-step[open] > summary::after { transform: rotate(-135deg); }
++html body .builder-form .step-num {
++  width: 28px;
++  height: 28px;
++  flex: 0 0 28px;
++  border-radius: 9px;
++  background: var(--primary-50, #eef2ff);
++  color: var(--primary-700, #4338ca);
++  font-size: .82rem;
++  font-weight: 800;
++  display: grid;
++  place-items: center;
++}
++html body .builder-form details.form-step[open] .step-num {
++  background: var(--primary, #6366f1);
++  color: #fff;
++}
++html body .builder-form details.form-step.done .step-num {
++  background: #dcfce7;
++  color: #15803d;
++  font-size: 0;
++}
++html body .builder-form details.form-step.done .step-num::after { content: '✓'; font-size: .9rem; }
++
++/* ---------- CV section rows ---------- */
++.builder-form .sec-card {
++  padding: 0;
++  border-radius: 12px;
++  overflow: hidden;
++  background: var(--surface);
++}
++.builder-form .sec-card.open {
++  border-color: var(--primary-200, #c7d2fe);
++  box-shadow: 0 8px 20px rgba(15, 23, 42, .07);
++}
++.builder-form .sec-card.is-hidden { border-style: dashed; }
++.builder-form .sec-toggle {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  width: 100%;
++  min-height: 50px;
++  padding: 10px 12px;
++  border: 0;
++  background: transparent;
++  font: inherit;
++  font-size: .86rem;
++  font-weight: 700;
++  color: var(--text-main);
++  text-align: left;
++  cursor: pointer;
++  -webkit-tap-highlight-color: transparent;
++}
++.builder-form .sec-toggle:hover { background: var(--bg-soft); }
++.builder-form .sec-num {
++  flex: 0 0 24px;
++  width: 24px;
++  height: 24px;
++  border-radius: 8px;
++  display: grid;
++  place-items: center;
++  background: var(--bg-muted);
++  color: var(--text-soft);
++  font-size: .72rem;
++  font-weight: 800;
++}
++.builder-form .sec-card.open .sec-num {
++  background: var(--primary, #6366f1);
++  color: #fff;
++}
++.builder-form .sec-name {
++  flex: 1 1 auto;
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++.builder-form .sec-flag {
++  flex: 0 0 auto;
++  padding: 2px 7px;
++  border-radius: 999px;
++  border: 1px solid #fecaca;
++  background: #fef2f2;
++  color: #b91c1c;
++  font-size: .62rem;
++  font-weight: 800;
++  letter-spacing: .3px;
++  text-transform: uppercase;
++}
++.builder-form .sec-caret {
++  flex: 0 0 auto;
++  width: 8px;
++  height: 8px;
++  border-right: 2px solid var(--text-muted);
++  border-bottom: 2px solid var(--text-muted);
++  transform: rotate(45deg);
++  transition: transform .2s ease;
++}
++.builder-form .sec-card.open .sec-caret { transform: rotate(-135deg); }
++.builder-form .sec-panel { display: none; padding: 10px 12px 12px; border-top: 1px solid var(--border); }
++.builder-form .sec-card.open > .sec-panel { display: block; }
++.builder-form .sec-panel .sec-head { margin-bottom: 8px; }
++.builder-form .sec-panel .sec-title {
++  flex: 1 1 130px;
++  border: 1px solid var(--border-strong);
++  background: var(--bg-soft);
++  padding: 7px 9px;
++}
++[data-theme="dark"] .builder-form .sec-flag { background: rgba(248, 113, 113, .16); border-color: rgba(248, 113, 113, .4); color: #fca5a5; }
++[data-theme="dark"] .builder-form .sec-card.open .sec-num { background: var(--primary, #6366f1); color: #fff; }
