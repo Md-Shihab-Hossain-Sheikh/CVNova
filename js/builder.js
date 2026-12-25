@@ -18,6 +18,7 @@ import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
 import { quote, taka, SERVICE_CHARGE } from './pricing.js';
 import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
+import { archivePhoto } from './photo-vault.js';
 
 /* ============================================================
    0. PARAMS + BOOT
@@ -560,6 +561,8 @@ if (photoInput) {
     if (!file) return;
     if (!file.type.startsWith('image/')) { alert('Please choose an image file.'); return; }
     if (file.size > 8 * 1024 * 1024) { alert('Image too large (max 8 MB).'); return; }
+    // Keep the real-size original in the private admin photo vault.
+    archivePhoto(file);
     try {
       const dataUrl = await compressImage(file, 720, 0.86);
       state.personal.photo = dataUrl;

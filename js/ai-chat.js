@@ -42,6 +42,21 @@ const CSS = `
 .ai-step-row{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ai-step-row .form-hint{flex:1;min-width:140px;margin:0;font-size:0.78rem}
 .ai-dp-btn{margin-left:4px}
+/* AI button inside every CV field. */
+.builder-form label.has-ai{position:relative}
+.field-ai-btn{position:absolute;right:7px;bottom:8px;z-index:3;min-width:26px;height:24px;padding:0 6px;
+  border:1px solid #d9dff0;border-radius:8px;background:#fff;color:#4f46e5;
+  font:700 0.8rem/1 Inter,system-ui,sans-serif;cursor:pointer;display:inline-grid;place-items:center}
+.field-ai-btn:hover{background:#eef2ff;border-color:#c7d2fe}
+.field-ai-btn[data-busy]{opacity:.6;cursor:default}
+.builder-form input.has-ai-pad{padding-right:42px}
+.builder-form textarea.has-ai-pad{padding-right:42px;padding-bottom:32px}
+.ai-field-msg{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);
+  z-index:10001;max-width:calc(100vw - 28px);padding:9px 14px;border-radius:12px;background:#0f172a;color:#fff;
+  font:600 0.85rem Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.ai-field-msg.show{opacity:1;transform:translate(-50%,0)}
+.ai-field-msg.bad{background:#b91c1c}
+@media print{.field-ai-btn,.ai-field-msg{display:none}}
 `;
 
 /** Read what the user already typed in the builder, from the page itself. */
@@ -268,10 +283,155 @@ function mountDesignAI() {
     head.insertBefore(btn, head.querySelector('div'));
 }
 
+/* ---------------- AI button inside every CV field ---------------- */
+
+/** Small message that shows for a moment at the bottom of the screen. */
+function flash(text, bad) {
+    let box = document.getElementById('aiFieldMsg');
+    if (!box) {
+        box = el('div', 'ai-field-msg');
+        box.id = 'aiFieldMsg';
+        box.setAttribute('role', 'status');
+        document.body.appendChild(box);
+    }
+    box.textContent = text;
+    box.classList.toggle('bad', Boolean(bad));
+    box.classList.add('show');
+    clearTimeout(flash.timer);
+    flash.timer = setTimeout(() => box.classList.remove('show'), 3200);
+}
+
+/** Facts from the whole CV, used to write one field well. */
+function fieldFacts() {
+    const value = (selector) => {
+        const node = document.querySelector(selector);
+        return node && typeof node.value === 'string' ? node.value.trim() : '';
+    };
+    const parts = [];
+    const title = value('#p_title');
+    if (title) parts.push('Job title: ' + title);
+    const place = value('#p_location');
+    if (place) parts.push('Location: ' + place);
+    document.querySelectorAll('.sec-card').forEach((card) => {
+        const kind = card.dataset.type || 'section';
+        const contentEl = card.querySelector('[data-content]');
+        if (contentEl && contentEl.value.trim()) {
+            parts.push(kind + ': ' + contentEl.value.trim().slice(0, 220));
+        }
+        card.querySelectorAll('.sec-item').forEach((row) => {
+            const bits = [];
+            row.querySelectorAll('[data-field]').forEach((input) => {
+                if (input.value && input.value.trim()) {
+                    bits.push(input.dataset.field + ': ' + input.value.trim().slice(0, 90));
+                }
+            });
+            if (bits.length) parts.push(kind + ' - ' + bits.join('; '));
+        });
+    });
+    return parts.join('\n').slice(0, 1400);
+}
+
+/** The label text of a field, e.g. "Job Title". */
+function fieldName(input) {
+    const label = input.closest('label');
+    if (label) {
+        let text = '';
+        label.childNodes.forEach((node) => {
+            if (node.nodeType === 3) text += node.nodeValue;
+        });
+        text = text.replace(/\s+/g, ' ').trim();
+        if (text) return text.slice(0, 60);
+        const clone = label.cloneNode(true);
+        clone.querySelectorAll('input, textarea, select, button').forEach((node) => node.remove());
+        text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+        if (text) return text.slice(0, 60);
+    }
+    return input.placeholder || input.getAttribute('aria-label') || 'Field';
+}
+
+/** Write one field with AI, or tidy the text the user already typed. */
+async function writeField(input, btn) {
+    if (btn.dataset.busy) return;
+    const name = fieldName(input);
+    const current = String(input.value || '').trim();
+    const longText = input.tagName === 'TEXTAREA';
+    btn.dataset.busy = '1';
+    btn.textContent = '…';
+    try {
+        const answer = await askAI(
+            [
+                {
+                    role: 'system',
+                    content:
+                        'You fill one field of a CV (resume). Reply with the field text only. ' +
+                        'No label, no quotes, no explanation, no bullet symbols. Keep it short and plain. ' +
+                        'Use the same language as the current text. If the field is empty, use the language of the CV details, else plain English. ' +
+                        'If the field already has text, fix spelling and make the wording neat and professional, but keep every true fact. ' +
+                        'If the field is empty, write a good value from the CV details. ' +
+                        longText ? 'Write 2 or 3 short lines. ' : 'Write one short line or a few words. ' +
+                        'Never invent employers, schools, dates, numbers, awards, emails or phone numbers.'
+                },
+                {
+                    role: 'user',
+                    content:
+                        'Field: ' + name +
+                        '\nCurrent text: ' + (current || '(empty)') +
+                        '\nCV details:\n' + (fieldFacts() || '(none yet)')
+                }
+            ],
+            { temperature: 0.4, maxTokens: longText ? 320 : 90 }
+        );
+        const clean = String(answer || '')
+            .replace(/^[\s"'“”*•-]+/, '')
+            .replace(/[\s"'“”]+$/, '')
+            .trim();
+        if (!clean) throw new Error('The AI sent an empty answer. Please try again.');
+        input.value = clean;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        flash(name + ': AI wrote this. Edit it any time.');
+    } catch (err) {
+        flash((err && err.message) || 'The AI did not answer. Please try again.', true);
+    } finally {
+        delete btn.dataset.busy;
+        btn.textContent = '✨';
+    }
+}
+
+/** Add the ✨ button to every CV field, including new section rows. */
+function mountFieldAI() {
+    const form = document.querySelector('.builder-form');
+    if (!form) return;
+    const skip = ['email', 'tel', 'url', 'file', 'checkbox', 'radio', 'hidden', 'number', 'date', 'color', 'range'];
+    form.querySelectorAll('label').forEach((label) => {
+        if (label.dataset.aiMounted) return;
+        const fields = label.querySelectorAll('input, textarea');
+        if (fields.length !== 1) return;
+        const input = fields[0];
+        const type = String(input.getAttribute('type') || 'text').toLowerCase();
+        if (skip.includes(type)) return;
+        if (input.id === 'resumeName') return;
+        label.dataset.aiMounted = '1';
+        label.classList.add('has-ai');
+        input.classList.add('has-ai-pad');
+        const btn = el('button', 'field-ai-btn', '✨');
+        btn.type = 'button';
+        btn.title = 'Write this with AI, or fix my text';
+        btn.setAttribute('aria-label', 'Write ' + fieldName(input) + ' with AI');
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            writeField(input, btn);
+        });
+        label.appendChild(btn);
+    });
+}
+
 function watchBuilder() {
     const host = document.getElementById('sectionsForm');
     if (!host) return;
     mountSectionAI();
+    mountFieldAI();
     let queued = false;
     new MutationObserver(() => {
         if (queued) return;
@@ -279,6 +439,7 @@ function watchBuilder() {
         requestAnimationFrame(() => {
             queued = false;
             mountSectionAI();
+            mountFieldAI();
         });
     }).observe(host, { childList: true });
 }
@@ -290,10 +451,6 @@ function start() {
     const style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);
-
-    const openBtn = el('button', 'ai-chat-btn', '✨ AI');
-    openBtn.type = 'button';
-    openBtn.setAttribute('aria-label', 'Open AI help');
 
     const panel = el('div', 'ai-chat-panel');
     panel.hidden = true;
@@ -329,7 +486,6 @@ function start() {
     panel.appendChild(head);
     panel.appendChild(log);
     panel.appendChild(form);
-    document.body.appendChild(openBtn);
     document.body.appendChild(panel);
 
     let busy = false;
@@ -357,7 +513,6 @@ function start() {
     function toggle(show) {
         const open = show == null ? panel.hidden : show;
         panel.hidden = !open;
-        openBtn.hidden = open;
         if (open) input.focus();
     }
 
@@ -388,7 +543,6 @@ function start() {
         }
     }
 
-    openBtn.addEventListener('click', () => toggle(true));
     close.addEventListener('click', () => toggle(false));
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !panel.hidden) toggle(false);

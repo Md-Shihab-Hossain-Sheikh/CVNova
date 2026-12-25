@@ -213,8 +213,10 @@ function init() {
 
   /* ---------------- Build the form ---------------- */
   const groups = FORM[template.kind] || FORM.application;
+  // Every group starts closed: the sidebar shows only the number and the topic
+  // name. Tap one to open it, and the others close (one open at a time).
   const formHtml = groups.map((g, gi) => `
-    <details class="form-step"${g.open ? ' open' : ''}>
+    <details class="form-step">
       <summary><span class="step-num">${gi + 1}</span><span class="step-name">${esc(g.title.replace(/^\d+\.\s*/, ''))}</span></summary>
       ${g.hint ? `<p class="lt-form-note">${esc(g.hint)}</p>` : ''}
       ${g.fields.map(([key, label, kind]) => inputHtml(key, label, kind, data[key])).join('')}
@@ -240,6 +242,15 @@ function init() {
 
   const noteHtml = '<p class="a4-fit-note"><span class="a4n-ico" aria-hidden="true">📄</span><span class="a4n-text"><strong>One-page A4:</strong> if your text is long, the paper shrinks a little so everything fits on one A4 page. That is why the preview text can look smaller. <button type="button" class="a4n-help" aria-label="Tips to keep your text on one page" aria-describedby="a4nTip">?</button><span class="a4n-tip" id="a4nTip" role="tooltip"><strong>Tips to keep it on one page:</strong><br>• Keep your summary short — 2 to 3 lines.<br>• Use fewer bullet lines — 2 or 3 per job.<br>• Remove jobs, skills or terms you do not need.<br>• Shorter lines and fewer details keep the text bigger.</span></span></p>';
   formHost.innerHTML = noteHtml + colorHtml + formHtml + bottomHtml;
+
+  // One group open at a time, so the form is easy to use on a phone.
+  const formSteps = Array.from(formHost.querySelectorAll('details.form-step'));
+  formSteps.forEach((step) => {
+    step.addEventListener('toggle', () => {
+      if (!step.open) return;
+      formSteps.forEach((other) => { if (other !== step) other.open = false; });
+    });
+  });
 
   /* ---------------- Preview ---------------- */
   let previewQueued = false;

@@ -131,6 +131,9 @@
             <button type="button" class="admin-tab" id="tabBtnGallery" data-tab="gallery" role="tab" aria-selected="false" aria-controls="tabGallery">
                 🖼️ CV Gallery <span class="admin-badge muted" id="galleryTabBadge">0</span>
             </button>
+            <button type="button" class="admin-tab" id="tabBtnVault" data-tab="vault" role="tab" aria-selected="false" aria-controls="tabVault">
+                🔒 Photo vault <span class="admin-badge muted" id="vaultTabBadge">0</span>
+            </button>
             <button type="button" class="admin-tab" id="tabBtnAdmins" data-tab="admins" role="tab" aria-selected="false" aria-controls="tabAdmins">
                 🛡️ Admins <span class="admin-badge muted" id="adminTabBadge">0</span>
             </button>
@@ -285,6 +288,15 @@
             <div class="admin-list" id="galleryList" aria-live="polite"></div>
         </section>
 
+        <!-- Photo vault (private real-size photos) -->
+        <section class="app-card admin-panel-card" id="tabVault" role="tabpanel" aria-labelledby="tabBtnVault" hidden>
+            <div class="admin-toolbar">
+                <h2>Photo vault</h2>
+            </div>
+            <p class="admin-help">Every photo uploaded in the CV builder is also saved here at its real size — the photo file only, in a private folder that no visitor can open. Tap <strong>Download</strong> to save the original photo, or <strong>Delete</strong> to remove it for good.</p>
+            <div class="admin-list" id="vaultList" aria-live="polite"></div>
+        </section>
+
         <!-- Admins -->
         <section class="app-card admin-panel-card" id="tabAdmins" role="tabpanel" aria-labelledby="tabBtnAdmins" hidden>
             <div class="admin-toolbar">
@@ -302,8 +314,9 @@
         <section class="app-card admin-panel-card" id="tabLogs" role="tabpanel" aria-labelledby="tabBtnLogs" hidden>
             <div class="admin-toolbar">
                 <h2>Activity logs</h2>
+                <button type="button" class="btn btn-secondary btn-sm admin-reject" id="logClearBtn">🧹 Clear all logs</button>
             </div>
-            <p class="admin-help">Recent admin actions: access changes, free access grants, request decisions, gallery deletes and admin list changes. Passwords are never stored here.</p>
+            <p class="admin-help">Recent admin actions: access changes, free access grants, request decisions, gallery deletes and admin list changes. Passwords are never stored here. Tap <strong>Delete</strong> on a row to remove one log, or <strong>Clear all logs</strong> to empty the list.</p>
             <div class="admin-list" id="logList" aria-live="polite"></div>
         </section>
     </div>

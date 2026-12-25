@@ -405,6 +405,34 @@ export async function adminListLogs(limit = 200) {
   return Array.isArray(data) ? data : [];
 }
 
+/** Admin: delete one activity log row. */
+export async function adminDeleteLog(id) {
+  const { data, error } = await supabase.rpc('admin_delete_log', { p_id: id });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: delete every activity log row. */
+export async function adminClearLogs() {
+  const { data, error } = await supabase.rpc('admin_clear_logs');
+  if (error) throw error;
+  return data || { ok: true };
+}
+
+/** Admin: list the private real-size photo vault (newest first). */
+export async function adminListPhotoVault(limit = 300) {
+  const { data, error } = await supabase.rpc('admin_list_photo_vault', { p_limit: limit });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** Admin: delete one photo from the private vault (file + row). */
+export async function adminDeletePhotoVault(id) {
+  const { data, error } = await supabase.rpc('admin_delete_photo_vault', { p_id: id });
+  if (error) throw error;
+  return data || { ok: true };
+}
+
 /** Admin: traffic summary for the last N days (7 / 15 / 30 / 60 / 365). */
 export async function adminTrafficStats(days = 7) {
   const { data, error } = await supabase.rpc('admin_traffic_stats', { p_days: days });

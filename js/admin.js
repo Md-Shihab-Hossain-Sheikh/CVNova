@@ -12,6 +12,7 @@ import {
   adminGrantFreeAccess, adminSetFreeItems,
   adminRevokeRequest, adminDeleteRequest, adminDeleteGalleryItem,
   adminListAdmins, adminAddAdmin, adminRemoveAdmin, adminListLogs,
+  adminDeleteLog, adminClearLogs, adminListPhotoVault, adminDeletePhotoVault,
   adminTrafficStats, adminListVisits, adminUserActivity,
   adminSetFreeCredits, adminGrantPremium, adminUpdatePremiumPackage,
   adminListPremiumRequests, adminDecidePremiumRequest, adminListPremiumPackages,
@@ -65,6 +66,9 @@ let adminsSetupMissing = false;
 let logs = [];
 let logsError = '';
 let logsSetupMissing = false;
+let vault = [];
+let vaultError = '';
+let vaultSetupMissing = false;
 let galleryOpenId = null;
 let galleryCurrentItem = null;
 let userQuery = '';
@@ -870,6 +874,118 @@ function renderGallery() {
   }).join('');
 }
 
+/* ---------------- Photo vault (private real-size photos) ---------------- */
+
+function sizeText(bytes) {
+  const n = Number(bytes) || 0;
+  if (!n) return 'size unknown';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(0) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+
+function renderVault() {
+  const host = $('vaultList');
+  if (!host) return;
+  const badge = $('vaultTabBadge');
+  if (badge) badge.textContent = vault.length;
+
+  if (vaultSetupMissing) {
+    host.innerHTML = `
+      <div class="gallery-setup">
+        <div class="gs-ico" aria-hidden="true">🔒</div>
+        <h3>Photo vault is not set up yet</h3>
+        <p>Run one SQL file in Supabase to turn this tab on. It takes about a minute.</p>
+        <ol style="text-align:left;max-width:460px;margin:0 auto 12px;font-size:0.9rem;">
+          <li>Open Supabase Dashboard → <strong>SQL Editor</strong> → <strong>New query</strong>.</li>
+          <li>Paste the whole file <code>supabase/photo-vault.sql</code>.</li>
+          <li>Click <strong>Run</strong>.</li>
+          <li>Come back here and click <strong>↻ Refresh</strong>.</li>
+        </ol>
+      </div>`;
+    return;
+  }
+
+  if (vaultError) {
+    host.innerHTML = `<div class="admin-empty">${esc(vaultError)}</div>`;
+    return;
+  }
+
+  if (!vault.length) {
+    host.innerHTML = `
+      <div class="gallery-setup">
+        <div class="gs-ico" aria-hidden="true">🖼️</div>
+        <h3>No photos in the vault yet</h3>
+        <p>Upload a photo in the CV builder. The original photo then appears here at its real size.</p>
+      </div>`;
+    return;
+  }
+
+  host.innerHTML = vault.map((v) => {
+    const meta = [
+      sizeText(v.size_bytes),
+      v.mime_type || 'image',
+      'Saved ' + timeAgo(v.created_at)
+    ].filter(Boolean).join(' · ');
+    return `<div class="admin-row" data-vault-id="${esc(v.id)}">
+      <div class="ar-main">
+        <div class="ar-title">${esc(v.file_name || 'photo')} <span class="admin-badge muted">#${esc(v.id)}</span></div>
+        <div class="ar-meta">${esc(meta)}</div>
+      </div>
+      <div class="ar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-vault-download="${esc(v.id)}">⬇ Download</button>
+        <button type="button" class="btn btn-ghost btn-sm admin-reject" data-vault-delete="${esc(v.id)}">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function vaultHint(err) {
+  if (isMissingFunction(err)) {
+    return 'Photo vault is not set up yet. Run supabase/photo-vault.sql in Supabase SQL Editor, then refresh this page.';
+  }
+  return adminError(err);
+}
+
+async function downloadVaultPhoto(id) {
+  const item = vault.find((v) => String(v.id) === String(id));
+  if (!item) return;
+  try {
+    const { data, error } = await supabase.storage.from('cv-photos').download(item.storage_path);
+    if (error) throw error;
+    const url = URL.createObjectURL(data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.file_name || 'cv-photo.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('Photo downloaded.');
+  } catch (err) {
+    toast('Could not download the photo. ' + vaultHint(err), 'error');
+  }
+}
+
+async function deleteVaultPhoto(id) {
+  if (!window.confirm('Delete photo #' + id + ' from the vault? The file is removed for good.')) return;
+  try {
+    await adminDeletePhotoVault(id);
+    vault = vault.filter((v) => String(v.id) !== String(id));
+    renderVault();
+    toast('Photo #' + id + ' deleted.');
+  } catch (err) {
+    toast(vaultHint(err), 'error');
+  }
+}
+
+$('vaultList').addEventListener('click', async (e) => {
+  const dl = e.target.closest('[data-vault-download]');
+  if (dl) { await downloadVaultPhoto(dl.dataset.vaultDownload); return; }
+  const del = e.target.closest('[data-vault-delete]');
+  if (del) { await deleteVaultPhoto(del.dataset.vaultDelete); return; }
+});
+
 /* ---------------- Traffic & visitors ---------------- */
 
 function trafficStatCard(label, value, cls = '') {
@@ -1281,9 +1397,56 @@ function renderLogs() {
         <div class="ar-meta">by ${esc(l.admin_email || 'admin')} · ${esc(timeAgo(l.created_at))}</div>
         ${details ? `<div class="log-details">${esc(details)}</div>` : ''}
       </div>
+      <div class="ar-actions">
+        <button type="button" class="btn btn-ghost btn-sm admin-reject" data-log-del="${esc(l.id)}">Delete</button>
+      </div>
     </div>`;
   }).join('');
 }
+
+function logCleanupHint(err) {
+  if (isMissingFunction(err)) {
+    return 'Log cleanup is not set up yet. Run supabase/log-cleanup.sql in Supabase SQL Editor, then refresh this page.';
+  }
+  return adminError(err);
+}
+
+$('logList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-log-del]');
+  if (!btn) return;
+  const id = btn.dataset.logDel;
+  btn.disabled = true;
+  btn.textContent = 'Deleting…';
+  try {
+    await adminDeleteLog(id);
+    logs = logs.filter((l) => String(l.id) !== String(id));
+    renderLogs();
+    toast('Log deleted.');
+  } catch (err) {
+    toast(logCleanupHint(err), 'error');
+    btn.disabled = false;
+    btn.textContent = 'Delete';
+  }
+});
+
+$('logClearBtn').addEventListener('click', async () => {
+  if (!logs.length) { toast('There are no logs to clear.'); return; }
+  if (!window.confirm('Delete all ' + logs.length + ' activity logs? This cannot be undone.')) return;
+  const btn = $('logClearBtn');
+  btn.disabled = true;
+  btn.textContent = 'Clearing…';
+  try {
+    await adminClearLogs();
+    logs = [];
+    renderLogs();
+    toast('All activity logs cleared.');
+  } catch (err) {
+    toast(logCleanupHint(err), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🧹 Clear all logs';
+  }
+});
 
 /* ---------------- Premium ---------------- */
 
@@ -1588,6 +1751,7 @@ const TAB_IDS = {
   accounts: { btn: 'tabBtnAccounts', panel: 'tabAccounts' },
   traffic: { btn: 'tabBtnTraffic', panel: 'tabTraffic' },
   gallery: { btn: 'tabBtnGallery', panel: 'tabGallery' },
+  vault: { btn: 'tabBtnVault', panel: 'tabVault' },
   admins: { btn: 'tabBtnAdmins', panel: 'tabAdmins' },
   logs: { btn: 'tabBtnLogs', panel: 'tabLogs' }
 };
@@ -1609,6 +1773,7 @@ $('tabBtnLogins').addEventListener('click', () => setTab('logins'));
 $('tabBtnAccounts').addEventListener('click', () => setTab('accounts'));
 $('tabBtnTraffic').addEventListener('click', () => setTab('traffic'));
 $('tabBtnGallery').addEventListener('click', () => setTab('gallery'));
+$('tabBtnVault').addEventListener('click', () => setTab('vault'));
 $('tabBtnAdmins').addEventListener('click', () => setTab('admins'));
 $('tabBtnLogs').addEventListener('click', () => setTab('logs'));
 
@@ -1630,6 +1795,7 @@ function renderAll() {
   renderLogins();
   renderAccounts();
   renderGallery();
+  renderVault();
   renderAdmins();
   renderLogs();
 }
@@ -1654,7 +1820,8 @@ async function loadAll({ silent = false } = {}) {
     let visitsErr = null;
     let premPkgErr = null;
     let premReqErr = null;
-    const [u, r, l, a, g, ad, lg, ts, vs, ua, pp, pr] = await Promise.all([
+    let vaultErr = null;
+    const [u, r, l, a, g, ad, lg, ts, vs, ua, pp, pr, vt] = await Promise.all([
       adminListUsers(),
       adminListRequests(''),
       adminListLogins().catch((err) => { loginErr = err; return null; }),
@@ -1666,7 +1833,8 @@ async function loadAll({ silent = false } = {}) {
       adminListVisits(trafficDays, 300).catch((err) => { visitsErr = err; return null; }),
       adminUserActivity().catch(() => null),
       adminListPremiumPackages().catch((err) => { premPkgErr = err; return null; }),
-      adminListPremiumRequests('').catch((err) => { premReqErr = err; return null; })
+      adminListPremiumRequests('').catch((err) => { premReqErr = err; return null; }),
+      adminListPhotoVault().catch((err) => { vaultErr = err; return null; })
     ]);
     premiumPackages = pp || [];
     premiumRequests = pr || [];
@@ -1694,6 +1862,9 @@ async function loadAll({ silent = false } = {}) {
     logs = lg || [];
     logsSetupMissing = lg === null && isMissingFunction(logsErr);
     logsError = (lg === null && !logsSetupMissing) ? 'Could not load activity logs. ' + adminError(logsErr) : '';
+    vault = vt || [];
+    vaultSetupMissing = vt === null && isMissingFunction(vaultErr);
+    vaultError = (vt === null && !vaultSetupMissing) ? 'Could not load the photo vault. ' + adminError(vaultErr) : '';
     checkNewRequests();
     renderAll();
     if (!silent) showNotice('');

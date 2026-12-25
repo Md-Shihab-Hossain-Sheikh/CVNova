@@ -191,6 +191,7 @@
   box-shadow: 0 8px 22px rgba(15, 118, 110, .35);
   cursor: pointer;
 }
+.bg-fab { display: none !important; }
 .bg-fab:hover { background: #115e59; }
 
 .bg-panel {
