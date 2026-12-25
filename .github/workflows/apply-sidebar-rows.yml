@@ -1,0 +1,32 @@
+name: Apply sidebar rows patch
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the patch
+        run: |
+          if git apply --check sidebar-rows.patch 2>/dev/null; then
+            git apply sidebar-rows.patch
+            echo "APPLIED=1" >> $GITHUB_ENV
+          else
+            echo "Patch is already applied or not needed."
+          fi
+      - name: Commit and push
+        if: env.APPLIED == '1'
+        run: |
+          git config user.name "CVNova Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Tidy the builder sidebar: numbered rows, one open at a time [skip ci]"
+          git push
