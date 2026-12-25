@@ -1,0 +1,134 @@
+diff --git a/js/builder.js b/js/builder.js
+index af88aea..69dbc75 100644
+--- a/js/builder.js
++++ b/js/builder.js
+@@ -435,11 +435,27 @@ if (checklistEl) {
+     const card = document.querySelector(`.sec-card[data-type="${key}"]`);
+     if (!card) { toast('Add that section from the list below.', 'info'); return; }
+     openDetail(card);
+-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+-    card.classList.add('flash');
+-    setTimeout(() => card.classList.remove('flash'), 1200);
++    // Open that one card, then scroll to the fresh copy.
++    if (card.dataset.key && !card.classList.contains('open')) {
++      openSections.clear();
++      openSections.add(card.dataset.key);
++      renderSectionsForm();
++    }
++    const fresh = document.querySelector(`.sec-card[data-type="${key}"]`) || card;
++    fresh.scrollIntoView({ behavior: 'smooth', block: 'center' });
++    fresh.classList.add('flash');
++    setTimeout(() => fresh.classList.remove('flash'), 1200);
+   });
+ }
++
++/* Steps open one at a time: a tap shows that step, the others close. */
++const formSteps = Array.from(document.querySelectorAll('.builder-form details.form-step'));
++formSteps.forEach((step) => {
++  step.addEventListener('toggle', () => {
++    if (!step.open) return;
++    formSteps.forEach((other) => { if (other !== step && other.open) other.open = false; });
++  });
++});
+ function blankState() {
+   const blank = {
+     labels: { ...DEFAULT_LABELS, ...(state.labels || {}) },
+@@ -565,6 +581,9 @@ const sectionsHost = document.getElementById('sectionsForm');
+ const addSectionSelect = document.getElementById('addSectionSelect');
+ const addSectionBtn = document.getElementById('addSectionBtn');
+ 
++/* Which CV section card is open. Only one card is open at a time. */
++const openSections = new Set();
++
+ function renderSectionsForm() {
+   if (!sectionsHost) return;
+   sectionsHost.innerHTML = state.sections.map((s, i) => renderSectionCard(s, i)).join('');
+@@ -573,6 +592,8 @@ function renderSectionsForm() {
+ }
+ function renderSectionCard(sec, idx) {
+   const meta = SECTION_TYPES[sec.type] || { icon:'📄', label:'Section' };
++  const key = sec.id || ('sec-' + idx);
++  const isOpen = openSections.has(key);
+   const colSelect = `
+     <select class="sec-col" data-field="column" title="Place in column">
+       <option value="main" ${sec.column !== 'sidebar' ? 'selected' : ''}>Main</option>
+@@ -600,17 +621,24 @@ function renderSectionCard(sec, idx) {
+     body = `<div class="sec-items">${items.map((it, i) => renderItemForm(sec.type, it, i)).join('')}</div>
+       <button type="button" class="btn btn-secondary btn-sm" data-act="add-item">+ ${addLabel}</button>`;
+   }
+-  return `<div class="sec-card" data-idx="${idx}" data-type="${sec.type}">
+-    <div class="sec-head">
+-      <span class="sec-icon">${meta.icon}</span>
+-      <input class="sec-title" data-field="title" value="${esc(sec.title)}" placeholder="Section title">
+-      ${colSelect}
+-      <button type="button" class="sec-btn ${sec.visible ? '' : 'off'}" data-act="toggle" title="Show / Hide">${sec.visible ? '👁' : '🚫'}</button>
+-      <button type="button" class="sec-btn" data-act="up" title="Move up">↑</button>
+-      <button type="button" class="sec-btn" data-act="down" title="Move down">↓</button>
+-      <button type="button" class="sec-btn danger" data-act="delete" title="Delete section">🗑</button>
++  return `<div class="sec-card${isOpen ? ' open' : ''}${sec.visible ? '' : ' is-hidden'}" data-idx="${idx}" data-type="${sec.type}" data-key="${esc(key)}">
++    <button type="button" class="sec-toggle" data-act="expand" aria-expanded="${isOpen ? 'true' : 'false'}">
++      <span class="sec-num">${idx + 1}</span>
++      <span class="sec-name">${esc(sec.title || meta.label)}</span>
++      ${sec.visible ? '' : '<span class="sec-flag">Hidden</span>'}
++      <span class="sec-caret" aria-hidden="true"></span>
++    </button>
++    <div class="sec-panel">
++      <div class="sec-head">
++        <input class="sec-title" data-field="title" value="${esc(sec.title)}" placeholder="Section title" aria-label="Section title">
++        ${colSelect}
++        <button type="button" class="sec-btn ${sec.visible ? '' : 'off'}" data-act="toggle" title="Show / Hide">${sec.visible ? '👁' : '🚫'}</button>
++        <button type="button" class="sec-btn" data-act="up" title="Move up">↑</button>
++        <button type="button" class="sec-btn" data-act="down" title="Move down">↓</button>
++        <button type="button" class="sec-btn danger" data-act="delete" title="Delete section">🗑</button>
++      </div>
++      <div class="sec-body">${body}</div>
+     </div>
+-    <div class="sec-body">${body}</div>
+   </div>`;
+ }
+ function renderItemForm(type, it, i) {
+@@ -653,7 +681,11 @@ if (sectionsHost) {
+     const sec = state.sections[+card.dataset.idx]; if (!sec) return;
+     if (e.target.matches('[data-content]')) sec.content = e.target.value;
+     else if (e.target.matches('[data-decl]')) sec[e.target.dataset.decl] = e.target.value;
+-    else if (e.target.matches('[data-field="title"]')) sec.title = e.target.value;
++    else if (e.target.matches('[data-field="title"]')) {
++      sec.title = e.target.value;
++      const nameEl = card.querySelector('.sec-name');
++      if (nameEl) nameEl.textContent = e.target.value || (SECTION_TYPES[sec.type]?.label || 'Section');
++    }
+     else {
+       const itemEl = e.target.closest('.sec-item'); if (!itemEl) return;
+       const i = +itemEl.dataset.item, f = e.target.dataset.field;
+@@ -675,6 +707,14 @@ if (sectionsHost) {
+     const idx = +card.dataset.idx;
+     const sec = state.sections[idx]; if (!sec) return;
+     const act = btn.dataset.act;
++    if (act === 'expand') {
++      const key = card.dataset.key;
++      if (!key) return;
++      if (openSections.has(key)) openSections.delete(key);
++      else { openSections.clear(); openSections.add(key); }
++      renderSectionsForm();
++      return;
++    }
+     if (act === 'toggle') { sec.visible = !sec.visible; renderSectionsForm(); renderPreview(); scheduleSave(); return; }
+     if (act === 'up' && idx > 0) {
+       [state.sections[idx-1], state.sections[idx]] = [state.sections[idx], state.sections[idx-1]];
+@@ -686,6 +726,7 @@ if (sectionsHost) {
+     }
+     if (act === 'delete') {
+       if (!confirm(`Delete "${sec.title}" section?`)) return;
++      openSections.delete(card.dataset.key);
+       state.sections.splice(idx, 1); renderSectionsForm(); renderPreview(); scheduleSave(); return;
+     }
+     if (act === 'add-item') {
+@@ -742,6 +783,8 @@ if (addSectionBtn) {
+     }
+ 
+     state.sections.push(section);
++    openSections.clear();
++    openSections.add(section.id);
+     renderSectionsForm(); renderPreview(); scheduleSave();
+     addSectionSelect.value = '';
+     const cards = sectionsHost.querySelectorAll('.sec-card');
