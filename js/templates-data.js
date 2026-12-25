@@ -1,10 +1,11 @@
 // js/templates-data.js
-// CVNova — 1,700 unique English CV designs across 8 categories (200 original +
-// 500 named designs + 1,000 BD-person CVs). Every template has its own name,
-// archetype, accent color, font and paper tint.
+// CVNova — 2,700 unique English CV designs across 8 categories (200 original +
+// 500 named designs + 1,000 BD-person CVs + 1,000 book-format CVs). Every
+// template has its own name, archetype, accent color, font and paper tint.
 import { defaultDesignFor } from './design-presets.js';
 import { EXTRA_TEMPLATES } from './templates-extra.js';
 import { BD_TEMPLATES } from './templates-extra2.js';
+import { BOOK_TEMPLATES } from './templates-book.js';
 
 const STYLE_MAP = {
   modern: 't-modern', professional: 't-pro', minimal: 't-minimal',
@@ -229,7 +230,7 @@ const BASE_TEMPLATES = [
   mk('campus-ace','Campus Ace','student',['student','academic','scholarship'],'Fresh right accent for high achievers.',87,'minimal-teal'),
   mk('coed','Co-Ed','student',['student','entry-level','clean'],'Plain and safe for first applications.',85,'ats-pure'),
   mk('college-pro','College Pro','student',['student','internship','campus'],'Sidebar layout for internship seekers.',86,'sidebar-left'),
-  mk('freshman','Freshman','student',['student','entry-level','first-job'],'Timeline that puts education first.',86,'timeline'),
+  mk('freshman','Freshman',['student'][0],['student','entry-level','first-job'],'Timeline that puts education first.',86,'timeline'),
   mk('grad-launch','Grad Launch','student',['student','graduate','entry-level'],'Right accent built for new graduates.',87,'minimal-teal'),
   mk('headstart','Headstart','student',['student','entry-level','tech'],'Plain ATS layout for tech starters.',86,'ats-pure'),
   mk('junior-pro','Junior Pro','student',['student','corporate','entry-level'],'Banner header for junior corporate roles.',85,'banner-bd'),
@@ -287,7 +288,17 @@ const BD_MAPPED = BD_TEMPLATES.map(t => ({
   langLabel: 'English'
 }));
 
-export const TEMPLATES = [...BASE_TEMPLATES, ...EXTRA_MAPPED, ...BD_MAPPED];
+/* 1,000 extra CVs in the standard Bangladesh CV format (book order text).
+   Each one already carries its own colour, font and paper tint. */
+const BOOK_MAPPED = BOOK_TEMPLATES.map(t => ({
+  ...t,
+  categoryLabel: LABEL[t.category],
+  styleClass: STYLE_MAP[t.category],
+  lang: 'en',
+  langLabel: 'English'
+}));
+
+export const TEMPLATES = [...BASE_TEMPLATES, ...EXTRA_MAPPED, ...BD_MAPPED, ...BOOK_MAPPED];
 
 /* ============================================================
    UNIQUE LOOK PER TEMPLATE
@@ -316,6 +327,7 @@ const TINTS = [
 const BANGLA_FONTS = ['hind', 'notobangla', 'notoserifbangla', 'baloo', 'anek', 'tirobangla'];
 
 TEMPLATES.forEach((t, i) => {
+  if (t.kind === 'book') return; // these keep the look built in templates-book.js
   const isBn = t.lang === 'bn';
   const look = {
     accent: ACCENTS[i % ACCENTS.length],
