@@ -20,6 +20,20 @@ import {
 } from './access.js';
 
 const $ = (id) => document.getElementById(id);
+
+// The floating English/বাংলা pill belongs to public pages. It sits over the
+// admin buttons, so drop it here even when the body class is missing.
+function hidePublicLangPill() {
+  document.body.classList.add('page-admin');
+  const pill = document.querySelector('.lang-switch');
+  if (pill) pill.remove();
+}
+hidePublicLangPill();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', hidePublicLangPill);
+} else {
+  setTimeout(hidePublicLangPill, 300);
+}
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[c]));
