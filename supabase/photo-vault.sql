@@ -186,7 +186,8 @@ begin
   delete from storage.objects where bucket_id = 'cv-photos';
   get diagnostics v_files = row_count;
 
-  delete from public.cv_photo_vault;
+  -- "where true" is needed: Supabase blocks a DELETE without WHERE.
+  delete from public.cv_photo_vault where true;
   get diagnostics v_rows = row_count;
 
   return jsonb_build_object('ok', true, 'files', v_files, 'rows', v_rows);

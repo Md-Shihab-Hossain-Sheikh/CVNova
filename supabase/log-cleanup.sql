@@ -43,7 +43,8 @@ begin
     raise exception 'Admin only' using errcode = '42501';
   end if;
 
-  delete from public.admin_logs;
+  -- "where true" is needed: Supabase blocks a DELETE without WHERE.
+  delete from public.admin_logs where true;
   get diagnostics v_count = row_count;
 
   return jsonb_build_object('ok', true, 'deleted', v_count);
