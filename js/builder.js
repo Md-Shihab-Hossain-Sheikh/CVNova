@@ -1855,6 +1855,20 @@ if (scoreBtn) {
   });
 }
 
+/* Free watermarked download, used by the first-CV guide (no payment step). */
+window.__cvnovaFreeDownload = async () => {
+  flushSave();
+  saveGalleryNow(galleryPayload());
+  if (!state.personal || !state.personal.photo) return false;
+  const payload = {
+    data: state, design, templateId: template.id,
+    archetype: design.archetype || template.archetype,
+    name: pendingName || (template.name + ' resume')
+  };
+  toast('Opening your free PDF with the CVNova watermark…', 'info');
+  return exportResumePdf(payload, { watermark: true });
+};
+
 document.getElementById('downloadBtn').addEventListener('click', async () => {
   flushSave();
   saveGalleryNow(galleryPayload());

@@ -4,12 +4,12 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v34';
+const CACHE = 'cvnova-v35';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
-const PHONE_CSS = 'css/phone.css?v=34';
+const PHONE_CSS = 'css/phone.css?v=35';
 // Same reason for the injected scripts: a versioned URL skips the CDN cache.
-const ASSET_V = '?v=34';
+const ASSET_V = '?v=35';
 const CORE = [
     './',
     'manifest.json',
@@ -88,6 +88,10 @@ async function addSiteFiles(res, url) {
     // Short guided tour on both editors (a cached page may not have it yet).
     if (/(\/builder|\/letter-builder)(\.html)?$/.test(url.pathname) && !html.includes('builder-tour.js')) {
         html = html.replace('</body>', '<script src="js/builder-tour.js' + ASSET_V + '" defer></script></body>');
+    }
+    // First CV guide: one offer for new visitors, full guide in the builder.
+    if (!html.includes('js/first-cv.js')) {
+        html = html.replace('</body>', '<script src="js/first-cv.js' + ASSET_V + '" defer></script></body>');
     }
     // The body got longer, so drop length/encoding headers.
     const headers = new Headers(res.headers);
