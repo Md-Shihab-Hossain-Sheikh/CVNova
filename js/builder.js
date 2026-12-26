@@ -101,7 +101,7 @@ const FIELD_LABEL = {
   issuer:'Issuer', id:'Credential ID', level:'Level (e.g. Native, Fluent)',
   title:'Title', subtitle:'Subtitle', designation:'Designation', organization:'Organization',
   relationship:'Relationship', authors:'Authors', journal:'Journal / Conference',
-  institution:'Institution / Platform', label:"Field name (e.g. Father's Name)", value:'Value'
+  institution:'Institution / Platform', label:'Field name', value:'Value'
 };
 const FIELD_PLACEHOLDER = {
   role:'e.g. Senior Developer', company:'e.g. Acme Inc.', location:'e.g. Dhaka, BD',
@@ -112,7 +112,7 @@ const FIELD_PLACEHOLDER = {
   title:'Title', subtitle:'Subtitle', designation:'e.g. Professor & Head', organization:'e.g. ABC University',
   relationship:'e.g. Thesis Supervisor', authors:'e.g. A. Rahman, S. Hossain',
   journal:'e.g. IEEE Access, 2023', institution:'e.g. Coursera / BUET',
-  label:"e.g. Date of Birth", value:'e.g. 01 Jan 2000'
+  label:'e.g. Blood Group', value:'e.g. A+'
 };
 
 /* ============================================================
@@ -386,11 +386,21 @@ function toast(msg, type = 'info') {
 /* ============================================================
    6. DESIGN HISTORY (undo / redo)
    ============================================================ */
-const designHistory = { stack: [], pointer: -1, lastPush: 0 };
+/* One history for both CV text and design, so Undo / Redo work for every edit. */
+const designHistory = { stack: [], pointer: -1, lastPush: 0, timer: 0 };
 
+function historySnapshot() {
+  return JSON.stringify({ design, state });
+}
 function pushHistory(force = false) {
-  const snap = JSON.stringify(design);
+  clearTimeout(designHistory.timer);
+  designHistory.timer = 0;
+  const snap = historySnapshot();
   const now = Date.now();
+  if (designHistory.pointer >= 0 && designHistory.stack[designHistory.pointer] === snap) {
+    updateHistoryButtons();
+    return;
+  }
   if (!force && now - designHistory.lastPush < 400 && designHistory.pointer >= 0) {
     designHistory.stack[designHistory.pointer] = snap;
   } else {
@@ -402,29 +412,53 @@ function pushHistory(force = false) {
   designHistory.lastPush = now;
   updateHistoryButtons();
 }
+/* Typing is saved as one Undo step after a short pause. */
+function queueHistory() {
+  clearTimeout(designHistory.timer);
+  designHistory.timer = setTimeout(() => { designHistory.timer = 0; pushHistory(true); }, 450);
+}
+function flushHistory() {
+  if (!designHistory.timer) return;
+  clearTimeout(designHistory.timer);
+  designHistory.timer = 0;
+  pushHistory(true);
+}
+function applyHistorySnapshot(snap) {
+  const obj = JSON.parse(snap);
+  state = obj.state;
+  design = obj.design;
+  design.photo = { ...design.photo, show: true };
+  syncPersonalInputs();
+  renderSectionsForm();
+  syncLabelInputs();
+  syncDesignUI();
+  renderPreview();
+  scheduleSave();
+  updateHistoryButtons();
+}
 function undoDesign() {
+  // Save any pending typing as one step first, so Undo goes back to before it.
+  flushHistory();
   if (designHistory.pointer <= 0) return;
   designHistory.pointer--;
-  design = JSON.parse(designHistory.stack[designHistory.pointer]);
-  syncDesignUI();
-  renderPreview();
-  scheduleSave();
-  updateHistoryButtons();
+  applyHistorySnapshot(designHistory.stack[designHistory.pointer]);
 }
 function redoDesign() {
-  if (designHistory.pointer >= designHistory.stack.length - 1) return;
+  if (designHistory.timer || designHistory.pointer >= designHistory.stack.length - 1) return;
   designHistory.pointer++;
-  design = JSON.parse(designHistory.stack[designHistory.pointer]);
-  syncDesignUI();
-  renderPreview();
-  scheduleSave();
-  updateHistoryButtons();
+  applyHistorySnapshot(designHistory.stack[designHistory.pointer]);
 }
 function updateHistoryButtons() {
-  const u = document.getElementById('designUndo');
-  const r = document.getElementById('designRedo');
-  if (u) u.disabled = designHistory.pointer <= 0;
-  if (r) r.disabled = designHistory.pointer >= designHistory.stack.length - 1;
+  const undoOff = designHistory.pointer <= 0;
+  const redoOff = designHistory.pointer >= designHistory.stack.length - 1;
+  for (const id of ['undoBtn', 'designUndo']) {
+    const u = document.getElementById(id);
+    if (u) u.disabled = undoOff;
+  }
+  for (const id of ['redoBtn', 'designRedo']) {
+    const r = document.getElementById(id);
+    if (r) r.disabled = redoOff;
+  }
 }
 
 /* ============================================================
@@ -443,6 +477,7 @@ PERSONAL_KEYS.forEach(k => {
   if (!el) return;
   el.addEventListener('input', () => {
     state.personal[k] = el.value;
+    queueHistory();
     renderPreview(); scheduleSave();
   });
 });
@@ -468,6 +503,7 @@ if (prefillProfileBtn) {
     if (targetSkills && beforeSkills.trim() && afterSkills === beforeSkills && cleanSkills(beforeSkills) !== targetSkills) kept.push('skills');
     if (targetSummary && beforeSummary.trim() && afterSummary === beforeSummary && beforeSummary.trim() !== targetSummary) kept.push('summary');
     syncPersonalInputs();
+    pushHistory(true);
     renderSectionsForm();
     renderPreview(); scheduleSave();
     toast(kept.length ? 'Profile details filled ✓ Your own ' + kept.join(' and ') + ' text was kept.' : 'Filled from your profile ✓', 'success');
@@ -579,6 +615,7 @@ if (startBlankBtn) {
 
 function clearExample() {
   state = blankState();
+  pushHistory(true);
   syncPersonalInputs();
   renderSectionsForm();
   renderPreview();
@@ -613,6 +650,7 @@ function syncLabelInputs() {
       const def = DEFAULT_LABELS[k] || '';
       el.addEventListener('input', () => {
         state.labels[k] = el.value;
+        queueHistory();
         renderPreview(); scheduleSave();
       });
       el.addEventListener('focus', () => { el.placeholder = def; });
@@ -666,6 +704,7 @@ if (photoInput) {
     try {
       const dataUrl = await compressImage(file, 720, 0.86);
       state.personal.photo = dataUrl;
+      pushHistory(true);
       renderPreview(); scheduleSave();
     } catch { alert('Could not process image.'); }
     photoInput.value = '';
@@ -723,6 +762,9 @@ function renderSectionCard(sec, idx) {
     const addLabel = `Add ${meta.label.toLowerCase()}`;
     body = `<div class="sec-items">${items.map((it, i) => renderItemForm(sec.type, it, i)).join('')}</div>
       <button type="button" class="btn btn-secondary btn-sm" data-act="add-item">+ ${addLabel}</button>`;
+    if (sec.type === 'personal') {
+      body += `<p class="form-hint">Type a detail name (for example Blood Group) and its value (for example A+).</p>`;
+    }
   }
   return `<div class="sec-card${isOpen ? ' open' : ''}${sec.visible ? '' : ' is-hidden'}" data-idx="${idx}" data-type="${sec.type}" data-key="${esc(key)}">
     <button type="button" class="sec-toggle" data-act="expand" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -747,15 +789,21 @@ function renderSectionCard(sec, idx) {
 function renderItemForm(type, it, i) {
   const meta = SECTION_TYPES[type];
   const fields = meta.fields || [];
+  const isPersonal = type === 'personal';
   const fieldsHTML = fields.map(f => {
-    const label = FIELD_LABEL[f] || f;
+    let label = FIELD_LABEL[f] || f;
+    // For personal details, the value box uses the real field name (e.g. Blood Group).
+    if (isPersonal && f === 'value') label = it.label || 'Value';
     const ph = FIELD_PLACEHOLDER[f] || '';
     const val = it[f] || '';
     const long = (f === 'bullets' || f === 'description' || f === 'details');
     const ctrl = long
       ? `<textarea data-field="${f}" rows="${f==='bullets'?3:2}" placeholder="${esc(ph)}">${esc(val)}</textarea>`
       : `<input data-field="${f}" value="${esc(val)}" placeholder="${esc(ph)}">`;
-    return `<label class="item-field">${label}${ctrl}</label>`;
+    const labelHtml = (isPersonal && f === 'value')
+      ? `<span data-value-label>${esc(label)}</span>`
+      : esc(label);
+    return `<label class="item-field">${labelHtml}${ctrl}</label>`;
   }).join('');
   return `<div class="sec-item" data-item="${i}">
     ${fieldsHTML}
@@ -792,8 +840,15 @@ if (sectionsHost) {
     else {
       const itemEl = e.target.closest('.sec-item'); if (!itemEl) return;
       const i = +itemEl.dataset.item, f = e.target.dataset.field;
-      if (sec.items?.[i] && f) sec.items[i][f] = e.target.value;
+      if (sec.items?.[i] && f) {
+        sec.items[i][f] = e.target.value;
+        if (sec.type === 'personal' && f === 'label') {
+          const vl = itemEl.querySelector('[data-value-label]');
+          if (vl) vl.textContent = e.target.value.trim() || 'Value';
+        }
+      }
     }
+    queueHistory();
     renderPreview(); scheduleSave();
   });
   sectionsHost.addEventListener('change', (e) => {
@@ -801,6 +856,7 @@ if (sectionsHost) {
     const sec = state.sections[+card.dataset.idx]; if (!sec) return;
     if (e.target.matches('[data-field="column"]')) {
       sec.column = e.target.value;
+      pushHistory(true);
       renderPreview(); scheduleSave();
     }
   });
@@ -818,30 +874,30 @@ if (sectionsHost) {
       renderSectionsForm();
       return;
     }
-    if (act === 'toggle') { sec.visible = !sec.visible; renderSectionsForm(); renderPreview(); scheduleSave(); return; }
+    if (act === 'toggle') { sec.visible = !sec.visible; pushHistory(true); renderSectionsForm(); renderPreview(); scheduleSave(); return; }
     if (act === 'up' && idx > 0) {
       [state.sections[idx-1], state.sections[idx]] = [state.sections[idx], state.sections[idx-1]];
-      renderSectionsForm(); renderPreview(); scheduleSave(); return;
+      pushHistory(true); renderSectionsForm(); renderPreview(); scheduleSave(); return;
     }
     if (act === 'down' && idx < state.sections.length - 1) {
       [state.sections[idx+1], state.sections[idx]] = [state.sections[idx], state.sections[idx+1]];
-      renderSectionsForm(); renderPreview(); scheduleSave(); return;
+      pushHistory(true); renderSectionsForm(); renderPreview(); scheduleSave(); return;
     }
     if (act === 'delete') {
       if (!confirm(`Delete "${sec.title}" section?`)) return;
       openSections.delete(card.dataset.key);
-      state.sections.splice(idx, 1); renderSectionsForm(); renderPreview(); scheduleSave(); return;
+      state.sections.splice(idx, 1); pushHistory(true); renderSectionsForm(); renderPreview(); scheduleSave(); return;
     }
     if (act === 'add-item') {
       const meta = SECTION_TYPES[sec.type]; if (!meta?.fields) return;
       sec.items = sec.items || [];
       sec.items.push(Object.fromEntries(meta.fields.map(f => [f, ''])));
-      renderSectionsForm(); renderPreview(); scheduleSave(); return;
+      pushHistory(true); renderSectionsForm(); renderPreview(); scheduleSave(); return;
     }
     if (act === 'remove-item') {
       const itemEl = btn.closest('.sec-item'); if (!itemEl) return;
       sec.items.splice(+itemEl.dataset.item, 1);
-      renderSectionsForm(); renderPreview(); scheduleSave(); return;
+      pushHistory(true); renderSectionsForm(); renderPreview(); scheduleSave(); return;
     }
   });
 }
@@ -888,6 +944,7 @@ if (addSectionBtn) {
     state.sections.push(section);
     openSections.clear();
     openSections.add(section.id);
+    pushHistory(true);
     renderSectionsForm(); renderPreview(); scheduleSave();
     addSectionSelect.value = '';
     const cards = sectionsHost.querySelectorAll('.sec-card');
@@ -1320,6 +1377,35 @@ function resetDesign() {
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
 }
 
+/* Reset all: put the CV text, labels and design back to the first-time template state.
+   The uploaded photo is kept because a photo is required on every CV. */
+function resetAll() {
+  if (!confirm('Reset all changes and bring back the original template CV? Your edits will be cleared.')) return;
+  const keepPhoto = state.personal && state.personal.photo;
+  const profile = readCachedProfile();
+  const fresh = migrate(seedStateFor(template, profile));
+  if (companyDef) applyCompanyToState(fresh, companyDef, profile);
+  if (keepPhoto) {
+    fresh.personal.photo = keepPhoto;
+  } else {
+    const u = getCachedUser();
+    const avatar = u ? loadAvatar(u) : '';
+    if (avatar) fresh.personal.photo = avatar;
+  }
+  state = fresh;
+  design = designForTemplate(template);
+  design.photo = { ...design.photo, show: true };
+  resetSurprise();
+  syncPersonalInputs();
+  renderSectionsForm();
+  syncLabelInputs();
+  syncDesignUI();
+  pushHistory(true);
+  renderPreview();
+  scheduleSave();
+  toast('Reset to the original template ✓', 'success');
+}
+
 /* Surprise: each click moves to the next CV template (every template on the
    site, one by one, in a shuffled order) with a new random design. Back / Next
    walk through the history of surprise designs and templates. */
@@ -1500,6 +1586,9 @@ document.getElementById('designNext').addEventListener('click', surpriseNext);
 updateSurpriseNav();
 document.getElementById('designUndo').addEventListener('click', undoDesign);
 document.getElementById('designRedo').addEventListener('click', redoDesign);
+document.getElementById('undoBtn')?.addEventListener('click', undoDesign);
+document.getElementById('redoBtn')?.addEventListener('click', redoDesign);
+document.getElementById('resetAllBtn')?.addEventListener('click', resetAll);
 
 /* ============================================================
    14. RESUME NAME / SAVE / MY RESUMES
@@ -2083,11 +2172,11 @@ document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
     if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
-    if (panel.classList.contains('open')) { e.preventDefault(); undoDesign(); }
+    e.preventDefault(); undoDesign();
   }
   if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
     if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
-    if (panel.classList.contains('open')) { e.preventDefault(); redoDesign(); }
+    e.preventDefault(); redoDesign();
   }
   if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveBtn?.click(); }
   if (e.key === 'Escape') {

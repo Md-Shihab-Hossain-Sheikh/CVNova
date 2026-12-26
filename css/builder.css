@@ -59,6 +59,7 @@
   gap: 6px;
   flex-wrap: wrap;
 }
+.btb-actions .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .builder-tpl-name {
   font-weight: 700;
   font-size: .95rem;

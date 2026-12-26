@@ -63,10 +63,11 @@ export function buildResumeHtml(resume, { watermark = true } = {}) {
   html, body { margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { position: relative; }
   @media print { html, body { height: auto !important; min-height: 0 !important; overflow: hidden !important; } }
-  .resume-print-root { width: 210mm; margin: 0 auto; }
+  /* Keep 8 mm clear at the bottom so the watermark footer never covers CV text. */
+  .resume-print-root { width: 210mm; margin: 0 auto; padding-bottom: 8mm; }
   .resume-print-root .cv-archetype {
     width: 100% !important;
-    min-height: 296.5mm;
+    min-height: 288mm;
     border-radius: 0 !important;
     box-shadow: none !important;
     font-size: var(--rp-fs, 14px);
