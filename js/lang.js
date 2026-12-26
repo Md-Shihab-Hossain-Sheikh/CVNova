@@ -447,7 +447,9 @@
     'months': 'মাস',
     'Days': 'দিন',
     'Pick a template…': 'একটি টেমপ্লেট বাছুন…',
-    'Pricing…': 'মূল্য…'
+    'Pricing…': 'মূল্য…',
+    'Open dashboard': 'ড্যাশবোর্ড খুলুন',
+    'Start building free': 'বিনামূল্যে শুরু করুন'
   };
 
   var BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
