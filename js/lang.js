@@ -290,6 +290,7 @@
     'all designs': 'সব ডিজাইন',
     'designs': 'ডিজাইন',
     'letters': 'চিঠি',
+    'Letters': 'চিঠি',
     'all letters': 'সব চিঠি',
     'Appointment': 'অ্যাপয়েন্টমেন্ট',
     'Application': 'আবেদন',
@@ -306,9 +307,12 @@
 
   var WORD_RE = /[A-Za-z0-9]/;
 
+  // Longest phrase first, so "all letters" wins over "letters".
+  var PHRASE_KEYS = Object.keys(PHRASES).sort(function (a, b) { return b.length - a.length; });
+
   function replacePhrases(text) {
     var out = text;
-    Object.keys(PHRASES).forEach(function (en) {
+    PHRASE_KEYS.forEach(function (en) {
       if (out.indexOf(en) === -1) return;
       // Whole words only, so "letters" never changes the middle of a word.
       if (WORD_RE.test(en)) {
