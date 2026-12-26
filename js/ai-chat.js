@@ -37,8 +37,20 @@ const CSS = `
 @media (max-width:600px){.ai-chat-btn{padding:9px 14px}}
 @media print{.ai-chat-btn,.ai-chat-panel{display:none}}
 /* The "Write with AI" row in every builder section card. */
-.ai-sec-row{margin:10px 0 0;flex-wrap:wrap;align-items:center}
-.ai-sec-row .form-hint{flex:1;min-width:140px;margin:0;font-size:0.78rem}
+.ai-sec-row{margin:10px 0 0 !important;padding:10px 0 0 !important;width:100%;box-sizing:border-box;
+  display:flex !important;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed var(--border,#e2e8f0)}
+.ai-sec-row .btn{flex:0 0 auto;white-space:nowrap;max-width:100%}
+.ai-sec-row .form-hint{flex:1 1 100%;order:3;min-width:0;margin:2px 0 0;font-size:0.76rem;line-height:1.4}
+/* Small pop-up list of standard values for short fields. */
+.field-pick{position:fixed;z-index:10002;width:min(230px,calc(100vw - 24px));padding:8px;border-radius:12px;
+  background:var(--surface,#fff);color:var(--text-main,#0f172a);border:1px solid var(--border-strong,#cbd5e1);
+  box-shadow:0 14px 34px rgba(15,23,42,.22);font-family:Inter,system-ui,sans-serif}
+.field-pick-head{font:700 0.78rem/1.3 Inter,system-ui,sans-serif;color:var(--text-soft,#475569);margin:2px 4px 6px}
+.field-pick-list{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow-y:auto}
+.field-pick-list button{border:1px solid var(--border,#e2e8f0);background:var(--bg-soft,#f8fafc);color:inherit;
+  border-radius:999px;padding:6px 11px;font:600 0.82rem Inter,system-ui,sans-serif;cursor:pointer}
+.field-pick-list button:hover{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
+.field-pick-foot{margin:8px 4px 0;font-size:0.72rem;line-height:1.35;color:var(--text-muted,#64748b)}
 .ai-step-row{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ai-step-row .form-hint{flex:1;min-width:140px;margin:0;font-size:0.78rem}
 .ai-dp-btn{margin-left:4px}
@@ -108,6 +120,9 @@ function readSectionInfo(card) {
         row.querySelectorAll('[data-field]').forEach((input) => {
             const name = input.dataset.field;
             if (!name) return;
+            // "label" is the name of the line (Father's Name, Blood Group…).
+            // That name must stay as the user wrote it, so AI never sees it.
+            if (name === 'label') return;
             if (!fields.includes(name)) fields.push(name);
             item[name] = input.value || '';
         });
@@ -195,9 +210,16 @@ function mountSectionAI() {
         writeBtn.type = 'button';
         const hint = el('span', 'form-hint', 'AI can draft this from your details. You can also write it yourself.');
 
+        // The Personal Information card holds the user's own facts (name,
+        // religion, blood group…). AI must not invent them, so show the guide.
+        const ownFacts = card.dataset.type === 'personal';
+        if (ownFacts) writeBtn.hidden = true;
         row.appendChild(helpBtn);
         row.appendChild(writeBtn);
         row.appendChild(hint);
+        if (ownFacts) {
+            hint.textContent = 'These are your own facts. Tap ▾ on a line to pick a standard value, or ? to see what to write.';
+        }
 
         helpBtn.addEventListener('click', () => {
             window.cvnovaAI.ask(sectionQuestion(readSectionInfo(card)));
@@ -421,7 +443,118 @@ async function writeField(input, btn) {
     }
 }
 
-/** Add the ✨ button to every CV field, including new section rows. */
+/* ---------------- Standard values for short fields ---------------- */
+
+// Short fields have only a few correct answers. The small button opens this
+// list, so the user picks the right one instead of asking the AI.
+const QUICK_SPECS = [
+    {
+        test: /marital/i,
+        title: 'Marital status',
+        options: ['Unmarried', 'Married', 'Single', 'Divorced', 'Widowed']
+    },
+    {
+        test: /religion/i,
+        title: 'Religion',
+        options: ['Islam', 'Hinduism', 'Christianity', 'Buddhism', 'Other']
+    },
+    {
+        test: /blood/i,
+        title: 'Blood group',
+        options: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+    },
+    {
+        test: /\bsex\b|gender/i,
+        title: 'Sex',
+        options: ['Male', 'Female', 'Other']
+    },
+    {
+        test: /nationality/i,
+        title: 'Nationality',
+        options: ['Bangladeshi', 'Indian', 'Pakistani', 'Nepali', 'Other']
+    }
+];
+
+// Short fields with no fixed list: the button shows a one-line guide instead.
+const HINT_SPECS = [
+    { test: /date of birth|\bdob\b/i, hint: 'Write the date as DD/MM/YYYY, like 01/01/2000.' },
+    { test: /father/i, hint: "Write your father's full name, like Md. Harun-or-Rashid." },
+    { test: /mother/i, hint: "Write your mother's full name, like Mst. Sufia Begum." },
+    { test: /\bnid\b|passport/i, hint: 'Write your National ID or passport number. Skip it if you do not want to show it.' },
+    { test: /present address|permanent address|address/i, hint: 'Write the full address: house or village, post office, district.' },
+    { test: /full name|\bname\b/i, hint: 'Write your name the same way on every document, like Md. Shihab Shak.' },
+    { test: /job title|position|designation/i, hint: 'Write the job you want, like Assistant Finance Manager.' },
+    { test: /company|employer/i, hint: 'Write the company name, like Meghna Group.' },
+    { test: /degree/i, hint: 'Write the degree, like BSc in CSE or BBS (Pass).' },
+    { test: /school|college|university|institute/i, hint: 'Write the school or university name, then the board or group if it applies.' },
+    { test: /dates?|year/i, hint: 'Write the years, like 2018 – 2019.' }
+];
+
+function quickSpecFor(input) {
+    const name = fieldName(input);
+    const id = String(input.id || '') + ' ' + String(input.name || '');
+    const hay = name + ' ' + id.replace(/[_-]/g, ' ');
+    const quick = QUICK_SPECS.find((spec) => spec.test.test(hay));
+    if (quick) return { kind: 'pick', title: quick.title, options: quick.options };
+    const hint = HINT_SPECS.find((spec) => spec.test.test(hay));
+    if (hint) return { kind: 'hint', title: name, hint: hint.hint };
+    return null;
+}
+
+let pickBox = null;
+
+function closePicker() {
+    if (!pickBox) return;
+    pickBox.remove();
+    pickBox = null;
+    document.removeEventListener('pointerdown', onPickOutside, true);
+    document.removeEventListener('keydown', onPickKey, true);
+}
+
+function onPickOutside(e) {
+    if (pickBox && !pickBox.contains(e.target)) closePicker();
+}
+
+function onPickKey(e) {
+    if (e.key === 'Escape') closePicker();
+}
+
+function openPicker(input, btn, spec) {
+    closePicker();
+    const box = el('div', 'field-pick');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', spec.title + ' choices');
+    box.appendChild(el('div', 'field-pick-head', spec.title));
+    const list = el('div', 'field-pick-list');
+    spec.options.forEach((value) => {
+        const b = el('button', null, value);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+            input.value = value;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            closePicker();
+            input.focus();
+            flash(spec.title + ': ' + value + '. Change it any time.');
+        });
+        list.appendChild(b);
+    });
+    box.appendChild(list);
+    box.appendChild(el('div', 'field-pick-foot', 'Pick one, or type your own in the box.'));
+    document.body.appendChild(box);
+    const r = btn.getBoundingClientRect();
+    const w = box.offsetWidth || 220;
+    const h = box.offsetHeight || 140;
+    const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    const top = r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8;
+    box.style.left = left + 'px';
+    box.style.top = top + 'px';
+    pickBox = box;
+    document.addEventListener('pointerdown', onPickOutside, true);
+    document.addEventListener('keydown', onPickKey, true);
+}
+
+/** Add the ✨ / ▾ button to every CV field, including new section rows. */
 function mountFieldAI() {
     const form = document.querySelector('.builder-form');
     if (!form) return;
@@ -436,16 +569,28 @@ function mountFieldAI() {
         if (skip.includes(type)) return;
         if (input.id === 'resumeName') return;
         if (letterForm && !input.dataset.lf) return;
+        const spec = input.tagName === 'TEXTAREA' ? null : quickSpecFor(input);
         label.dataset.aiMounted = '1';
         label.classList.add('has-ai');
         input.classList.add('has-ai-pad');
-        const btn = el('button', 'field-ai-btn', '✨');
+        const btn = el('button', 'field-ai-btn', spec ? (spec.kind === 'pick' ? '▾' : '?') : '✨');
         btn.type = 'button';
-        btn.title = 'Write this with AI, or fix my text';
-        btn.setAttribute('aria-label', 'Write ' + fieldName(input) + ' with AI');
+        if (spec && spec.kind === 'pick') btn.title = 'Pick a standard ' + spec.title.toLowerCase();
+        else if (spec) btn.title = spec.hint;
+        else btn.title = 'Write this with AI, or fix my text';
+        btn.setAttribute(
+            'aria-label',
+            spec && spec.kind === 'pick'
+                ? 'Pick ' + spec.title
+                : spec
+                  ? 'What to write in ' + fieldName(input)
+                  : 'Write ' + fieldName(input) + ' with AI'
+        );
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
+            if (spec && spec.kind === 'pick') { openPicker(input, btn, spec); return; }
+            if (spec && spec.kind === 'hint') { flash(spec.hint); input.focus(); return; }
             writeField(input, btn);
         });
         label.appendChild(btn);
