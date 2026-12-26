@@ -932,10 +932,6 @@
 [data-theme="dark"] .admin-target.ok { color: #6ee7b7; }
 [data-theme="dark"] .admin-target.bad { color: #fca5a5; }
 
-/* The floating language pill is for public pages. On the admin panel it covers
-   row buttons, so keep the panel clean. */
-.page-admin .lang-switch { display: none !important; }
-
 /* Premium packages (admin) */
 .premium-pkg-row {
   display: flex;

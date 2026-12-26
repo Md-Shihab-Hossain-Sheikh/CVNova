@@ -1,7 +1,7 @@
 {
   "name": "CVNova — CV & Resume Builder",
   "short_name": "CVNova",
-  "description": "Build a CV or resume with 700 English templates, edit every line and download an A4 PDF.",
+  "description": "Build a CV or resume with 5,400 CV templates (2,700 English + 2,700 Bangla) and 1,000 letter templates (500 English, 500 Bangla) — 6,400 templates in total. Edit every line and download an A4 PDF.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

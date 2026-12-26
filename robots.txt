@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /profile
+Disallow: /history
+
+Sitemap: https://md-shihab-hossain-sheikh.github.io/CVNova/sitemap.xml

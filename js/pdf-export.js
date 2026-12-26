@@ -50,7 +50,7 @@ export function buildResumeHtml(resume, { watermark = true } = {}) {
   const title = escAttr(resume.name || (state.personal && state.personal.fullName) || 'Resume');
   const useWatermark = watermark !== false;
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${template.lang === 'bn' ? 'bn' : 'en'}">
 <head>
 <meta charset="utf-8" />
 <title>${title}</title>

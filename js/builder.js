@@ -12,7 +12,7 @@ import { renderArchetype, DEFAULT_LABELS } from './renderers.js';
 import { hydrateTemplateThumbs } from './template-preview.js';
 import { exportResumePdf } from './pdf-export.js';
 import { fitToA4 } from './page-fit.js';
-import { seedStateFor, readCachedProfile, applyProfileToState, profileStarterSummary, cleanSkills } from './sample-data.js';
+import { seedStateFor, readCachedProfile, applyProfileToState, profileStarterSummary, cleanSkills, DEFAULT_LABELS_BN } from './sample-data.js';
 import { loadAvatar, getCachedUser } from './auth.js';
 import { getMyAccess } from './access.js';
 import { gatedDownload } from './download-gate.js';
@@ -1410,7 +1410,9 @@ function currentSurpriseEntry() {
 function applySurpriseEntry(entry) {
   if (!entry) return;
   const t = TEMPLATES.find(x => x.id === entry.templateId);
+  const prevLang = templateLang(template);
   if (t) template = t;
+  syncLabelsForTemplateLang(prevLang, templateLang(template));
   design = snapDesign(entry.design);
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
   updateTemplateLabels();
@@ -2010,12 +2012,27 @@ function updateTemplateLabels() {
   renderResumeName();
 }
 
+const templateLang = (t) => (t && t.lang === 'bn' ? 'bn' : 'en');
+/* Keep fixed CV labels (Contact, E-mail, Exam… / যোগাযোগ, ইমেইল…) in the CV's language.
+   Custom labels the user typed are kept. */
+function syncLabelsForTemplateLang(prevLang, nextLang) {
+  if (prevLang === nextLang) return;
+  const from = prevLang === 'bn' ? DEFAULT_LABELS_BN : DEFAULT_LABELS;
+  const to = nextLang === 'bn' ? DEFAULT_LABELS_BN : DEFAULT_LABELS;
+  const labels = { ...(state.labels || {}) };
+  Object.keys(to).forEach(k => { if (!labels[k] || labels[k] === from[k]) labels[k] = to[k]; });
+  state.labels = labels;
+  syncLabelInputs();
+}
+
 function applyTemplateSwitch(id) {
   const nt = TEMPLATES.find(t => t.id === id);
   if (!nt) return;
   if (nt.id === template.id) { switchModal.classList.remove('open'); return; }
+  const prevLang = templateLang(template);
   template = nt;
   design = designForTemplate(template);
+  syncLabelsForTemplateLang(prevLang, templateLang(template));
   resetSurprise();
   pushHistory(true); syncDesignUI(); renderPreview(); scheduleSave();
   updateTemplateLabels();

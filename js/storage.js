@@ -125,10 +125,15 @@ export function exportResume(id) {
 }
 export function exportAll() {
   const drafts = {};
+  const draftDataByTemplate = {};
+  const scopePrefix = K.DRAFT_DATA + ':';
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (k && k.startsWith(K.DESIGN_PREFIX)) {
       drafts[k.slice(K.DESIGN_PREFIX.length)] = safeParse(localStorage.getItem(k), null);
+    } else if (k && k.startsWith(scopePrefix)) {
+      const scope = k.slice(scopePrefix.length);
+      draftDataByTemplate[scope] = safeParse(localStorage.getItem(k), null);
     }
   }
   return {
@@ -137,7 +142,8 @@ export function exportAll() {
     exportedAt: new Date().toISOString(),
     resumes: _getAll(),
     drafts,
-    draftData: loadDraftData()
+    draftData: loadDraftData(),
+    draftDataByTemplate
   };
 }
 export function importJSON(obj, opts = {}) {
@@ -164,6 +170,11 @@ export function importJSON(obj, opts = {}) {
   } else if (obj.kind === 'cvnova-backup') {
     (obj.resumes || []).forEach(upsert);
     if (obj.draftData) { saveDraftData(obj.draftData); draftRestored = true; }
+    if (obj.draftDataByTemplate && typeof obj.draftDataByTemplate === 'object') {
+      Object.entries(obj.draftDataByTemplate).forEach(([scope, data]) => {
+        if (data != null) { saveDraftData(data, scope); draftRestored = true; }
+      });
+    }
     Object.entries(obj.drafts || {}).forEach(([tpl, design]) => {
       localStorage.setItem(K.DESIGN_PREFIX + tpl, JSON.stringify(design));
     });

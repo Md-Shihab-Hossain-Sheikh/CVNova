@@ -45,7 +45,6 @@
 .hc-overlay,
 .bg-panel,
 .bg-fab,
-.lang-switch,
 .nf-bar,
 .toast,
 .toast-stack,
@@ -105,7 +104,6 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  .lang-switch { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ---------- less work for weak phones ---------- */

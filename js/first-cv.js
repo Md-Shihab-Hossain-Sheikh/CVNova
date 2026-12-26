@@ -5,8 +5,8 @@
 // 1. A new visitor gets one offer: "Build my first CV — step by step".
 // 2. The offer opens the CV builder with a full-screen guide.
 // 3. The guide asks one thing at a time (CV type, name, contact, summary,
-//    education, skills, latest job, photo) and says, in English and Bangla,
-//    exactly what to write in each box. The summary can be written by AI.
+//    education, skills, latest job, photo) and says exactly what to write
+//    in each box.
 // 4. At the end it writes everything into the real CV and opens the FREE PDF
 //    with the CVNova watermark. No payment, no sign-in.
 // 5. The guide never shows again after it is finished or skipped.
@@ -21,10 +21,6 @@
   var params = new URLSearchParams(location.search);
   var isBuilder = Boolean(document.getElementById('sectionsForm'));
   var wantGuide = params.get('firstcv') === '1' || params.get('onb') === '1';
-
-  var BN = false;
-  try { BN = localStorage.getItem('cvnova-lang') === 'bn'; } catch (e) {}
-  function t(en, bn) { return BN ? bn : en; }
 
   /* ---------------- new user check ---------------- */
 
@@ -69,7 +65,6 @@
 .fc-body{padding:14px;overflow-y:auto;flex:1;overscroll-behavior:contain}\
 .fc-body h2{margin:0 0 6px;font-size:1.12rem;line-height:1.25}\
 .fc-body p.fc-lede{margin:0 0 12px;font-size:.88rem;line-height:1.5;color:#334155}\
-.fc-body p.fc-bn{margin:0 0 12px;font-size:.82rem;line-height:1.55;color:#64748b}\
 .fc-field{display:block;margin-bottom:11px}\
 .fc-field > span{display:block;font:700 .8rem Inter,system-ui,sans-serif;margin-bottom:4px}\
 .fc-field > small{display:block;font-size:.76rem;line-height:1.45;color:#64748b;margin:0 0 5px}\
@@ -77,11 +72,6 @@
   border:1.5px solid #cbd5e1;background:transparent;color:inherit;font:400 16px Inter,system-ui,sans-serif}\
 .fc-field textarea{min-height:92px;resize:vertical;line-height:1.5}\
 .fc-field input:focus,.fc-field textarea:focus{outline:none;border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.16)}\
-.fc-ai{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;border:1px solid #c7d2fe;background:#eef2ff;\
-  color:#4338ca;border-radius:999px;padding:8px 13px;min-height:38px;cursor:pointer;\
-  font:700 .8rem Inter,system-ui,sans-serif}\
-.fc-ai[disabled]{opacity:.6;cursor:default}\
-.fc-msg{font-size:.78rem;line-height:1.4;margin:2px 0 8px;color:#b45309}\
 .fc-types{display:grid;gap:9px}\
 .fc-type{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px;border-radius:12px;\
   border:1.5px solid #e2e8f0;background:transparent;color:inherit;cursor:pointer;font:inherit}\
@@ -224,14 +214,14 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function typeStep() {
     return {
-      title: t('Which CV do you need?', 'কোন ধরনের CV দরকার?'),
-      lede: t('Pick one. The editor will open with the right parts already in place.', 'একটি বাছুন। এডিটর সঠিক অংশগুলো আগেই সাজিয়ে দেবে।'),
+      title: 'Which CV do you need?',
+      lede: 'Pick one. The editor will open with the right parts already in place.',
       html: function () {
         var types = [
-          ['fresher', '🎓', t('Fresher / student', 'ফ্রেশার / শিক্ষার্থী'), t('No job yet. Study, projects and skills come first.', 'চাকরি নেই। পড়াশোনা, প্রজেক্ট ও দক্ষতা আগে।')],
-          ['experienced', '💼', t('Experienced (1–5 years)', 'অভিজ্ঞ (১–৫ বছর)'), t('Work first, then education and skills.', 'আগে কাজ, তারপর শিক্ষা ও দক্ষতা।')],
-          ['senior', '🏆', t('Senior / manager', 'সিনিয়র / ম্যানেজার'), t('Results, leadership and certificates.', 'ফলাফল, নেতৃত্ব ও সার্টিফিকেট।')],
-          ['change', '🔄', t('Career change', 'পেশা বদল'), t('Skills and training first, old jobs after.', 'আগে দক্ষতা ও প্রশিক্ষণ, পরে পুরোনো কাজ।')]
+          ['fresher', '🎓', 'Fresher / student', 'No job yet. Study, projects and skills come first.'],
+          ['experienced', '💼', 'Experienced (1–5 years)', 'Work first, then education and skills.'],
+          ['senior', '🏆', 'Senior / manager', 'Results, leadership and certificates.'],
+          ['change', '🔄', 'Career change', 'Skills and training first, old jobs after.']
         ];
         return '<div class="fc-types">' + types.map(function (x) {
           return '<button type="button" class="fc-type" data-ctype="' + x[0] + '">' +
@@ -252,11 +242,11 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function nameStep() {
     return {
-      title: t('Step 1 — your name and job title', 'ধাপ ১ — আপনার নাম ও পদবি'),
-      lede: t('These two lines sit at the top of the CV. A recruiter reads them first.', 'এই দুই লাইন CV-র ওপরে থাকে। নিয়োগকর্তা আগে এগুলোই পড়েন।'),
+      title: 'Step 1 — your name and job title',
+      lede: 'These two lines sit at the top of the CV. A recruiter reads them first.',
       html: function () {
-        return field('fcName', t('Full name', 'পুরো নাম'), t('Write your name as it is on your NID or certificate. Example: Md. Arif Hasan.', 'আপনার সার্টিফিকেটে যেভাবে আছে সেভাবে লিখুন। যেমন: মো. আরিফ হাসান।'), form.name, 'name') +
-          field('fcTitle', t('Job title you want', 'যে পদে আবেদন করবেন'), t('The job you apply for, not your old job. Example: Junior Accountant.', 'যে চাকরি চাইছেন সেটি লিখুন, পুরোনো চাকরি নয়। যেমন: জুনিয়র অ্যাকাউন্ট্যান্ট।'), form.title, 'text');
+        return field('fcName', 'Full name', 'Write your name as it is on your NID or certificate. Example: Md. Arif Hasan.', form.name, 'name') +
+          field('fcTitle', 'Job title you want', 'The job you apply for, not your old job. Example: Junior Accountant.', form.title, 'text');
       },
       collect: function (body) {
         form.name = val(body, 'fcName');
@@ -267,12 +257,12 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function contactStep() {
     return {
-      title: t('Step 2 — how they reach you', 'ধাপ ২ — কীভাবে যোগাযোগ করবে'),
-      lede: t('Use the phone you answer every day, and one simple email address.', 'যে ফোনে প্রতিদিন কথা বলেন সেটি দিন, আর একটি সহজ ইমেইল ঠিকানা।'),
+      title: 'Step 2 — how they reach you',
+      lede: 'Use the phone you answer every day, and one simple email address.',
       html: function () {
-        return field('fcEmail', t('Email', 'ইমেইল'), t('Example: arif.hasan@gmail.com. No nicknames.', 'যেমন: arif.hasan@gmail.com। ডাকনাম নয়।'), form.email, 'email') +
-          field('fcPhone', t('Phone', 'ফোন'), t('With the country code: +880 1712 345678.', 'দেশের কোডসহ: +৮৮০ ১৭১২ ৩৪৫৬৭৮।'), form.phone, 'tel') +
-          field('fcLocation', t('Where you live', 'আপনি কোথায় থাকেন'), t('City and country. Example: Dhaka, Bangladesh.', 'শহর ও দেশ। যেমন: ঢাকা, বাংলাদেশ।'), form.location, 'text');
+        return field('fcEmail', 'Email', 'Example: arif.hasan@gmail.com. No nicknames.', form.email, 'email') +
+          field('fcPhone', 'Phone', 'With the country code: +880 1712 345678.', form.phone, 'tel') +
+          field('fcLocation', 'Where you live', 'City and country. Example: Dhaka, Bangladesh.', form.location, 'text');
       },
       collect: function (body) {
         form.email = val(body, 'fcEmail');
@@ -284,43 +274,12 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function summaryStep() {
     return {
-      title: t('Step 3 — two lines about you', 'ধাপ ৩ — আপনার সম্পর্কে দুই লাইন'),
-      lede: t('Say what you do, how long you have done it, and one result. No long story.', 'কী করেন, কত দিন ধরে করেন আর একটি ফলাফল লিখুন। বড় গল্প নয়।'),
+      title: 'Step 3 — two lines about you',
+      lede: 'Say what you do, how long you have done it, and one result. No long story.',
       html: function () {
-        return '<label class="fc-field"><span>' + t('Short summary', 'সংক্ষিপ্ত সারাংশ') + '</span>' +
-          '<small>' + t('2 to 3 lines. Example: “Accountant with 3 years of experience in VAT and bank reconciliation. Cut monthly closing time by 3 days.”', '২–৩ লাইন। যেমন: “৩ বছরের অভিজ্ঞতা সম্পন্ন অ্যাকাউন্ট্যান্ট, ভ্যাট ও ব্যাংক মিলানোর কাজে দক্ষ। মাসিক হিসাব বন্ধ ৩ দিন কমিয়েছি।”') + '</small>' +
-          '<textarea id="fcSummary" rows="4">' + esc(form.summary) + '</textarea></label>' +
-          '<button type="button" class="fc-ai" id="fcAiWrite">✨ ' + t('Write this with AI', 'এআই দিয়ে লিখুন') + '</button>' +
-          '<p class="fc-msg" id="fcAiMsg" hidden></p>';
-      },
-      after: function (body) {
-        var box = body.querySelector('#fcSummary');
-        var btn = body.querySelector('#fcAiWrite');
-        var msg = body.querySelector('#fcAiMsg');
-        btn.addEventListener('click', async function () {
-          btn.disabled = true;
-          btn.textContent = '✨ ' + t('Writing…', 'লিখছে…');
-          msg.hidden = true;
-          try {
-            var ai = await import('./ai.js');
-            var text = await ai.writeSummary({
-              personal: { title: form.title, location: form.location },
-              experience: form.role || form.company ? [{ role: form.role, company: form.company, dates: form.dates, bullets: form.bullets }] : [],
-              skills: form.skills,
-              education: [form.degree, form.school].filter(Boolean).join(', '),
-              existing: box.value
-            });
-            box.value = text;
-          } catch (err) {
-            msg.hidden = false;
-            msg.textContent = (err && err.code === 'SIGN_IN')
-              ? t('Sign in to use AI. You can also write this yourself — the example above helps.', 'এআই ব্যবহার করতে সাইন ইন করুন। নিজেও লিখতে পারেন — ওপরের উদাহরণ দেখুন।')
-              : ((err && err.message) || t('AI did not answer. Write it yourself.', 'এআই উত্তর দেয়নি। নিজে লিখুন।'));
-          } finally {
-            btn.disabled = false;
-            btn.textContent = '✨ ' + t('Write this with AI', 'এআই দিয়ে লিখুন');
-          }
-        });
+        return '<label class="fc-field"><span>' + 'Short summary' + '</span>' +
+          '<small>' + '2 to 3 lines. Example: “Accountant with 3 years of experience in VAT and bank reconciliation. Cut monthly closing time by 3 days.”' + '</small>' +
+          '<textarea id="fcSummary" rows="4">' + esc(form.summary) + '</textarea></label>';
       },
       collect: function (body) {
         form.summary = val(body, 'fcSummary');
@@ -330,12 +289,12 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function eduStep() {
     return {
-      title: t('Step 4 — your education', 'ধাপ ৪ — আপনার শিক্ষা'),
-      lede: t('Write your highest exam first. The year can be a range.', 'সর্বোচ্চ পরীক্ষাটি আগে লিখুন। বছর একটি পরিসর হতে পারে।'),
+      title: 'Step 4 — your education',
+      lede: 'Write your highest exam first. The year can be a range.',
       html: function () {
-        return field('fcDegree', t('Exam or degree', 'পরীক্ষা বা ডিগ্রি'), t('Example: BBA in Accounting, or HSC (Business Studies).', 'যেমন: বিকম (হিসাববিজ্ঞান), বা এইচএসসি (ব্যবসায় শিক্ষা)।'), form.degree, 'text') +
-          field('fcSchool', t('School, college or university', 'স্কুল, কলেজ বা বিশ্ববিদ্যালয়'), t('Example: Dhaka College. Add the board if it applies.', 'যেমন: ঢাকা কলেজ। প্রযোজ্য হলে বোর্ড লিখুন।'), form.school, 'text') +
-          field('fcYears', t('Years', 'সাল'), t('Example: 2018 – 2022.', 'যেমন: ২০১৮ – ২০২২।'), form.years, 'text');
+        return field('fcDegree', 'Exam or degree', 'Example: BBA in Accounting, or HSC (Business Studies).', form.degree, 'text') +
+          field('fcSchool', 'School, college or university', 'Example: Dhaka College. Add the board if it applies.', form.school, 'text') +
+          field('fcYears', 'Years', 'Example: 2018 – 2022.', form.years, 'text');
       },
       collect: function (body) {
         form.degree = val(body, 'fcDegree');
@@ -347,10 +306,10 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function skillsStep() {
     return {
-      title: t('Step 5 — your skills', 'ধাপ ৫ — আপনার দক্ষতা'),
-      lede: t('Write 5 to 8 skills, separated by commas. Use the words a job ad uses.', '৫–৮টি দক্ষতা কমা দিয়ে লিখুন। চাকরির বিজ্ঞাপনে যে শব্দ থাকে সেগুলোই ব্যবহার করুন।'),
+      title: 'Step 5 — your skills',
+      lede: 'Write 5 to 8 skills, separated by commas. Use the words a job ad uses.',
       html: function () {
-        return field('fcSkills', t('Skills', 'দক্ষতা'), t('Example: Excel, Tally, VAT, Bank reconciliation, Communication.', 'যেমন: এক্সেল, ট্যালি, ভ্যাট, ব্যাংক মিলানো, যোগাযোগ।'), form.skills, 'text');
+        return field('fcSkills', 'Skills', 'Example: Excel, Tally, VAT, Bank reconciliation, Communication.', form.skills, 'text');
       },
       collect: function (body) {
         form.skills = val(body, 'fcSkills');
@@ -360,14 +319,14 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function jobStep() {
     return {
-      title: t('Step 6 — your latest job', 'ধাপ ৬ — সর্বশেষ চাকরি'),
-      lede: t('One job is enough for now. Two result lines are stronger than a long list.', 'এখন একটি চাকরিই যথেষ্ট। দুই লাইনের ফলাফল লম্বা তালিকার চেয়ে ভালো।'),
+      title: 'Step 6 — your latest job',
+      lede: 'One job is enough for now. Two result lines are stronger than a long list.',
       html: function () {
-        return field('fcRole', t('Your position', 'আপনার পদ'), t('Example: Senior Accountant.', 'যেমন: সিনিয়র অ্যাকাউন্ট্যান্ট।'), form.role, 'text') +
-          field('fcCompany', t('Company', 'প্রতিষ্ঠান'), t('Example: Meghna Group.', 'যেমন: মেঘনা গ্রুপ।'), form.company, 'text') +
-          field('fcDates', t('From – to', 'কখন থেকে কখন'), t('Example: 2022 – Present.', 'যেমন: ২০২২ – বর্তমান।'), form.dates, 'text') +
-          '<label class="fc-field"><span>' + t('Two results you are proud of', 'দুটি অর্জন') + '</span>' +
-          '<small>' + t('One per line. Start with a verb and add a number. Example: “Cut VAT errors by 40%.”', 'প্রতি লাইনে একটি। কাজের শব্দ দিয়ে শুরু করুন, একটি সংখ্যা দিন। যেমন: “ভ্যাট ভুল ৪০% কমিয়েছি।”') + '</small>' +
+        return field('fcRole', 'Your position', 'Example: Senior Accountant.', form.role, 'text') +
+          field('fcCompany', 'Company', 'Example: Meghna Group.', form.company, 'text') +
+          field('fcDates', 'From – to', 'Example: 2022 – Present.', form.dates, 'text') +
+          '<label class="fc-field"><span>' + 'Two results you are proud of' + '</span>' +
+          '<small>' + 'One per line. Start with a verb and add a number. Example: “Cut VAT errors by 40%.”' + '</small>' +
           '<textarea id="fcBullets" rows="3">' + esc(form.bullets) + '</textarea></label>';
       },
       collect: function (body) {
@@ -381,14 +340,14 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function photoStep() {
     return {
-      title: t('Step 7 — your photo', 'ধাপ ৭ — আপনার ছবি'),
-      lede: t('A clear face photo. Plain background, no cap or sunglasses. JPG or PNG.', 'পরিষ্কার মুখের ছবি। সাদামাটা ব্যাকগ্রাউন্ড, টুপি বা সানগ্লাস নয়। JPG বা PNG।'),
+      title: 'Step 7 — your photo',
+      lede: 'A clear face photo. Plain background, no cap or sunglasses. JPG or PNG.',
       html: function () {
         return '<div class="fc-photo"><div id="fcPhotoBox">' +
-          (pickedPhoto ? '<img alt="" src="' + pickedPhoto.preview + '">' : '<div class="fc-empty">' + t('No photo yet', 'এখনো ছবি নেই') + '</div>') +
-          '</div><div><label class="fc-file" for="fcPhotoInput">📷 ' + t('Choose a photo', 'ছবি বাছুন') + '</label>' +
+          (pickedPhoto ? '<img alt="" src="' + pickedPhoto.preview + '">' : '<div class="fc-empty">' + 'No photo yet' + '</div>') +
+          '</div><div><label class="fc-file" for="fcPhotoInput">📷 ' + 'Choose a photo' + '</label>' +
           '<input type="file" id="fcPhotoInput" accept="image/*" hidden>' +
-          '<p class="fc-msg" id="fcPhotoMsg">' + t('A photo is required before the free download.', 'ফ্রি ডাউনলোডের আগে ছবি লাগবে।') + '</p></div></div>';
+          '<p class="fc-msg" id="fcPhotoMsg">' + 'A photo is required before the free download.' + '</p></div></div>';
       },
       after: function (body) {
         var input = body.querySelector('#fcPhotoInput');
@@ -408,11 +367,11 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function designStep() {
     return {
-      title: t('Pick a design', 'একটি ডিজাইন বাছুন'),
-      lede: t('Tap a look you like. Your CV will open in this design. You can change it any time.', 'পছন্দের একটি ডিজাইনে চাপ দিন। আপনার CV এই ডিজাইনে খুলবে। পরে যেকোনো সময় বদলাতে পারবেন।'),
+      title: 'Pick a design',
+      lede: 'Tap a look you like. Your CV will open in this design. You can change it any time.',
       html: function () {
-        return '<div class="fc-tpls" id="fcTpls"><p class="fc-note">' + t('Loading designs…', 'ডিজাইন আসছে…') + '</p></div>' +
-          '<p class="fc-note">' + t('More designs are in “Style & colors” after the guide.', 'আরও ডিজাইন গাইডের পরে “Style & colors”-এ পাবেন।') + '</p>';
+        return '<div class="fc-tpls" id="fcTpls"><p class="fc-note">' + 'Loading designs…' + '</p></div>' +
+          '<p class="fc-note">' + 'More designs are in “Style & colors” after the guide.' + '</p>';
       },
       after: function (body) {
         var grid = body.querySelector('#fcTpls');
@@ -455,7 +414,7 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
             });
           });
         }).catch(function () {
-          grid.innerHTML = '<p class="fc-note">' + t('Designs did not load. You can pick one later in “Style & colors”.', 'ডিজাইন আসেনি। পরে “Style & colors”-এ বাছতে পারবেন।') + '</p>';
+          grid.innerHTML = '<p class="fc-note">' + 'Designs did not load. You can pick one later in “Style & colors”.' + '</p>';
         });
       }
     };
@@ -463,26 +422,26 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   function finishStep() {
     return {
-      title: t('All done — check and download', 'সব শেষ — দেখে নিন ও ডাউনলোড করুন'),
-      lede: t('Your free PDF carries a small CVNova watermark. You can change anything later.', 'ফ্রি পিডিএফে ছোট CVNova ওয়াটারমার্ক থাকবে। পরে যেকোনো কিছু বদলাতে পারবেন।'),
+      title: 'All done — check and download',
+      lede: 'Your free PDF carries a small CVNova watermark. You can change anything later.',
       html: function () {
         var rows = [
-          [t('Name', 'নাম'), form.name],
-          [t('Job title', 'পদবি'), form.title],
-          [t('Contact', 'যোগাযোগ'), [form.phone, form.email].filter(Boolean).join(' · ')],
-          [t('Summary', 'সারাংশ'), form.summary],
-          [t('Education', 'শিক্ষা'), [form.degree, form.school, form.years].filter(Boolean).join(', ')],
-          [t('Skills', 'দক্ষতা'), form.skills],
-          [t('Job', 'চাকরি'), [form.role, form.company, form.dates].filter(Boolean).join(', ')],
-          [t('Photo', 'ছবি'), pickedPhoto ? t('Added', 'যোগ হয়েছে') : t('Missing', 'নেই')],
-          [t('Design', 'ডিজাইন'), (window.__cvnovaTemplate && window.__cvnovaTemplate() || {}).name || '']
+          ['Name', form.name],
+          ['Job title', form.title],
+          ['Contact', [form.phone, form.email].filter(Boolean).join(' · ')],
+          ['Summary', form.summary],
+          ['Education', [form.degree, form.school, form.years].filter(Boolean).join(', ')],
+          ['Skills', form.skills],
+          ['Job', [form.role, form.company, form.dates].filter(Boolean).join(', ')],
+          ['Photo', pickedPhoto ? 'Added' : 'Missing'],
+          ['Design', (window.__cvnovaTemplate && window.__cvnovaTemplate() || {}).name || '']
         ].filter(function (r) { return String(r[1] || '').trim(); });
         return '<ul class="fc-review">' + rows.map(function (r) {
           return '<li><b>' + esc(r[0]) + '</b><span>' + esc(String(r[1]).slice(0, 160)) + '</span></li>';
         }).join('') + '</ul>' +
           '<p class="fc-msg" id="fcFinalMsg" hidden></p>';
       },
-      nextLabel: t('⬇ Download free PDF', '⬇ ফ্রি পিডিএফ ডাউনলোড')
+      nextLabel: '⬇ Download free PDF'
     };
   }
 
@@ -518,15 +477,15 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
       scrim = document.createElement('div');
       scrim.className = 'fc-scrim';
       scrim.innerHTML = '<div class="fc-card" role="dialog" aria-modal="true" aria-label="First CV guide">' +
-        '<div class="fc-top"><span class="fc-badge">CVNova · ' + t('First CV', 'প্রথম CV') + '</span>' +
+        '<div class="fc-top"><span class="fc-badge">CVNova · ' + 'First CV' + '</span>' +
         '<span class="fc-count" id="fcCount"></span>' +
-        '<button type="button" class="fc-x" id="fcClose" aria-label="' + t('Close the guide', 'গাইড বন্ধ করুন') + '">×</button></div>' +
+        '<button type="button" class="fc-x" id="fcClose" aria-label="' + 'Close the guide' + '">×</button></div>' +
         '<div class="fc-bar"><span id="fcFill"></span></div>' +
         '<div class="fc-body" id="fcBody"></div>' +
         '<div class="fc-foot">' +
-        '<button type="button" class="fc-btn ghost" id="fcBack">' + t('Back', 'পিছনে') + '</button>' +
-        '<button type="button" class="fc-btn primary fc-next" id="fcNext">' + t('Next', 'পরের ধাপ') + '</button>' +
-        '<button type="button" class="fc-btn link" id="fcSkip">' + t('Skip', 'বাদ দিন') + '</button>' +
+        '<button type="button" class="fc-btn ghost" id="fcBack">' + 'Back' + '</button>' +
+        '<button type="button" class="fc-btn primary fc-next" id="fcNext">' + 'Next' + '</button>' +
+        '<button type="button" class="fc-btn link" id="fcSkip">' + 'Skip' + '</button>' +
         '</div></div>';
       document.body.appendChild(scrim);
       document.body.classList.add('fc-guided');
@@ -550,7 +509,7 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     scrim.querySelector('#fcBack').style.visibility = stepIndex ? 'visible' : 'hidden';
     var nextBtn = scrim.querySelector('#fcNext');
     nextBtn.hidden = Boolean(step.noNext);
-    nextBtn.textContent = step.nextLabel || t('Next', 'পরের ধাপ');
+    nextBtn.textContent = step.nextLabel || 'Next';
     var first = body.querySelector('input, textarea');
     if (first && !step.nextLabel) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 60);
     body.scrollTop = 0;
@@ -610,11 +569,11 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     applyToBuilder();
     if (!pickedPhoto && !document.querySelector('.photo-preview img')) {
       msg.hidden = false;
-      msg.textContent = t('A photo is required. Go back one step and add it.', 'ছবি লাগবে। এক ধাপ পেছনে গিয়ে ছবি দিন।');
+      msg.textContent = 'A photo is required. Go back one step and add it.';
       return;
     }
     btn.disabled = true;
-    btn.textContent = t('Opening the PDF…', 'পিডিএফ খুলছে…');
+    btn.textContent = 'Opening the PDF…';
     setTimeout(async function () {
       var ok = false;
       try {
@@ -622,10 +581,10 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
       } catch (e) { ok = false; }
       markDone();
       btn.disabled = false;
-      btn.textContent = t('⬇ Download again', '⬇ আবার ডাউনলোড');
+      btn.textContent = '⬇ Download again';
       if (!ok) {
         msg.hidden = false;
-        msg.textContent = t('The PDF did not open. Tap Download PDF at the top of the builder.', 'পিডিএফ খোলেনি। বিল্ডারের ওপরে Download PDF চাপুন।');
+        msg.textContent = 'The PDF did not open. Tap Download PDF at the top of the builder.';
         return;
       }
       close();
@@ -649,10 +608,10 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     var card = document.createElement('div');
     card.className = 'fc-invite';
     card.innerHTML =
-      '<div class="fc-iv-text"><strong>' + t('Your first CV is ready 🎉', 'আপনার প্রথম CV তৈরি 🎉') + '</strong>' +
-      '<small>' + t('The free PDF has the CVNova watermark. Change the style, or start another CV any time.', 'ফ্রি পিডিএফে CVNova ওয়াটারমার্ক আছে। স্টাইল বদলান, বা যেকোনো সময় আরেকটি CV বানান।') + '</small></div>' +
-      '<button type="button" class="fc-btn primary" id="fcAgain">' + t('⬇ Download again', '⬇ আবার ডাউনলোড') + '</button>' +
-      '<button type="button" class="fc-btn link" id="fcCloseDone">' + t('Close', 'বন্ধ') + '</button>';
+      '<div class="fc-iv-text"><strong>' + 'Your first CV is ready 🎉' + '</strong>' +
+      '<small>' + 'The free PDF has the CVNova watermark. Change the style, or start another CV any time.' + '</small></div>' +
+      '<button type="button" class="fc-btn primary" id="fcAgain">' + '⬇ Download again' + '</button>' +
+      '<button type="button" class="fc-btn link" id="fcCloseDone">' + 'Close' + '</button>';
     document.body.appendChild(card);
     card.querySelector('#fcAgain').addEventListener('click', function () {
       if (typeof window.__cvnovaFreeDownload === 'function') window.__cvnovaFreeDownload();
@@ -671,10 +630,10 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     box.id = 'fcInvite';
     box.setAttribute('role', 'status');
     box.innerHTML =
-      '<div class="fc-iv-text"><strong>' + t('New here? Build your first CV', 'নতুন? আপনার প্রথম CV বানান') + '</strong>' +
-      '<small>' + t('Step by step, with AI help. Free PDF in about 5 minutes.', 'ধাপে ধাপে, এআই সাহায্যে। প্রায় ৫ মিনিটে ফ্রি পিডিএফ।') + '</small></div>' +
-      '<button type="button" class="fc-btn primary" id="fcStart">' + t('Start', 'শুরু') + '</button>' +
-      '<button type="button" class="fc-btn link" id="fcNo">' + t('Not now', 'পরে') + '</button>';
+      '<div class="fc-iv-text"><strong>' + 'New here? Build your first CV' + '</strong>' +
+      '<small>' + 'Step by step, simple questions. Free PDF in about 5 minutes.' + '</small></div>' +
+      '<button type="button" class="fc-btn primary" id="fcStart">' + 'Start' + '</button>' +
+      '<button type="button" class="fc-btn link" id="fcNo">' + 'Not now' + '</button>';
     document.body.appendChild(box);
     box.querySelector('#fcStart').addEventListener('click', function () {
       location.href = 'builder?firstcv=1';

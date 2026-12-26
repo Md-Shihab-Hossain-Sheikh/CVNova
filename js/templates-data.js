@@ -1,11 +1,13 @@
 // js/templates-data.js
-// CVNova — 2,700 unique English CV designs across 8 categories (200 original +
-// 500 named designs + 1,000 BD-person CVs + 1,000 book-format CVs). Every
-// template has its own name, archetype, accent color, font and paper tint.
+// CVNova — 5,400 unique CV designs across 8 categories and 2 languages:
+//   2,700 English (200 original + 500 named + 1,000 BD-person + 1,000 book-format)
+//   2,700 Bangla  (500 original + 2,200 Bangla mirrors of the English designs)
+// Every template has its own name, archetype, accent color, font and paper tint.
 import { defaultDesignFor } from './design-presets.js';
 import { EXTRA_TEMPLATES } from './templates-extra.js';
 import { BD_TEMPLATES } from './templates-extra2.js';
 import { BOOK_TEMPLATES } from './templates-book.js';
+import { buildBanglaTemplates } from './templates-bn.js';
 
 const STYLE_MAP = {
   modern: 't-modern', professional: 't-pro', minimal: 't-minimal',
@@ -298,7 +300,18 @@ const BOOK_MAPPED = BOOK_TEMPLATES.map(t => ({
   langLabel: 'English'
 }));
 
-export const TEMPLATES = [...BASE_TEMPLATES, ...EXTRA_MAPPED, ...BD_MAPPED, ...BOOK_MAPPED];
+const EN_TEMPLATES = [...BASE_TEMPLATES, ...EXTRA_MAPPED, ...BD_MAPPED, ...BOOK_MAPPED];
+
+// 2,700 Bangla CV templates: 500 original + 2,200 mirrors of the English designs.
+const BN_MAPPED = buildBanglaTemplates(EN_TEMPLATES).map(t => ({
+  ...t,
+  categoryLabel: LABEL[t.category],
+  styleClass: STYLE_MAP[t.category],
+  lang: 'bn',
+  langLabel: 'বাংলা'
+}));
+
+export const TEMPLATES = [...EN_TEMPLATES, ...BN_MAPPED];
 
 /* ============================================================
    UNIQUE LOOK PER TEMPLATE

@@ -279,6 +279,19 @@ export const DEFAULT_LABELS_BN = {
   declDate: 'তারিখ', declPlace: 'স্থান', declSign: 'স্বাক্ষর'
 };
 
+// Default section headings from mkSample() → Bangla, used by every Bangla sample.
+const BN_SECTION_TITLES = {
+  'Professional Summary': 'সারসংক্ষেপ',
+  'Work Experience': 'কর্মঅভিজ্ঞতা',
+  'Selected Projects': 'নির্বাচিত প্রকল্প',
+  'Education': 'শিক্ষাগত যোগ্যতা',
+  'Skills': 'দক্ষতা',
+  'Certifications': 'সার্টিফিকেশন',
+  'Languages': 'ভাষা',
+  'Awards': 'পুরস্কার',
+  'Publications': 'প্রকাশনা'
+};
+
 export const SAMPLE_STATES_BN = {
   modern: mkSample({
     personal: {
@@ -521,7 +534,13 @@ export function sampleStateFor(template) {
   const table = isBn ? SAMPLE_STATES_BN : SAMPLE_STATES;
   const base = table[cat] || table.modern;
   const clone = JSON.parse(JSON.stringify(base));
-  if (isBn) clone.labels = { ...DEFAULT_LABELS_BN };
+  if (isBn) {
+    clone.labels = { ...DEFAULT_LABELS_BN };
+    (clone.sections || []).forEach(sec => {
+      const bnTitle = BN_SECTION_TITLES[sec.title];
+      if (bnTitle) sec.title = bnTitle;
+    });
+  }
 
   if (template && template.person) {
     const slug = String(template.person).toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');

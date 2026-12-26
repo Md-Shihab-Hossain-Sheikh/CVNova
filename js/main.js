@@ -532,7 +532,7 @@
                         if (cb && cb.session) { user = cb.session.user; fromCallback = true; }
                         else if (cb && cb.error) callbackError = cb.error;
                     } catch (e) {}
-                    // Google/Facebook এরর নিয়ে ফিরলে লগইন পেজে বার্তা দেখান
+                    // Show the error message on the login page after a Google/Facebook error
                     if (callbackError) {
                         if (currentPage !== 'login' && currentPage !== 'register') {
                             window.location.replace('login');
@@ -544,7 +544,7 @@
                     }
                     applyAuthState(user || null);
                     recordLoginOnce(user);
-                    // Google/Facebook লগইন সফল হলে যে পেজে যেতে চেয়েছিল সেখানে যান
+                    // After a Google/Facebook login, go to the page the user wanted
                     if (fromCallback) {
                         const target = mod.nextPage();
                         if (currentPage !== target.split(/[?#]/)[0]) window.location.replace(target);
@@ -573,9 +573,9 @@
                             <span class="brand-mark">CV</span>
                             <span>CVNova</span>
                         </div>
-                        <p>Build a clean, professional CV with 1,700 English templates. Edit every line and download an A4 PDF from your phone.</p>
+                        <p>Build a clean, professional CV with 5,400 CV templates (2,700 English + 2,700 Bangla) and 1,000 letter templates (500 English, 500 Bangla) — 6,400 templates in total. Edit every line and download an A4 PDF from your phone.</p>
                     </div>
-                    <div class="footer-col">
+                    <div class="footer-col footer-col-product">
                         <h4>Product</h4>
                         <ul>
                             <li><a href="features">Features</a></li>

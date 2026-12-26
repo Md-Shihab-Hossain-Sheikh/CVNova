@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
-<title>CVNova — CV & Resume Builder with 1,700 Live Templates</title>
-<meta name="description" content="CVNova is a free CV & resume builder with 1,700 unique English templates, real live previews, profile auto-fill, easy one-click styling and A4 PDF export." />
+<title>CVNova — CV & Resume Builder with 5,400 CV & 1,000 Letter Templates</title>
+<meta name="description" content="CVNova is a free CV & resume builder with 2,700 English + 2,700 Bangla CV templates (5,400 CVs) and 1,000 letter templates (500 English, 500 Bangla) — 6,400 templates in total — real live previews, profile auto-fill, easy one-click styling and A4 PDF export." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="CVNova" />
+<meta property="og:title" content="CVNova — CV & Resume Builder with 6,400 Templates" />
+<meta property="og:description" content="Build a clean, professional CV in minutes: 5,400 CV templates (2,700 English + 2,700 Bangla) and 1,000 letter templates (500 English, 500 Bangla), live preview and A4 PDF download." />
+<meta name="twitter:card" content="summary" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
@@ -56,7 +61,6 @@
 
     /* Footer: tighter spacing, the links stay. */
     .page-landing .footer { padding-top: 18px; }
-    .page-landing .footer-grid { gap: 16px; }
     .page-landing .footer-brand p { display: none; }
     .page-landing .footer-col h4 { margin-bottom: 6px; }
     .page-landing .footer-col a { line-height: 1.7; }
@@ -69,10 +73,10 @@
 <section class="hero">
     <div class="container hero-grid">
         <div>
-            <span class="eyebrow">1,700 Templates · Live Editing · A4 PDF</span>
+            <span class="eyebrow">5,400 CV Templates (2,700 English + 2,700 Bangla) + 1,000 Letter Templates · 6,400 Total · A4 PDF</span>
             <h1 class="mt-4">Build a <span class="hl hl-animated">job-winning CV</span> in minutes.</h1>
             <p class="lead">
-                Pick one of 1,700 designs, edit each line, and download an A4 PDF.
+                Pick one of 5,400 CV templates (2,700 English + 2,700 Bangla) or 1,000 letter templates (500 English, 500 Bangla) — 6,400 templates in total. Edit each line, and download an A4 PDF.
             </p>
             <div class="hero-typing" aria-hidden="true">
                 <span class="live-dot"></span>
@@ -84,15 +88,19 @@
                     Start building free
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
-                <a href="templates" class="btn btn-secondary btn-lg">Browse 1,700 templates</a>
+                <a href="templates" class="btn btn-secondary btn-lg">Browse 5,400 templates</a>
                 <button type="button" class="btn btn-ghost btn-lg tour-open-btn" id="openTourBtn"><span class="tour-open-ic" aria-hidden="true">▶</span> Watch 1-min demo</button>
             </div>
             <div class="hero-trust">
-                <span>1,700 templates</span>
+                <span>2,700 English CV templates</span>
+                <span class="dot"></span>
+                <span>2,700 Bangla CV templates</span>
+                <span class="dot"></span>
+                <span>1,000 letter templates (500 Bangla)</span>
+                <span class="dot"></span>
+                <span>6,400 total</span>
                 <span class="dot"></span>
                 <span>Pay by bKash</span>
-                <span class="dot"></span>
-                <span>English templates</span>
             </div>
         </div>
     </div>
@@ -111,7 +119,7 @@
         <div class="template-grid" id="homeTemplateGrid"></div>
         <div class="home-tpl-more">
             <a href="templates?cat=modern" class="btn btn-primary" id="homeTplMore">See all Modern templates →</a>
-            <a href="templates" class="btn btn-secondary">Browse all 1,700 templates →</a>
+            <a href="templates" class="btn btn-secondary">Browse all 5,400 templates →</a>
             <a href="companies" class="btn btn-ghost">🏢 Make a CV for a company →</a>
         </div>
         <noscript>
@@ -189,12 +197,12 @@
             </div>
             <div class="th-hero">
               <div>
-                <span class="th-eyebrow">1,700 TEMPLATES · LIVE EDITING · A4 PDF</span>
+                <span class="th-eyebrow">5,400 CV + 1,000 LETTER TEMPLATES (2,700 ENGLISH + 2,700 BANGLA) · 6,400 TOTAL</span>
                 <h3>Build a <em>job-winning CV</em> in minutes.</h3>
-                <p>Pick one of 1,700 designs, edit each line, and download an A4 PDF.</p>
+                <p>Pick one of 5,400 CV templates (2,700 English + 2,700 Bangla) or 1,000 letter templates (500 English, 500 Bangla). Edit each line, and download an A4 PDF.</p>
                 <div class="th-actions">
                   <span class="th-btn primary" id="tourHomeStart">Start building free →</span>
-                  <span class="th-btn ghost">Browse 1,700 templates</span>
+                  <span class="th-btn ghost">Browse 5,400 templates</span>
                 </div>
               </div>
               <div class="th-cv">
@@ -208,7 +216,7 @@
           <!-- Scene 2: Templates -->
           <section class="tour-scene tour-tpls" data-scene="templates">
             <div class="tt-head">
-              <h3>1,700 Templates</h3>
+              <h3>5,400 CV Templates</h3>
               <span class="tt-pills"><span class="on">All</span><span>Modern</span><span>Professional</span><span>Minimal</span><span>ATS</span></span>
             </div>
             <div class="tt-grid">
