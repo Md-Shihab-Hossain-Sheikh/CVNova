@@ -206,6 +206,16 @@
     'Resume Builder': 'রিজিউমে বিল্ডার',
     'My CVs': 'আমার CV',
     'Create': 'তৈরি করুন',
+    'Builder': 'বিল্ডার',
+    'Browse': 'দেখুন',
+    'Get Started': 'শুরু করুন',
+    'Decline': 'না',
+    'Accept all': 'সব গ্রহণ করুন',
+    'privacy policy': 'প্রাইভেসি পলিসি',
+    'A tiny note about cookies.': 'কুকি নিয়ে ছোট্ট একটি নোট।',
+    "We use a few essential cookies to make CVNova work. We don't sell anything. Read our": 'CVNova চালাতে আমরা কয়েকটি জরুরি কুকি ব্যবহার করি। আমরা কিছু বিক্রি করি না। পড়ুন আমাদের',
+    'Templates library': 'টেমপ্লেট লাইব্রেরি',
+    'Browse all designs': 'সব ডিজাইন দেখুন',
 
     // ---- Templates page cards ----
     'Achievements': 'অর্জন',
