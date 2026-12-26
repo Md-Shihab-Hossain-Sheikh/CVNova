@@ -2033,6 +2033,10 @@ function applyTemplateSwitch(id) {
   toast(`Switched to ${template.name} — your data is kept ✓`, 'success');
 }
 
+/* The first-CV guide picks a design through these two hooks. */
+window.__cvnovaApplyTemplate = applyTemplateSwitch;
+window.__cvnovaTemplate = () => ({ id: template.id, name: template.name });
+
 switchGrid.addEventListener('click', e => {
   const card = e.target.closest('[data-switch-tpl]');
   if (card) applyTemplateSwitch(card.dataset.switchTpl);

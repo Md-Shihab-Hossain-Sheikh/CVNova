@@ -4,12 +4,12 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v36';
+const CACHE = 'cvnova-v37';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
-const PHONE_CSS = 'css/phone.css?v=36';
+const PHONE_CSS = 'css/phone.css?v=37';
 // Same reason for the injected scripts: a versioned URL skips the CDN cache.
-const ASSET_V = '?v=36';
+const ASSET_V = '?v=37';
 const CORE = [
     './',
     'manifest.json',

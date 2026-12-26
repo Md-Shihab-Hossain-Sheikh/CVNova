@@ -105,6 +105,16 @@
 .fc-review li{display:flex;gap:8px;font-size:.84rem;line-height:1.4;background:#f8fafc;border:1px solid #e5e7eb;\
   border-radius:10px;padding:8px 10px}\
 .fc-review b{flex:0 0 92px;font-size:.78rem;color:#475569}\
+.fc-tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}\
+.fc-tpl{display:block;padding:0;border:2px solid #e2e8f0;border-radius:11px;overflow:hidden;background:#f8fafc;\
+  cursor:pointer;text-align:left;color:inherit;font:inherit}\
+.fc-tpl:hover{border-color:#a5b4fc}\
+.fc-tpl .tpl-thumb{display:block;width:100%;aspect-ratio:3/4;border-bottom:0;background:#eef2f7}\
+.fc-tpl .fc-tpl-name{display:block;padding:6px 7px;font:700 .72rem Inter,system-ui,sans-serif;\
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
+.fc-tpl.on{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.2)}\
+.fc-tpl.on .fc-tpl-name{color:#4338ca}\
+.fc-note{font-size:.76rem;line-height:1.45;color:#64748b;margin:0 0 4px}\
 .fc-invite{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:9997;\
   max-width:430px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;\
   border-radius:16px;background:var(--surface,#fff);color:var(--text-main,#0f172a);border:1px solid #e2e8f0;\
@@ -390,6 +400,63 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     };
   }
 
+  var chosenTpl = '';
+
+  function designStep() {
+    return {
+      title: t('Pick a design', 'একটি ডিজাইন বাছুন'),
+      lede: t('Tap a look you like. Your CV will open in this design. You can change it any time.', 'পছন্দের একটি ডিজাইনে চাপ দিন। আপনার CV এই ডিজাইনে খুলবে। পরে যেকোনো সময় বদলাতে পারবেন।'),
+      html: function () {
+        return '<div class="fc-tpls" id="fcTpls"><p class="fc-note">' + t('Loading designs…', 'ডিজাইন আসছে…') + '</p></div>' +
+          '<p class="fc-note">' + t('More designs are in “Style & colors” after the guide.', 'আরও ডিজাইন গাইডের পরে “Style & colors”-এ পাবেন।') + '</p>';
+      },
+      after: function (body) {
+        var grid = body.querySelector('#fcTpls');
+        if (!grid) return;
+        Promise.all([import('./templates-data.js'), import('./template-preview.js')]).then(function (mods) {
+          var TEMPLATES = mods[0].TEMPLATES;
+          var hydrate = mods[1].hydrateTemplateThumbs;
+          var cur = (window.__cvnovaTemplate && window.__cvnovaTemplate()) || null;
+          var cats = startId === 'fresher' ? ['student', 'modern', 'minimal']
+            : startId === 'senior' ? ['executive', 'professional', 'minimal']
+            : startId === 'change' ? ['creative', 'modern', 'ats']
+            : ['modern', 'professional', 'minimal'];
+          var picks = [];
+          function add(tpl) { if (tpl && !picks.some(function (p) { return p.id === tpl.id; })) picks.push(tpl); }
+          if (cur) add(TEMPLATES.find(function (x) { return x.id === cur.id; }));
+          cats.forEach(function (c) {
+            TEMPLATES.filter(function (x) { return x.category === c && !/^(bd|en|bk)-/.test(x.id); })
+              .sort(function (a, b) { return b.popularity - a.popularity; })
+              .slice(0, 2).forEach(add);
+          });
+          picks = picks.slice(0, 6);
+          if (!picks.length) return;
+          grid.innerHTML = picks.map(function (x) {
+            var on = chosenTpl ? chosenTpl === x.id : (cur && cur.id === x.id);
+            return '<button type="button" class="fc-tpl' + (on ? ' on' : '') + '" data-tpl="' + esc(x.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+              '<span class="tpl-thumb" data-tpl-id="' + esc(x.id) + '"></span>' +
+              '<span class="fc-tpl-name">' + esc(x.name) + '</span></button>';
+          }).join('');
+          try { hydrate(grid); } catch (e) {}
+          grid.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-tpl]');
+            if (!b) return;
+            var id = b.dataset.tpl;
+            if (typeof window.__cvnovaApplyTemplate === 'function') window.__cvnovaApplyTemplate(id);
+            chosenTpl = id;
+            grid.querySelectorAll('.fc-tpl').forEach(function (x) {
+              var on = x === b;
+              x.classList.toggle('on', on);
+              x.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+          });
+        }).catch(function () {
+          grid.innerHTML = '<p class="fc-note">' + t('Designs did not load. You can pick one later in “Style & colors”.', 'ডিজাইন আসেনি। পরে “Style & colors”-এ বাছতে পারবেন।') + '</p>';
+        });
+      }
+    };
+  }
+
   function finishStep() {
     return {
       title: t('All done — check and download', 'সব শেষ — দেখে নিন ও ডাউনলোড করুন'),
@@ -403,7 +470,8 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
           [t('Education', 'শিক্ষা'), [form.degree, form.school, form.years].filter(Boolean).join(', ')],
           [t('Skills', 'দক্ষতা'), form.skills],
           [t('Job', 'চাকরি'), [form.role, form.company, form.dates].filter(Boolean).join(', ')],
-          [t('Photo', 'ছবি'), pickedPhoto ? t('Added', 'যোগ হয়েছে') : t('Missing', 'নেই')]
+          [t('Photo', 'ছবি'), pickedPhoto ? t('Added', 'যোগ হয়েছে') : t('Missing', 'নেই')],
+          [t('Design', 'ডিজাইন'), (window.__cvnovaTemplate && window.__cvnovaTemplate() || {}).name || '']
         ].filter(function (r) { return String(r[1] || '').trim(); });
         return '<ul class="fc-review">' + rows.map(function (r) {
           return '<li><b>' + esc(r[0]) + '</b><span>' + esc(String(r[1]).slice(0, 160)) + '</span></li>';
@@ -437,7 +505,7 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     if (!startId) steps.push(typeStep());
     steps.push(nameStep(), contactStep(), summaryStep(), eduStep(), skillsStep());
     if (startId !== 'fresher') steps.push(jobStep());
-    steps.push(photoStep(), finishStep());
+    steps.push(photoStep(), designStep(), finishStep());
   }
 
   function render() {
