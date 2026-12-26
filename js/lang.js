@@ -289,6 +289,10 @@
     'templates': 'টেমপ্লেট',
     'all designs': 'সব ডিজাইন',
     'designs': 'ডিজাইন',
+    'letters': 'চিঠি',
+    'all letters': 'সব চিঠি',
+    'Appointment': 'অ্যাপয়েন্টমেন্ট',
+    'Application': 'আবেদন',
     'all categories': 'সব ক্যাটাগরি',
     'showing': 'দেখানো হচ্ছে',
     'per page': 'প্রতি পেজে'
@@ -300,10 +304,20 @@
     return text.replace(/[0-9]/g, function (d) { return BN_DIGITS[+d]; });
   }
 
+  var WORD_RE = /[A-Za-z0-9]/;
+
   function replacePhrases(text) {
     var out = text;
     Object.keys(PHRASES).forEach(function (en) {
-      if (out.indexOf(en) !== -1) out = out.split(en).join(PHRASES[en]);
+      if (out.indexOf(en) === -1) return;
+      // Whole words only, so "letters" never changes the middle of a word.
+      if (WORD_RE.test(en)) {
+        var safe = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var re = new RegExp('(^|[^A-Za-z0-9])' + safe + '(?![A-Za-z0-9])', 'g');
+        out = out.replace(re, function (m, lead) { return lead + PHRASES[en]; });
+      } else {
+        out = out.split(en).join(PHRASES[en]);
+      }
     });
     return out;
   }
