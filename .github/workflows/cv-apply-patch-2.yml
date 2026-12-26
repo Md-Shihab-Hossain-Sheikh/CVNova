@@ -1,0 +1,26 @@
+name: cv apply patch 2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download patch
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -sfL "https://filebin.net/cvnova2-1798276997/patch.tar.gz" -o patch.tar.gz; then break; fi
+            sleep 4
+          done
+          tar xzf patch.tar.gz -C .
+      - name: Commit
+        run: |
+          git config user.name "CVNova Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix fresher CV layout: one section per type, keep education and skills"
+          git push origin HEAD:main
