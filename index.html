@@ -98,76 +98,25 @@
     </div>
 </section>
 
-<!-- LIVE TEMPLATE PREVIEWS -->
+<!-- LIVE TEMPLATE PREVIEWS: one place, sorted by style -->
 <section class="section section-sm home-tpl-section" id="template-preview">
     <div class="container">
-        <div class="section-head">
-            <span class="eyebrow">Live previews</span>
-            <h2 class="mt-4">See the CV <span class="gradient-text">before you click</span></h2>
-            <p class="lead">Open a card to see the full CV. Edit every line and download as PDF.</p>
+        <div class="section-head home-gallery-title">
+            <span class="eyebrow">Template gallery</span>
+            <h2 class="mt-4">All CVs in one place, <span class="gradient-text">sorted by style</span></h2>
+            <p class="lead">Pick a style. See its best designs with a real live CV inside. Open any card, edit every line, and download an A4 PDF.</p>
         </div>
-        <div class="template-grid" id="homeTemplateGrid">
-            <article class="template-card" data-preview-tpl="aurora" tabindex="0" role="button" aria-label="Preview Aurora template">
-                <div class="tpl-thumb" data-tpl-id="aurora">
-                    <span class="tpl-live-badge">Live preview</span>
-                    <span class="tpl-zoom-hint">Click to see full CV</span>
-                </div>
-                <div class="template-info">
-                    <div><div class="name">Aurora</div><div class="cat">Modern</div></div>
-                    <span class="tpl-pop">★ 98</span>
-                </div>
-                <div class="template-cta">
-                    <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="aurora">Preview</button>
-                    <a href="builder?t=aurora" class="btn btn-primary btn-sm">Use template</a>
-                </div>
-            </article>
-            <article class="template-card" data-preview-tpl="classic-pro" tabindex="0" role="button" aria-label="Preview Classic Pro template">
-                <div class="tpl-thumb" data-tpl-id="classic-pro">
-                    <span class="tpl-live-badge">Live preview</span>
-                    <span class="tpl-zoom-hint">Click to see full CV</span>
-                </div>
-                <div class="template-info">
-                    <div><div class="name">Classic Pro</div><div class="cat">Professional</div></div>
-                    <span class="tpl-pop">★ 94</span>
-                </div>
-                <div class="template-cta">
-                    <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="classic-pro">Preview</button>
-                    <a href="builder?t=classic-pro" class="btn btn-primary btn-sm">Use template</a>
-                </div>
-            </article>
-            <article class="template-card" data-preview-tpl="sunset-pop" tabindex="0" role="button" aria-label="Preview Sunset Pop template">
-                <div class="tpl-thumb" data-tpl-id="sunset-pop">
-                    <span class="tpl-live-badge">Live preview</span>
-                    <span class="tpl-zoom-hint">Click to see full CV</span>
-                </div>
-                <div class="template-info">
-                    <div><div class="name">Sunset Pop</div><div class="cat">Creative</div></div>
-                    <span class="tpl-pop">★ 93</span>
-                </div>
-                <div class="template-cta">
-                    <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="sunset-pop">Preview</button>
-                    <a href="builder?t=sunset-pop" class="btn btn-primary btn-sm">Use template</a>
-                </div>
-            </article>
-            <article class="template-card" data-preview-tpl="pure-ats" tabindex="0" role="button" aria-label="Preview Pure ATS template">
-                <div class="tpl-thumb" data-tpl-id="pure-ats">
-                    <span class="tpl-live-badge">Live preview</span>
-                    <span class="tpl-zoom-hint">Click to see full CV</span>
-                </div>
-                <div class="template-info">
-                    <div><div class="name">Pure ATS</div><div class="cat">ATS-Friendly</div></div>
-                    <span class="tpl-pop">★ 99</span>
-                </div>
-                <div class="template-cta">
-                    <button type="button" class="btn btn-secondary btn-sm" data-preview-tpl="pure-ats">Preview</button>
-                    <a href="builder?t=pure-ats" class="btn btn-primary btn-sm">Use template</a>
-                </div>
-            </article>
-        </div>
-        <div style="text-align: center; margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <div class="home-tpl-tabs" id="homeTplTabs" role="tablist" aria-label="CV styles"></div>
+        <p class="home-tpl-note" id="homeTplNote" aria-live="polite"></p>
+        <div class="template-grid" id="homeTemplateGrid"></div>
+        <div class="home-tpl-more">
+            <a href="templates?cat=modern" class="btn btn-primary" id="homeTplMore">See all Modern templates →</a>
             <a href="templates" class="btn btn-secondary">Browse all 1,700 templates →</a>
-            <a href="companies" class="btn btn-secondary">🏢 Make a CV for a company →</a>
+            <a href="companies" class="btn btn-ghost">🏢 Make a CV for a company →</a>
         </div>
+        <noscript>
+            <p class="home-tpl-note"><a href="templates">Browse all templates →</a></p>
+        </noscript>
     </div>
 </section>
 
@@ -465,23 +414,7 @@
 })();
 </script>
 
-<script type="module">
-    import { hydrateTemplateThumbs, fitAllThumbs, openTemplatePreview, bindPreviewTriggers } from './js/template-preview.js';
-
-    const grid = document.getElementById('homeTemplateGrid');
-    if (grid) {
-        hydrateTemplateThumbs(grid);
-        requestAnimationFrame(() => fitAllThumbs(grid));
-        bindPreviewTriggers(grid);
-        grid.addEventListener('keydown', (e) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            const card = e.target.closest('.template-card');
-            if (!card || e.target !== card) return;
-            e.preventDefault();
-            openTemplatePreview(card.dataset.previewTpl);
-        });
-    }
-</script>
+<script type="module" src="js/home-gallery.js"></script>
 <script src="js/first-cv.js" defer></script>
 
 </body>
