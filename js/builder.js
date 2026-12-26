@@ -19,6 +19,7 @@ import { gatedDownload } from './download-gate.js';
 import { quote, taka, SERVICE_CHARGE } from './pricing.js';
 import { scheduleGallerySave, saveGalleryNow } from './gallery.js';
 import { archivePhoto } from './photo-vault.js';
+import { scoreResume, reviewBeforeDownload, openScoreCard } from './cv-score.js';
 
 /* ============================================================
    0. PARAMS + BOOT
@@ -207,6 +208,86 @@ if (initialResume) {
 
 // Photo is required on every CV — never hide it.
 design.photo = { ...design.photo, show: true };
+
+/* ============================================================
+   3b. CV TYPE (new CV / old CV, chosen from the templates page)
+   ============================================================ */
+const CV_STARTS = {
+  fresher: {
+    label: 'Fresher / student CV',
+    drop: ['experience'],
+    add: ['projects', 'certifications'],
+    order: ['summary', 'education', 'projects', 'skills', 'certifications', 'languages', 'awards'],
+    summary: 'Write 2–3 lines: what you study or train in, your strongest skill, and the job you want next. No work experience yet? Add your projects, training and volunteering in step 3.'
+  },
+  experienced: {
+    label: 'Experienced CV',
+    add: ['certifications'],
+    order: ['summary', 'experience', 'education', 'skills', 'projects', 'certifications', 'training', 'languages'],
+    summary: 'Write 2–3 lines: your job title, your years of experience and one result you are proud of. Put your latest job first in step 3.'
+  },
+  senior: {
+    label: 'Senior / manager CV',
+    add: ['certifications', 'awards'],
+    order: ['summary', 'experience', 'education', 'skills', 'certifications', 'awards', 'languages', 'memberships'],
+    summary: 'Write 2–3 lines: the teams and budgets you lead, your main strength as a manager and one clear result. Lead with your last 2 roles only.'
+  },
+  change: {
+    label: 'Career change CV',
+    drop: ['experience'],
+    add: ['projects', 'training', 'certifications'],
+    order: ['summary', 'skills', 'projects', 'training', 'education', 'certifications', 'experience'],
+    summary: 'Write 2–3 lines: the job you want now, the skills and training you already have for it, and how your past work helps in the new role.'
+  }
+};
+
+function sectionStub(type) {
+  const meta = SECTION_TYPES[type];
+  if (!meta) return null;
+  const base = { id: type, type, title: meta.label, visible: true, column: 'main' };
+  const items = {
+    projects: [{ name: '', role: '', dates: '', link: '', description: '' }],
+    certifications: [{ name: '', issuer: '', dates: '', id: '' }],
+    training: [{ name: '', institution: '', dates: '', description: '' }],
+    awards: [{ name: '', issuer: '', dates: '', description: '' }],
+    languages: [{ name: '', level: '' }],
+    memberships: [{ name: '', role: '', organization: '', dates: '' }]
+  };
+  if (type === 'skills') { base.column = 'sidebar'; base.content = ''; return base; }
+  base.items = items[type] || [{ title: '', subtitle: '', dates: '', description: '' }];
+  return base;
+}
+
+/** Rearrange the CV for the type the user picked on the templates page. */
+function applyCvStart(startId) {
+  const def = CV_STARTS[startId];
+  if (!def) return false;
+  let secs = (state.sections || []).slice();
+  if (def.drop) secs = secs.filter((s) => !def.drop.includes(s.type));
+  (def.add || []).forEach((type) => {
+    if (!secs.some((s) => s.type === type)) {
+      const stub = sectionStub(type);
+      if (stub) secs.push(stub);
+    }
+  });
+  const rank = (type) => {
+    const i = def.order.indexOf(type);
+    return i === -1 ? 99 : i;
+  };
+  secs.sort((a, b) => rank(a.type) - rank(b.type));
+  state.sections = secs;
+  if (def.summary) {
+    const sum = secs.find((s) => s.type === 'summary');
+    if (sum) sum.content = def.summary;
+  }
+  return true;
+}
+
+const startId = params.get('start') || '';
+if (!initialResume && startId && applyCvStart(startId)) {
+  pendingName = pendingName || (CV_STARTS[startId].label + ' — ' + (state.personal.fullName || 'My CV'));
+  setTimeout(() => toast(CV_STARTS[startId].label + ' layout ready. Fill your own details ✓', 'success'), 400);
+}
 
 if (!companyDef && state.targetCompany && state.targetCompany.id) {
   companyDef = findCompany(state.targetCompany.id) || null;
@@ -1740,7 +1821,29 @@ for (const id of ['printBtn', 'finishPrintBtn']) {
   if (btn) btn.addEventListener('click', () => document.getElementById('downloadBtn')?.click());
 }
 
-document.getElementById('downloadBtn').addEventListener('click', () => {
+/* ---------- CV score (review before the first download) ---------- */
+// Jump to the part of the form that holds a failed check.
+function gotoFix(target) {
+  if (!target) return;
+  const item = document.querySelector('#bcheckList [data-goto="' + target + '"]');
+  if (item) { item.click(); return; }
+  const card = document.querySelector('.sec-card[data-type="' + target + '"]');
+  if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+let scoreJustShown = false;
+const scoreBtn = document.getElementById('scoreBtn');
+if (scoreBtn) {
+  scoreBtn.addEventListener('click', async () => {
+    flushSave();
+    const report = scoreResume(state, template);
+    // The card is shown on purpose, so the download must not ask again.
+    scoreJustShown = true;
+    const choice = await openScoreCard(report, { onEdit: gotoFix });
+    if (choice === 'download') document.getElementById('downloadBtn').click();
+  });
+}
+
+document.getElementById('downloadBtn').addEventListener('click', async () => {
   flushSave();
   saveGalleryNow(galleryPayload());
   // Photo is mandatory. Stop the download and point the user to the photo step.
@@ -1751,6 +1854,15 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
     if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     return;
   }
+  // First download: show the CV score once. The user can go on at any time.
+  if (!scoreJustShown) {
+    const go = await reviewBeforeDownload(state, template, {
+      key: currentResumeId || template.id,
+      onEdit: gotoFix
+    });
+    if (!go) return;
+  }
+  scoreJustShown = false;
   const payload = {
     data: state, design, templateId: template.id,
     archetype: design.archetype || template.archetype,

@@ -3096,3 +3096,57 @@ body.is-signed-in .home-perks { margin-bottom: 0; }
   font-weight: 800;
   letter-spacing: 0.02em;
 }
+
+/* ---------- CV type quick start (templates page) ---------- */
+.cv-start {
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.06), transparent 70%);
+}
+.cv-start-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.cv-start-head strong { font-size: 1rem; }
+.cv-start-head span { font-size: 0.84rem; color: var(--text-muted, #64748b); }
+.cv-start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+.cv-start-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 13px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  color: inherit;
+  text-decoration: none;
+  min-height: 96px;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.cv-start-card:hover,
+.cv-start-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--primary, #6366f1);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.16);
+}
+.cv-start-ico { font-size: 1.2rem; }
+.cv-start-card strong { font-size: 0.94rem; }
+.cv-start-card span.cv-start-sub { font-size: 0.8rem; line-height: 1.4; color: var(--text-muted, #64748b); }
+.cv-start-card .cv-start-go { margin-top: auto; font-size: 0.78rem; font-weight: 700; color: var(--primary, #6366f1); }
+@media (max-width: 520px) {
+  .cv-start { padding: 12px; }
+  .cv-start-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cv-start-card { min-height: 104px; padding: 10px; }
+}
+
+/* ---------- Builder: checklist actions ---------- */
+.bcheck-actions { display: flex; flex-wrap: wrap; gap: 8px; }

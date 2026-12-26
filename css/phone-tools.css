@@ -141,4 +141,37 @@
   /* Phone editor: wide, calm spacing, no clipped text. */
   html body .builder-form { padding-left: 12px !important; padding-right: 12px !important; }
   html body .builder-form .finish-actions .btn { min-height: 46px; }
+
+  /* ---------- 6. Android comfort: no zoom, big targets ---------- */
+  /* Android Chrome zooms the page when a box is smaller than 16px. */
+  html body .builder-form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html body .builder-form select,
+  html body .builder-form textarea,
+  html body #letterForm input,
+  html body #letterForm textarea {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  html body .builder-form textarea,
+  html body #letterForm textarea { min-height: 84px; }
+
+  /* Every action button is easy to hit with a thumb. */
+  html body .builder-topbar .btn,
+  html body .builder-topbar .resume-name-input,
+  html body .finish-actions .btn,
+  html body .btb-actions .btn { min-height: 42px; }
+
+  /* The toolbar scrolls sideways instead of stacking into a tall block. */
+  html body .builder-topbar { flex-wrap: wrap; row-gap: 8px; }
+  html body .btb-actions { flex-wrap: wrap; row-gap: 8px; }
+  html body .btb-menu-wrap { flex: 0 0 auto; }
+
+  /* Keep the live preview button above the bottom of the screen. */
+  html body .mobile-view-toggle { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Guided tour + score card fit a small screen. */
+  .ctv-tip { padding: 12px !important; }
+  .ctv-tip p { font-size: 0.86rem !important; }
+  .cs-card { padding: 14px !important; }
+  .cs-btn { min-height: 46px !important; }
 }

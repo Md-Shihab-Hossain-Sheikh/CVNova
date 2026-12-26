@@ -36,6 +36,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <link rel="stylesheet" href="css/performance.css" />
 <script src="js/human-check.js"></script>
+<script src="js/builder-tour.js" defer></script>
 </head>
 <body>
 
@@ -62,6 +63,7 @@
         </div>
       </div>
       <button class="btn btn-primary btn-sm" id="downloadBtn">Download PDF</button>
+      <button class="btn btn-secondary btn-sm" id="scoreBtn" title="Check how strong your CV is">✦ My CV score</button>
       <button class="btn btn-secondary btn-sm" id="printBtn">🖨 Print</button>
       <button class="btn btn-secondary btn-sm" id="customizeBtn">🎨 Style &amp; colors</button>
       <button class="btn btn-secondary btn-sm" id="switchTemplateBtn">Switch template</button>
@@ -90,7 +92,10 @@
         <div class="bcheck-bar"><span id="bcheckBar"></span></div>
         <ul class="bcheck-list" id="bcheckList"></ul>
         <p class="bcheck-tip">Example text is pre-filled so you can see the design. Replace it with your own details. Everything saves automatically.</p>
-        <button type="button" class="btn btn-ghost btn-sm bcheck-blank" id="startBlankBtn">Start from scratch (clear example text)</button>
+        <div class="bcheck-actions">
+          <button type="button" class="btn btn-ghost btn-sm bcheck-blank" id="startBlankBtn">Start from scratch (clear example text)</button>
+          <button type="button" class="btn btn-ghost btn-sm bcheck-blank" id="takeTourBtn">🎓 Take a tour</button>
+        </div>
       </section>
 
       <details class="form-step">
