@@ -351,14 +351,16 @@
   }
 
   function translateTextNode(node) {
-    var raw = node.nodeValue;
+    // Always work from the English text, so a louder dictionary can still
+    // change a line that was translated with an older dictionary.
+    var raw = node.__cvOrig !== undefined ? node.__cvOrig : node.nodeValue;
     if (!raw || !raw.trim()) return;
     var key = raw.trim();
     // The site name never changes.
     if (key.indexOf('CVNova') !== -1) return;
     var bn = DICT[key];
     if (bn) {
-      if (!originals.has(node)) originals.set(node, raw);
+      if (node.__cvOrig === undefined) { node.__cvOrig = raw; originals.set(node, raw); }
       var lead = raw.slice(0, raw.indexOf(key));
       var tail = raw.slice(raw.indexOf(key) + key.length);
       node.nodeValue = lead + bn + tail;
@@ -366,14 +368,14 @@
     }
 
     if (/^[0-9]+$/.test(key)) {
-      if (!originals.has(node)) originals.set(node, raw);
+      if (node.__cvOrig === undefined) { node.__cvOrig = raw; originals.set(node, raw); }
       node.nodeValue = raw.replace(key, toBanglaDigits(key));
       return;
     }
 
     var withPhrases = replacePhrases(raw);
     if (withPhrases !== raw) {
-      if (!originals.has(node)) originals.set(node, raw);
+      if (node.__cvOrig === undefined) { node.__cvOrig = raw; originals.set(node, raw); }
       node.nodeValue = toBanglaDigits(withPhrases);
     }
   }
@@ -446,6 +448,7 @@
     originals.forEach(function (value, key) {
       if (typeof key === 'string') return;
       try { key.nodeValue = value; } catch (e) {}
+      try { key.__cvOrig = undefined; } catch (e) {}
     });
     originals.clear();
     document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function (el) {
