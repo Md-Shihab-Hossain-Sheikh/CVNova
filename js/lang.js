@@ -291,7 +291,100 @@
     'Pay by bKash and the admin accepts. Then every CV and letter downloads clean, with no watermark, until the package ends.': 'বিকাশে পেমেন্ট করুন, অ্যাডমিন approve করবে। তারপর প্যাকেজ শেষ হওয়া পর্যন্ত সব CV ও চিঠি ক্লিন, ওয়াটারমার্ক ছাড়া নামাতে পারবেন।',
     'Download free with a watermark, or pay by bKash for a clean PDF.': 'ওয়াটারমার্কসহ ফ্রি নামান, বা বিকাশে দিয়ে ক্লিন পিডিএফ নিন।',
     'Free to edit. Download free with a watermark, or pay for a clean PDF without watermark.': 'এডিট করা ফ্রি। ওয়াটারমার্কসহ ফ্রি নামান, বা ওয়াটারমার্ক ছাড়া ক্লিন পিডিএফের জন্য পেমেন্ট করুন।',
-    'Free to build. Download free with a watermark, or pay for a clean PDF.': 'তৈরি করা ফ্রি। ওয়াটারমার্কসহ ফ্রি নামান, বা ক্লিন পিডিএফের জন্য পেমেন্ট করুন।'
+    'Free to build. Download free with a watermark, or pay for a clean PDF.': 'তৈরি করা ফ্রি। ওয়াটারমার্কসহ ফ্রি নামান, বা ক্লিন পিডিএফের জন্য পেমেন্ট করুন।',
+
+    // ---- Home CV gallery (js/home-gallery.js) ----
+    'Template gallery': 'টেমপ্লেট গ্যালারি',
+    'All CVs in one place,': 'সব CV এক জায়গায়,',
+    'sorted by style': 'স্টাইল অনুযায়ী সাজানো',
+    'Pick a style. See its best designs with a real live CV inside. Open any card, edit every line, and download an A4 PDF.': 'একটি স্টাইল বাছুন। ভেতরে আসল লাইভ CV সহ তার সেরা ডিজাইনগুলো দেখুন। যেকোনো কার্ড খুলুন, প্রতিটি লাইন এডিট করুন, তারপর A4 পিডিএফ নামান।',
+    '— Clean, contemporary layouts with gradient accents.': '— পরিষ্কার, আধুনিক লেআউট, গ্রেডিয়েন্ট রঙসহ।',
+    '— Formal, timeless designs for corporate roles.': '— কর্পোরেট কাজের জন্য ফরমাল, চিরন্তন ডিজাইন।',
+    '— Whitespace-first, ATS-safe, no distractions.': '— খালি জায়গা বেশি, ATS-নিরাপদ, বাড়তি কিছু নেই।',
+    '— Bold, expressive layouts for designers.': '— ডিজাইনারদের জন্য সাহসী, ভাবপূর্ণ লেআউট।',
+    '— Senior-level, leadership-focused designs.': '— সিনিয়র পদ ও নেতৃত্বের জন্য ডিজাইন।',
+    '— For freshers & first jobs — education first.': '— ফ্রেশার ও প্রথম চাকরির জন্য — আগে শিক্ষা।',
+    '— Long-form CVs for research & teaching.': '— গবেষণা ও শিক্ষকতার জন্য লম্বা CV।',
+    '— Simplest layout — maximum parser compatibility.': '— সবচেয়ে সহজ লেআউট — সর্বোচ্চ পার্সার সহায়তা।',
+    'Browse all 1,700 templates →': 'সব ১,৭০০ টেমপ্লেট দেখুন →',
+    'Make a CV for a company →': 'কোম্পানির জন্য CV বানান →',
+    'See all': 'সব দেখুন',
+
+    // ---- Templates page quick start ----
+    'Start a CV in one tap': 'এক ট্যাপে CV শুরু করুন',
+    'Pick your CV type — the editor opens with the right sections in place.': 'আপনার CV-র ধরন বাছুন — এডিটর সঠিক সেকশনগুলো নিয়ে খুলবে।',
+    'Fresher / student': 'ফ্রেশার / শিক্ষার্থী',
+    'Education, projects and skills — no job needed.': 'শিক্ষা, প্রজেক্ট ও দক্ষতা — চাকরি লাগবে না।',
+    'Start fresher CV →': 'ফ্রেশার CV শুরু করুন →',
+    'Experienced (1–5 years)': 'অভিজ্ঞ (১–৫ বছর)',
+    'Work first, then education and skills.': 'আগে কাজ, তারপর শিক্ষা ও দক্ষতা।',
+    'Start experienced CV →': 'অভিজ্ঞ CV শুরু করুন →',
+    'Senior / manager': 'সিনিয়র / ম্যানেজার',
+    'Results, leadership, certificates and awards.': 'ফলাফল, নেতৃত্ব, সার্টিফিকেট ও পুরস্কার।',
+    'Start senior CV →': 'সিনিয়র CV শুরু করুন →',
+    'Career change': 'পেশা বদল',
+    'Skills and training first, old jobs after.': 'আগে দক্ষতা ও প্রশিক্ষণ, পরে পুরোনো কাজ।',
+    'Start career-change CV →': 'পেশা বদলের CV শুরু করুন →',
+
+    // ---- Letters page filters and cards ----
+    'English + Bengali': 'ইংরেজি + বাংলা',
+    'All letters': 'সব চিঠি',
+    'All languages': 'সব ভাষা',
+    'Bengali': 'বাংলা',
+    'English': 'ইংরেজি',
+    'Need a matching': 'মিলে যাওয়া',
+    'Plain black & white, simple and to the point — no colour. Fixed price': 'সাদা-কালো, সহজ ও স্পষ্ট — রঙ নেই। নির্দিষ্ট দাম',
+    'admin approval': 'অ্যাডমিন অনুমোদন',
+    'no admin approval needed': 'অ্যাডমিন অনুমোদন লাগে না',
+    'no admin approval': 'অ্যাডমিন অনুমোদন নেই',
+    'service charge': 'সার্ভিস চার্জ',
+
+    // ---- Builder top bar and form ----
+    '← Templates': '← টেমপ্লেট',
+    '✦ My CV score': '✦ আমার CV স্কোর',
+    'Name and email': 'নাম ও ইমেইল',
+    'Photo (required)': 'ছবি (আবশ্যক)',
+    'Take a tour': 'ট্যুর দেখুন',
+    'Professional summary': 'পেশাগত সারসংক্ষেপ',
+    'Full Name': 'পুরো নাম',
+    'Job Title': 'পদবি',
+    'LinkedIn': 'লিংকডইন',
+    'GitHub': 'গিটহাব',
+    'Website': 'ওয়েবসাইট',
+    'Address': 'ঠিকানা',
+    'Nationality': 'জাতীয়তা',
+    'Date of birth': 'জন্ম তারিখ',
+    'Marital status': 'বৈবাহিক অবস্থা',
+    'Religion': 'ধর্ম',
+    'Add': 'যোগ করুন',
+    'Add item': 'আইটেম যোগ করুন',
+    'Remove item': 'আইটেম মুছুন',
+    'Choose a photo': 'ছবি বাছুন',
+    'Change photo': 'ছবি বদলান',
+    'Save this resume': 'এই রিজিউমে সেভ করুন',
+    'Create a new CV': 'নতুন CV তৈরি করুন',
+    'Back to templates': 'টেমপ্লেটে ফিরে যান',
+    'Website / Portfolio': 'ওয়েবসাইট / পোর্টফোলিও',
+    '💾 Save': '💾 সেভ',
+    '📁 My resumes ▾': '📁 আমার রিজিউমে ▾',
+    '🖨 Print': '🖨 প্রিন্ট',
+    '🎨 Style & colors': '🎨 স্টাইল ও রঙ',
+    '⤓ Export': '⤓ এক্সপোর্ট',
+    '⤒ Import': '⤒ ইমপোর্ট',
+    '🎓 Take a tour': '🎓 ট্যুর দেখুন',
+    '👤 Auto-fill from my profile': '👤 প্রোফাইল থেকে অটো-ফিল',
+    'Every design has its own': 'প্রতিটি ডিজাইনের নিজস্ব আছে',
+    'Free with': 'ফ্রি',
+    'Need a matching': 'মিলে যাওয়া',
+    '🚀 Projects': '🚀 প্রকল্প',
+    '🏅 Certifications': '🏅 সার্টিফিকেট',
+    '🌐 Languages': '🌐 ভাষা',
+    '🏆 Awards': '🏆 পুরস্কার',
+    '📚 Training': '📚 প্রশিক্ষণ',
+    '🤝 Volunteering': '🤝 স্বেচ্ছাসেবা',
+    '📄 Publications': '📄 প্রকাশনা',
+    'Add a section…': 'সেকশন যোগ করুন…',
+    '✨ AI help': '✨ AI সহায়তা'
   };
 
   // Attributes that may hold English UI text.
@@ -327,7 +420,34 @@
     'Application': 'আবেদন',
     'all categories': 'সব ক্যাটাগরি',
     'showing': 'দেখানো হচ্ছে',
-    'per page': 'প্রতি পেজে'
+    'per page': 'প্রতি পেজে',
+    'templates →': 'টেমপ্লেট →',
+    'admin approval needed': 'অ্যাডমিন অনুমোদন লাগে',
+    'admin approval': 'অ্যাডমিন অনুমোদন',
+    'service charge': 'সার্ভিস চার্জ',
+    'per day': 'প্রতিদিন',
+    'days': 'দিন',
+    'My resumes': 'আমার রিজিউমে',
+    'Take a tour': 'ট্যুর দেখুন',
+    'Style & colors': 'স্টাইল ও রঙ',
+    'Auto-fill from my profile': 'প্রোফাইল থেকে অটো-ফিল',
+    'Bangladesh standard jobs': 'বাংলাদেশের চাকরি',
+    'English + Bengali': 'ইংরেজি + বাংলা',
+    'appointment': 'অ্যাপয়েন্টমেন্ট',
+    'application': 'আবেদন',
+    'Premium': 'প্রিমিয়াম',
+    'professional': 'প্রফেশনাল',
+    'academic': 'অ্যাকাডেমিক',
+    'layouts': 'লেআউট',
+    'rich styling': 'সমৃদ্ধ স্টাইল',
+    'only': 'মাত্র',
+    'See': 'দেখুন',
+    'with': 'সহ',
+    'and': 'ও',
+    'months': 'মাস',
+    'Days': 'দিন',
+    'Pick a template…': 'একটি টেমপ্লেট বাছুন…',
+    'Pricing…': 'মূল্য…'
   };
 
   var BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -495,6 +615,12 @@
 
   function updateButton() {
     if (!btn) return;
+    // English mode shows no Bangla word, and Bangla mode shows no English
+    // word. The switch itself is not translated by the dictionary.
+    var bnMode = current === BN;
+    btnEn.textContent = bnMode ? 'ইংরেজি' : 'English';
+    btnBn.textContent = bnMode ? 'বাংলা' : 'Bengali';
+    btn.setAttribute('aria-label', bnMode ? 'ভাষা' : 'Language');
     btnEn.classList.toggle('on', current === EN);
     btnBn.classList.toggle('on', current === BN);
     btnEn.setAttribute('aria-pressed', current === EN ? 'true' : 'false');
