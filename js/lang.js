@@ -123,6 +123,7 @@
     'Interests': 'আগ্রহ',
     'References': 'রেফারেন্স',
     'Personal information': 'ব্যক্তিগত তথ্য',
+    'Personal Information': 'ব্যক্তিগত তথ্য',
     'Career objective': 'ক্যারিয়ার লক্ষ্য',
     'Work experience': 'কাজের অভিজ্ঞতা',
     'Academic qualification': 'শিক্ষাগত যোগ্যতা',
@@ -489,25 +490,21 @@
   var suppressClick = false;
 
   function enableDrag() {
-    btn.addEventListener('pointerdown', function (e) {
-      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-      var r = btn.getBoundingClientRect();
-      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId };
-    });
-
-    btn.addEventListener('pointermove', function (e) {
+    function onMove(e) {
       if (!drag) return;
       if (!drag.moved) {
         if (Math.abs(e.clientX - drag.sx) < 5 && Math.abs(e.clientY - drag.sy) < 5) return;
         drag.moved = true;
         btn.classList.add('dragging');
-        try { btn.setPointerCapture(drag.id); } catch (err) {}
       }
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       place(e.clientX - drag.dx, e.clientY - drag.dy);
-    });
+    }
 
     function endDrag() {
+      document.removeEventListener('pointermove', onMove, true);
+      document.removeEventListener('pointerup', endDrag, true);
+      document.removeEventListener('pointercancel', endDrag, true);
       if (!drag) return;
       var moved = drag.moved;
       drag = null;
@@ -515,12 +512,18 @@
       if (moved) {
         savePos();
         suppressClick = true;
-        setTimeout(function () { suppressClick = false; }, 80);
+        setTimeout(function () { suppressClick = false; }, 120);
       }
     }
 
-    btn.addEventListener('pointerup', endDrag);
-    btn.addEventListener('pointercancel', endDrag);
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var r = btn.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId };
+      document.addEventListener('pointermove', onMove, true);
+      document.addEventListener('pointerup', endDrag, true);
+      document.addEventListener('pointercancel', endDrag, true);
+    });
     btn.addEventListener('click', function (e) {
       if (!suppressClick) return;
       e.preventDefault();
