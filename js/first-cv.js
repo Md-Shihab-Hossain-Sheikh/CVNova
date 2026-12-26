@@ -708,7 +708,12 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     if (!wantGuide && done()) return;
     builderReady(function () {
       setTimeout(function () {
-        if (wantGuide) { buildSteps(); render(); return; }
+        if (wantGuide) {
+          // Remove the example CV (sample names, links, projects) so the
+          // first CV holds only what the user types.
+          if (typeof window.__cvnovaClearExample === 'function') window.__cvnovaClearExample();
+          buildSteps(); render(); return;
+        }
         // A brand-new user opened the builder with no CV type: guide them once.
         // When a type was picked on the templates page, the guide stays away.
         if (!startId && !done() && !hasOwnCV()) { buildSteps(); render(); }
@@ -718,7 +723,10 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
 
   window.CVNovaFirstCV = {
     start: function () {
-      if (isBuilder) { buildSteps(); stepIndex = 0; render(); }
+      if (isBuilder) {
+        if (typeof window.__cvnovaClearExample === 'function') window.__cvnovaClearExample();
+        buildSteps(); stepIndex = 0; render();
+      }
       else location.href = 'builder?firstcv=1';
     },
     done: done

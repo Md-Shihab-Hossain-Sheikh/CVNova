@@ -572,14 +572,21 @@ const startBlankBtn = document.getElementById('startBlankBtn');
 if (startBlankBtn) {
   startBlankBtn.addEventListener('click', () => {
     if (!confirm('Clear the example text and start with empty sections? Your profile details (name, contact, skills) will be filled in.')) return;
-    state = blankState();
-    syncPersonalInputs();
-    renderSectionsForm();
-    renderPreview();
-    scheduleSave();
+    clearExample();
     toast('Started from scratch — fill in your details', 'success');
   });
 }
+
+function clearExample() {
+  state = blankState();
+  syncPersonalInputs();
+  renderSectionsForm();
+  renderPreview();
+  scheduleSave();
+}
+
+/* The first-CV guide clears the example CV before it asks its questions. */
+window.__cvnovaClearExample = clearExample;
 const finishStyleBtn = document.getElementById('finishStyleBtn');
 if (finishStyleBtn) finishStyleBtn.addEventListener('click', () => document.getElementById('customizeBtn')?.click());
 const finishPreviewBtn = document.getElementById('finishPreviewBtn');
