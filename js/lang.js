@@ -260,7 +260,17 @@
     'See preview': 'প্রিভিউ দেখুন',
     'My resumes': 'আমার রিজিউমে',
     'New': 'নতুন',
-    'No saved resumes yet. Type a name and hit 💾 Save.': 'এখনো সেভ করা রিজিউমে নেই। নাম লিখে 💾 Save চাপুন।'
+    'No saved resumes yet. Type a name and hit 💾 Save.': 'এখনো সেভ করা রিজিউমে নেই। নাম লিখে 💾 Save চাপুন।',
+
+    // ---- Long intro paragraphs ----
+    'Search by price, company or industry. Every card is a real CV preview. Only 10 CVs load on one page, so the site stays fast on slow internet.': 'দাম, কোম্পানি বা ইন্ডাস্ট্রি দিয়ে খুঁজুন। প্রতিটি কার্ড আসল CV প্রিভিউ। এক পেজে ১০টি CV লোড হয়, তাই ধীর ইন্টারনেটেও সাইট দ্রুত থাকে।',
+    'Pick a letter, fill your details with a live A4 preview, and download a clean PDF. Appointment letters look like big-company letterheads and need admin approval. Application letters are plain black & white and cost only ৳20 — no admin approval needed.': 'চিঠি বাছুন, লাইভ A4 প্রিভিউতে আপনার তথ্য দিন, তারপর ক্লিন পিডিএফ নামান। অ্যাপয়েন্টমেন্ট লেটার বড় কোম্পানির লেটারহেডের মতো, এতে অ্যাডমিন অনুমোদন লাগে। আবেদনপত্র সাদা-কালো এবং এর দাম মাত্র ৳২০ — অ্যাডমিন অনুমোদন লাগে না।',
+    'Big-company letterhead styles for Bangladesh standard jobs. Each template has its own price (৳115–৳235) + ৳5 service. Pay by bKash and the admin approves the clean PDF.': 'বাংলাদেশের চাকরির জন্য বড় কোম্পানির লেটারহেড স্টাইল। প্রতিটি টেমপ্লেটের নিজস্ব দাম (৳১১৫–৳২৩৫) + ৳৫ সার্ভিস। বিকাশে পেমেন্ট করুন, অ্যাডমিন ক্লিন পিডিএফ approve করবে।',
+    'Download free with a watermark. Or pay ৳30–৳300 plus ৳5 for a clean PDF by bKash.': 'ওয়াটারমার্কসহ ফ্রি নামান। অথবা বিকাশে ৳৩০–৳৩০০ + ৳৫ দিয়ে ক্লিন পিডিএফ নিন।',
+    'Pay by bKash and the admin accepts. Then every CV and letter downloads clean, with no watermark, until the package ends.': 'বিকাশে পেমেন্ট করুন, অ্যাডমিন approve করবে। তারপর প্যাকেজ শেষ হওয়া পর্যন্ত সব CV ও চিঠি ক্লিন, ওয়াটারমার্ক ছাড়া নামাতে পারবেন।',
+    'Download free with a watermark, or pay by bKash for a clean PDF.': 'ওয়াটারমার্কসহ ফ্রি নামান, বা বিকাশে দিয়ে ক্লিন পিডিএফ নিন।',
+    'Free to edit. Download free with a watermark, or pay for a clean PDF without watermark.': 'এডিট করা ফ্রি। ওয়াটারমার্কসহ ফ্রি নামান, বা ওয়াটারমার্ক ছাড়া ক্লিন পিডিএফের জন্য পেমেন্ট করুন।',
+    'Free to build. Download free with a watermark, or pay for a clean PDF.': 'তৈরি করা ফ্রি। ওয়াটারমার্কসহ ফ্রি নামান, বা ক্লিন পিডিএফের জন্য পেমেন্ট করুন।'
   };
 
   // Attributes that may hold English UI text.
@@ -293,9 +303,7 @@
     'Letters': 'চিঠি',
     'all letters': 'সব চিঠি',
     'Appointment': 'অ্যাপয়েন্টমেন্ট',
-    'appointment': 'অ্যাপয়েন্টমেন্ট',
     'Application': 'আবেদন',
-    'application': 'আবেদন',
     'all categories': 'সব ক্যাটাগরি',
     'showing': 'দেখানো হচ্ছে',
     'per page': 'প্রতি পেজে'
