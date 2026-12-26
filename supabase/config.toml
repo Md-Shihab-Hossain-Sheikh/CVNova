@@ -1,7 +1,0 @@
-# Supabase CLI settings for the CVNova project.
-project_id = "nrgqfyetkixqfssyrazq"
-
-# Only a signed-in site user can call the relay. Set this to false only if
-# you want anonymous visitors to use your Groq keys.
-[functions.groq-chat]
-verify_jwt = true

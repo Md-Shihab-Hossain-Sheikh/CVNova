@@ -230,7 +230,7 @@ export function openTemplatePreview(template) {
   currentTemplate = t;
   const modal = ensureModal();
   const stage = modal.querySelector('#tplModalStage');
-  modal.querySelector('#tplModalCat').textContent = t.categoryLabel;
+  modal.querySelector('#tplModalCat').textContent = t.categoryLabel + (t.lang === 'bn' ? ' · বাংলা' : '');
   modal.querySelector('#tplModalName').textContent = t.name;
   modal.querySelector('#tplModalDesc').textContent = t.description;
   const pEl = modal.querySelector('#tplModalPrice');

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 <title>Templates — CVNova | CV Templates by Price, Company & Design</title>
-<meta name="description" content="Search 1,700 professional English CV templates by price (৳30–৳300), company or industry in Bangladesh. Real live previews and company-ready content. 10 CVs per page." />
+<meta name="description" content="Search 5,400 professional CV templates (2,700 English + 2,700 Bangla) by price (৳30–৳300), company or industry in Bangladesh. Real live previews, company-ready content. 10 CVs per page." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
@@ -28,9 +28,9 @@
 <section class="page-header">
     <div class="container">
         <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Templates</span></nav>
-        <span class="eyebrow">174 companies · 1,700 designs · ৳30–৳300</span>
+        <span class="eyebrow">174 companies · 5,400 designs · 2,700 English + 2,700 Bangla · ৳30–৳300</span>
         <h1 class="mt-4">Find the <span class="gradient-text">perfect template</span> for your career</h1>
-        <p>Search by price, company or industry. Every card is a real CV preview. Only 10 CVs load on one page, so the site stays fast on slow internet.</p>
+        <p>Search by price, company, industry or language. Every card is a real CV preview. 5,400 CV templates (2,700 English + 2,700 Bangla), plus 1,000 letter templates (500 English, 500 Bangla) on the Letters page. Only 10 CVs load on one page, so the site stays fast on slow internet.</p>
     </div>
 </section>
 
@@ -87,6 +87,7 @@
             <div class="tpl-price-filters" id="priceFilters" role="group" aria-label="Filter templates by price"></div>
         </div>
 
+        <div class="tpl-filters" id="langFilters" role="group" aria-label="Filter templates by language"></div>
         <div class="tpl-filters" id="tplFilters" role="group" aria-label="Filter templates by category"></div>
         <p class="tpl-count" id="tplCount"></p>
         <div class="template-grid" id="templateGrid"></div>
@@ -131,6 +132,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
 
 const gridEl   = document.getElementById('templateGrid');
 const filtersEl = document.getElementById('tplFilters');
+const langEl   = document.getElementById('langFilters');
 const priceEl  = document.getElementById('priceFilters');
 const pagerEl  = document.getElementById('tplPager');
 const countEl  = document.getElementById('tplCount');
@@ -141,12 +143,13 @@ const matchesEl = document.getElementById('companyMatches');
 const bannerEl = document.getElementById('companyBanner');
 
 const params = new URLSearchParams(location.search);
-// Old links may still have ?lang=bn from the removed Bangla templates / language filter.
-if (params.has('lang')) {
-  const clean = new URL(location.href);
-  clean.searchParams.delete('lang');
-  history.replaceState(null, '', clean);
-}
+const LANGS = [
+  { id: 'all', label: 'All languages' },
+  { id: 'en', label: 'English' },
+  { id: 'bn', label: 'বাংলা' }
+];
+let activeLang = params.get('lang') || 'all';
+if (!LANGS.some(l => l.id === activeLang)) activeLang = 'all';
 let activeCat = params.get('cat') || 'all';
 if (!CATEGORIES.some(c => c.id === activeCat)) activeCat = 'all';
 // One tier (?price=p60) or a range of tiers (?price=p60,p100) may be in the URL.
@@ -168,7 +171,7 @@ function templateCard(t) {
       <span class="tpl-zoom-hint">Click to see full CV</span>
     </div>
     <div class="template-info">
-      <div><div class="name">${esc(t.name)}</div><div class="cat">${esc(t.categoryLabel)}</div></div>
+      <div><div class="name">${esc(t.name)}${t.lang === 'bn' ? ' <span class="tpl-lang-badge">বাংলা</span>' : ''}</div><div class="cat">${esc(t.categoryLabel)}${t.lang === 'bn' ? ' · বাংলা' : ' English'}</div></div>
       <span class="tpl-pop" title="Popularity score">★ ${esc(t.popularity)}</span>
     </div>
     <div class="tpl-price-row"><span class="tpl-price">${taka(priceForTemplate(t))}</span><span class="tpl-price-note">+ ${taka(SERVICE_CHARGE)} service · pay by bKash</span></div>
@@ -181,7 +184,8 @@ function templateCard(t) {
 
 // --- Pool: company matches → recommended templates; search → text + company boost ---
 function templateScore(t, tokens) {
-  const hay = normalizeText([t.name, t.categoryLabel, t.category, 'english', (t.tags || []).join(' '), t.description].join(' '));
+  const langWords = t.lang === 'bn' ? 'bangla bengali বাংলা' : 'english';
+  const hay = normalizeText([t.name, t.categoryLabel, t.category, langWords, (t.tags || []).join(' '), t.description].join(' '));
   if (!tokens.every(tok => hay.includes(tok))) return 0;
   const name = normalizeText(t.name);
   let score = 10 + (t.popularity || 0) / 100;
@@ -196,6 +200,14 @@ function currentPool() {
 
   if (activeCompany) {
     list = recommendedTemplatesForCompany(activeCompany);
+    if (activeLang === 'bn') {
+      const mapped = list.map(t => TEMPLATES.find(x => x.id === 'bn-' + t.id)).filter(Boolean);
+      const cat = sectorForCompany(activeCompany).category;
+      const topUp = TEMPLATES
+        .filter(x => x.lang === 'bn' && x.category === cat && !mapped.includes(x))
+        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+      list = [...mapped, ...topUp].slice(0, 6);
+    }
     if (tokens.length) list = list.filter(t => templateScore(t, tokens) > 0);
   } else if (tokens.length) {
     const scored = new Map();
@@ -218,6 +230,8 @@ function currentPool() {
       .sort((a, b) => b.popularity - a.popularity);
   }
 
+  // Language filter: English or বাংলা.
+  if (activeLang !== 'all') list = list.filter(t => (t.lang || 'en') === activeLang);
   // Price filter: keep only templates inside the chosen price range(s).
   if (activeTier !== 'all') {
     const ids = activeTier.split(',');
@@ -235,6 +249,18 @@ function renderFilters() {
   filtersEl.innerHTML =
     `<button type="button" class="tpl-filter${allActive ? ' active' : ''}" data-cat="all">All <span>${TEMPLATES.length}</span></button>` +
     CATEGORIES.map(c => `<button type="button" class="tpl-filter${!activeCompany && activeCat === c.id ? ' active' : ''}" data-cat="${esc(c.id)}">${c.icon} ${esc(c.label)} <span>${counts[c.id] || 0}</span></button>`).join('');
+}
+
+function renderLangFilters() {
+  if (!langEl) return;
+  const counts = {
+    all: TEMPLATES.length,
+    en: TEMPLATES.filter(t => (t.lang || 'en') === 'en').length,
+    bn: TEMPLATES.filter(t => t.lang === 'bn').length
+  };
+  langEl.innerHTML = LANGS.map(l =>
+    `<button type="button" class="tpl-filter${activeLang === l.id ? ' active' : ''}" data-lang="${esc(l.id)}">${esc(l.label)} <span>${counts[l.id] || 0}</span></button>`
+  ).join('');
 }
 
 function renderPriceFilters() {
@@ -319,6 +345,7 @@ function renderPager(total, totalPages) {
 function renderAll() {
   const list = currentPool();
   renderFilters();
+  renderLangFilters();
   renderPriceFilters();
   renderCompanyBanner();
   renderCompanyMatches();
@@ -336,6 +363,9 @@ function renderAll() {
     const minP = Math.min(...ids.map(id => tierById(id).min));
     const maxP = Math.max(...ids.map(id => tierById(id).max));
     priceLabelText = ` · ৳${minP}–৳${maxP}`;
+  }
+  if (activeLang !== 'all') {
+    priceLabelText += ' · ' + (LANGS.find(l => l.id === activeLang)?.label || '');
   }
   const label = activeCompany
     ? activeCompany.name
@@ -374,7 +404,8 @@ function syncUrl() {
   }
   if (activeTier === 'all') url.searchParams.delete('price');
   else url.searchParams.set('price', activeTier);
-  url.searchParams.delete('lang');
+  if (activeLang === 'all') url.searchParams.delete('lang');
+  else url.searchParams.set('lang', activeLang);
   history.replaceState(null, '', url);
 }
 
@@ -398,6 +429,7 @@ function setCompany(id) {
 function clearAll() {
   activeCompany = null;
   activeCat = 'all';
+  activeLang = 'all';
   activeTier = 'all';
   page = 1;
   clearSearchBox();
@@ -415,6 +447,16 @@ filtersEl.addEventListener('click', (e) => {
   clearSearchBox();
   syncUrl();
   renderAll();
+});
+
+langEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-lang]');
+  if (!btn) return;
+  activeLang = btn.dataset.lang;
+  page = 1;
+  syncUrl();
+  renderAll();
+  document.getElementById('tplCount')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 priceEl.addEventListener('click', (e) => {

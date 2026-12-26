@@ -141,7 +141,7 @@ function watchEdits() {
     const btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
     if (!btn) return;
     const text = (btn.textContent || '').trim();
-    if (!/^(⬇\s*)?(Download PDF|ডাউনলোড|পিডিএফ)/i.test(text)) return;
+    if (!/^(⬇\s*)?Download PDF/i.test(text)) return;
     logEvent({
       kind: isLetter ? 'letter' : 'cv',
       action: isLetter ? 'Downloaded a letter PDF' : 'Downloaded a CV PDF',

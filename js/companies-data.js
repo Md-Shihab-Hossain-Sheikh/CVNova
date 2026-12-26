@@ -348,7 +348,7 @@ export function recommendedTemplatesForCompany(company) {
   });
   if (picks.length < 6) {
     TEMPLATES
-      .filter(t => t.category === g.category && !picks.some(p => p.id === t.id))
+      .filter(t => t.lang !== 'bn' && t.category === g.category && !picks.some(p => p.id === t.id))
       .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
       .forEach((t) => { if (picks.length < 6) picks.push(t); });
   }

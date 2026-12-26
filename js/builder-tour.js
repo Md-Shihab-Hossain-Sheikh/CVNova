@@ -22,7 +22,6 @@
   .ctv-tip h3 span{font:700 .7rem Inter,system-ui,sans-serif;color:#4f46e5;background:#eef2ff;
     border-radius:999px;padding:3px 8px}
   .ctv-tip p{margin:0 0 10px;font-size:.85rem;line-height:1.5;color:#334155}
-  .ctv-tip .ctv-bn{display:block;margin-top:4px;color:#64748b;font-size:.8rem}
   .ctv-row{display:flex;gap:7px;align-items:center}
   .ctv-row button{border:0;border-radius:10px;padding:9px 12px;min-height:40px;cursor:pointer;
     font:700 .84rem Inter,system-ui,sans-serif}
@@ -48,75 +47,63 @@
     {
       sel: '#letterForm details.form-step',
       title: 'Fill the letter step by step',
-      text: 'Tap one step to open it. The other steps close, so the page stays easy to read on a phone.',
-      bn: 'একটি ধাপে ট্যাপ করুন। বাকিগুলো বন্ধ হয়ে যায়, তাই ফোনে পড়তে সহজ।'
+      text: 'Tap one step to open it. The other steps close, so the page stays easy to read on a phone.'
     },
     {
       sel: '#letterPreviewStage',
       title: 'Your A4 letter, live',
-      text: 'The paper is always A4. What you see here is exactly what the PDF shows.',
-      bn: 'কাগজ সবসময় A4। এখানে যা দেখছেন, পিডিএফেও ঠিক তাই থাকবে।'
+      text: 'The paper is always A4. What you see here is exactly what the PDF shows.'
     },
     {
       sel: '.ls-color-card',
       title: 'Colour is optional',
-      text: 'Keep it plain black and white, or pick one colour. The PDF uses the same colour.',
-      bn: 'সাদা-কালো রাখুন, বা একটি রঙ বাছুন। পিডিএফেও সেই রঙ থাকবে।'
+      text: 'Keep it plain black and white, or pick one colour. The PDF uses the same colour.'
     },
     {
       sel: '#letterDownloadBtn',
       title: 'Download the PDF',
-      text: 'Tap here to download. The file is a clean A4 PDF with no watermark.',
-      bn: 'এখানে চাপলে ডাউনলোড হবে। ফাইলটি পরিষ্কার A4 পিডিএফ, কোনো ওয়াটারমার্ক নেই।'
+      text: 'Tap here to download. The file is a clean A4 PDF with no watermark.'
     }
   ] : [
     {
       sel: '#builderChecklist',
       title: 'Start with the checklist',
-      text: 'The checklist shows what is still missing. Tap any line to jump to that part of the form.',
-      bn: 'চেকলিস্টে দেখায় কী বাকি। যেকোনো লাইনে চাপলে সেই অংশে চলে যাবে।'
+      text: 'The checklist shows what is still missing. Tap any line to jump to that part of the form.'
     },
     {
       sel: '#p_fullName',
       title: 'Step 1 — your details',
-      text: 'Type your name, job title, email and phone exactly as they should print on the CV.',
-      bn: 'নাম, পদবি, ইমেইল ও ফোন ঠিক যেভাবে ছাপা হবে সেভাবে লিখুন।'
+      text: 'Type your name, job title, email and phone exactly as they should print on the CV.'
     },
     {
       sel: '.photo-upload',
       title: 'Step 2 — your photo',
-      text: 'Upload one clear face photo. The site makes it smaller by itself.',
-      bn: 'একটি পরিষ্কার মুখের ছবি দিন। সাইট নিজেই ছবি ছোট করে নেয়।'
+      text: 'Upload one clear face photo. The site makes it smaller by itself.'
     },
     {
       sel: '#sectionsForm',
       title: 'Step 3 — the main text',
-      text: 'Replace the example lines with your own. Use ✨ to write a line with AI, or + Add for a new section.',
-      bn: 'উদাহরণ লেখা মুছে নিজের তথ্য দিন। ✨ দিয়ে এআই লেখাবে, + Add দিয়ে নতুন অংশ যোগ হবে।'
+      text: 'Replace the example lines with your own. Use + Add for a new section.'
     },
     {
       sel: '.builder-preview-wrap',
       title: 'Your A4 preview',
-      text: 'This is the paper. It always stays on one A4 page, and the PDF looks the same.',
-      bn: 'এটি কাগজ। সবসময় এক A4 পেজে থাকে, পিডিএফও একই রকম দেখায়।'
+      text: 'This is the paper. It always stays on one A4 page, and the PDF looks the same.'
     },
     {
       sel: '#customizeBtn',
       title: 'Change the style',
-      text: 'Pick a colour, font or layout here. Changing the design is free.',
-      bn: 'এখানে রঙ, ফন্ট বা লেআউট বদলান। ডিজাইন বদলানো ফ্রি।'
+      text: 'Pick a colour, font or layout here. Changing the design is free.'
     },
     {
       sel: '#scoreBtn',
       title: 'Check the score',
-      text: 'Before you download, CVNova gives your CV a score and says what to fix.',
-      bn: 'ডাউনলোডের আগে সিভিএনোভা স্কোর দেয় এবং কী ঠিক করতে হবে বলে দেয়।'
+      text: 'Before you download, CVNova gives your CV a score and says what to fix.'
     },
     {
       sel: '#downloadBtn',
       title: 'Download the PDF',
-      text: 'Tap here to download. The PDF is A4 and matches the preview. Free downloads carry a small CVNova watermark.',
-      bn: 'এখানে চাপলে ডাউনলোড হবে। পিডিএফ A4 এবং প্রিভিউর মতোই। ফ্রি ডাউনলোডে ছোট ওয়াটারমার্ক থাকে।'
+      text: 'Tap here to download. The PDF is A4 and matches the preview. Free downloads carry a small CVNova watermark.'
     }
   ];
 
@@ -184,7 +171,7 @@
     tip.innerHTML =
       '<h3><span>' + (index + 1) + '/' + STEPS.length + '</span>' +
       escapeHtml(step.title) + '</h3>' +
-      '<p>' + escapeHtml(step.text) + '<span class="ctv-bn" lang="bn">' + escapeHtml(step.bn || '') + '</span></p>' +
+      '<p>' + escapeHtml(step.text) + '</p>' +
       '<div class="ctv-row">' +
       (index > 0 ? '<button type="button" class="ctv-back" data-tour="back">Back</button>' : '') +
       '<button type="button" class="ctv-next" data-tour="next">' + (index === STEPS.length - 1 ? 'Finish' : 'Next') + '</button>' +
@@ -298,7 +285,7 @@
     box.setAttribute('role', 'status');
     box.innerHTML =
       '<div><strong>New here? Take a 1-minute tour</strong>' +
-      '<small lang="bn">নতুন? এক মিনিটের ট্যুর দেখুন</small></div>' +
+      '<small>One minute, step by step.</small></div>' +
       '<button type="button" class="go">Start tour</button>' +
       '<button type="button" class="no">Skip</button>';
     box.querySelector('.go').addEventListener('click', function () { box.remove(); start(); });

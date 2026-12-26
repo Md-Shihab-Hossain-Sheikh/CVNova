@@ -202,7 +202,7 @@ function init() {
   const colorHtml = `
     <section class="ls-color-card" data-no-translate>
       <h3>Colour style (optional)</h3>
-      <p>Keep it plain black &amp; white, or pick one colour for the name and the lines. Your choice is saved and used in the PDF.<br><span lang="bn">রঙ না চাইলে “Plain” রাখুন। চাইলে একটি রঙ বাছুন।</span></p>
+      <p>Keep it plain black &amp; white, or pick one colour for the name and the lines. Your choice is saved and used in the PDF.</p>
       <div class="ls-swatches" role="group" aria-label="Letter colour style">
         ${COLOR_PRESETS.map((c) => `
           <button type="button" class="ls-swatch" data-color="${c.hex}" aria-pressed="false">
@@ -428,5 +428,5 @@ function init() {
 
   renderPreview();
   // Language hint for Bangla templates (sample text is already Bangla).
-  if (lang === 'bn') badgeEl.title = 'বাংলা টেমপ্লেট — বাংলা নমুনা লেখা';
+  if (lang === 'bn') badgeEl.title = 'Bangla template — Bangla sample text';
 }

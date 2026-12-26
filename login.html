@@ -25,7 +25,7 @@
 <body>
 
 <div class="auth-split">
-    <!-- বাম দিক: ব্র্যান্ডিং ও টেস্টিমোনিয়াল -->
+    <!-- Left side: branding and testimonial -->
     <div class="auth-left">
         <a href="./" class="brand">
             <span class="brand-mark">CV</span> CVNova
@@ -38,7 +38,7 @@
             <div class="auth-features">
                 <div class="item">
                     <div class="icon">✓</div>
-                    <span>1,700 templates with live preview</span>
+                    <span>5,400 CV templates (English + Bangla) with live preview</span>
                 </div>
                 <div class="item">
                     <div class="icon">✓</div>
@@ -56,7 +56,7 @@
         </div>
     </div>
 
-    <!-- ডান দিক: লগইন ফর্ম -->
+    <!-- Right side: login form -->
     <div class="auth-right">
         <div class="auth-form-box">
             <h1>Sign in</h1>
@@ -131,7 +131,7 @@ function setLoading(on, label) {
     btn.textContent = on ? label : BTN_TEXT;
 }
 
-// Google/Facebook থেকে ফিরে আসার পর এরর থাকলে দেখান, নাহলে লগইন থাকলে ড্যাশবোর্ডে যান
+// Show an error after returning from Google/Facebook; otherwise go to the dashboard if signed in
 const oauthErr = takeOAuthError();
 if (oauthErr) setMsg(authErrorMessage(oauthErr), 'error');
 else redirectIfSignedIn();

@@ -86,32 +86,6 @@ img, video, canvas, iframe, svg {
   /* Keep the brand in the middle of the app header. */
   .app-topbar .brand { margin: 0 auto; }
 
-  /* The English / বাংলা switch sits inside the app header, so it covers no text.
-     (lang.js adds its own style later, so these rules need the stronger selector.) */
-  html body .lang-switch {
-    left: 10px;
-    right: auto;
-    top: calc(env(safe-area-inset-top, 0px) + 9px);
-    bottom: auto;
-    padding: 2px;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
-  }
-  html body .lang-switch button { padding: 6px 8px; font-size: 11px; }
-
-  /* The AI button sits just above the bottom tab bar. */
-  html body .ai-chat-btn {
-    right: 10px;
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    padding: 9px 13px;
-    font-size: 0.84rem;
-  }
-  html body .ai-chat-panel {
-    left: 10px;
-    right: 10px;
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    width: auto;
-    max-height: min(70dvh, 520px);
-  }
 }
 
 /* ---------- Builder + letter builder on phones ----------
@@ -191,11 +165,9 @@ img, video, canvas, iframe, svg {
   .template-grid { gap: 8px !important; }
 }
 
-/* Builder pages have their own top bar and a narrow tools column. The two
-   floating helpers covered the form text, so hide them on phones.
-   The language is still changed from any other page and stays saved. */
+/* Builder pages have their own top bar and a narrow tools column. The floating
+   help button covered the form text, so hide it on phones. */
 @media (max-width: 800px) {
-  html body .builder-wrap ~ .lang-switch { display: none !important; }
   html body .bg-fab { display: none !important; }
 }
 

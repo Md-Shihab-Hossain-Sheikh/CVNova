@@ -4,12 +4,12 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v45';
+const CACHE = 'cvnova-v50';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
-const PHONE_CSS = 'css/phone.css?v=45';
+const PHONE_CSS = 'css/phone.css?v=50';
 // Same reason for the injected scripts: a versioned URL skips the CDN cache.
-const ASSET_V = '?v=45';
+const ASSET_V = '?v=50';
 const CORE = [
     './',
     'manifest.json',
@@ -19,8 +19,7 @@ const CORE = [
     'css/sidebar.css',
     'css/access.css',
     'js/main.js',
-    'js/polish.js',
-    'js/lang.js'
+    'js/polish.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -45,10 +44,6 @@ async function addSiteFiles(res, url) {
     if (!type.includes('text/html')) return res;
 
     let html = await res.clone().text();
-    // The English / বাংলা switch on every page.
-    if (!html.includes('js/lang.js')) {
-        html = html.replace('</body>', '<script src="js/lang.js" defer></script></body>');
-    }
     // Skip drawing off-screen blocks: lighter pages on phones.
     if (!html.includes('css/page-fast.css')) {
         html = html.replace('</head>', '<link rel="stylesheet" href="css/page-fast.css"></head>');
@@ -68,10 +63,6 @@ async function addSiteFiles(res, url) {
     // One page part at a time on the marketing pages.
     if (!html.includes('js/marketing-tabs.js')) {
         html = html.replace('</body>', '<script src="js/marketing-tabs.js' + ASSET_V + '" defer></script></body>');
-    }
-    // The small AI help box (and its "Write with AI" button) on every page.
-    if (!html.includes('js/ai-chat.js')) {
-        html = html.replace('</body>', '<script type="module" src="js/ai-chat.js"></script></body>');
     }
     // History: record which CV template or letter was opened, and the edits.
     if (!html.includes('js/activity.js')) {

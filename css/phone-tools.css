@@ -120,9 +120,6 @@
   .design-panel input[type="range"] { height: 32px; }
   .design-panel select { min-height: 42px; font-size: 0.82rem; }
 
-  /* The AI round button must not sit on a colour dot. */
-  body:has(.design-panel.open) .ai-chat-btn { display: none !important; }
-
   /* ---------- 4. Builder form: compact steps ---------- */
   .form-step > summary { min-height: 44px; }
   .bcheck { padding: 12px; border-radius: 12px; }
@@ -136,7 +133,6 @@
   html body .builder-form .sec-col { min-height: 42px; font-size: 0.8rem; }
   html body .builder-form .sec-panel .sec-title { flex: 1 1 100%; padding: 10px 12px; }
   html body .builder-form .sec-item { padding: 10px 12px; }
-  html body .builder-form .ai-sec-row { padding: 10px 0 0; }
 
   /* Phone editor: wide, calm spacing, no clipped text. */
   html body .builder-form { padding-left: 12px !important; padding-right: 12px !important; }

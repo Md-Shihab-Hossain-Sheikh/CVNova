@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 <title>Appointment &amp; Application Letters — CVNova</title>
-<meta name="description" content="500 appointment letters for big-company letterheads and 500 plain black & white application letters for Bangladesh standard jobs. English + Bengali. Application letter ৳20; appointment letters from ৳115." />
+<meta name="description" content="500 appointment letters for big-company letterheads and 500 plain black & white application letters for Bangladesh standard jobs. English + Bangla. Application letter ৳20; appointment letters from ৳115." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
@@ -30,7 +30,7 @@
 <section class="page-header">
     <div class="container">
         <nav class="breadcrumb"><a href="./">Home</a> <span>›</span> <span>Letters</span></nav>
-        <span class="eyebrow">500 appointment letters + 500 application letters · English + Bengali · Bangladesh standard jobs</span>
+        <span class="eyebrow">500 appointment letters + 500 application letters · 250 English + 250 Bangla each · Bangladesh standard jobs</span>
         <h1 class="mt-4">Appointment &amp; <span class="gradient-text">Application Letters</span></h1>
         <p>Pick a letter, fill your details with a live A4 preview, and download a clean PDF. Appointment letters look like big-company letterheads and need admin approval. Application letters are plain black &amp; white and cost only ৳20 — no admin approval needed.</p>
     </div>
@@ -74,7 +74,7 @@
             <span class="cta-orb o1" aria-hidden="true"></span>
             <span class="cta-orb o2" aria-hidden="true"></span>
             <h2>Need a matching CV too?</h2>
-            <p>Pick one of 1,700 CV templates and build your resume with the same details.</p>
+            <p>Pick one of 5,400 CV templates (2,700 English + 2,700 Bangla) and build your resume with the same details.</p>
             <div class="cta-actions">
                 <a href="templates" class="btn btn-primary btn-lg">Browse CV templates →</a>
                 <a href="builder" class="btn btn-secondary btn-lg">Open resume builder</a>
@@ -137,7 +137,7 @@ const KINDS = [
 const LANGS = [
   { id: 'all', label: 'All languages' },
   { id: 'en', label: 'English' },
-  { id: 'bn', label: 'Bengali' }
+  { id: 'bn', label: 'Bangla' }
 ];
 let activeKind = params.get('kind') || 'all';
 if (!KINDS.some(k => k.id === activeKind)) activeKind = 'all';
@@ -180,7 +180,7 @@ function letterCard(t) {
     <div class="template-info">
       <div>
         <div class="name">${esc(t.name)}</div>
-        <div class="lt-card-meta">${esc(t.roleEn)}${t.lang === 'bn' ? ' · Bengali' : ' · English'} · ${esc(t.styleName)}</div>
+        <div class="lt-card-meta">${esc(t.roleEn)}${t.lang === 'bn' ? ' · Bangla' : ' · English'} · ${esc(t.styleName)}</div>
       </div>
       <span class="lt-card-badge ${t.kind}">${t.kind === 'appointment' ? 'Big company' : 'Plain'}</span>
     </div>
@@ -323,7 +323,7 @@ function openPreview(t) {
   modalMeta.textContent = [
     t.kind === 'appointment' ? 'Appointment letter · big-company letterhead' : 'Application letter · plain black & white',
     t.roleEn,
-    t.lang === 'bn' ? 'Bengali' : 'English',
+    t.lang === 'bn' ? 'Bangla' : 'English',
     t.kind === 'application' ? letterTaka(20) + ' only' : letterTaka(letterPriceInfo(t).price) + ' + ৳5 service'
   ].join(' · ');
   modalUse.href = 'letter-builder?t=' + encodeURIComponent(t.id);

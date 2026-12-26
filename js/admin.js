@@ -21,19 +21,6 @@ import {
 
 const $ = (id) => document.getElementById(id);
 
-// The floating English/বাংলা pill belongs to public pages. It sits over the
-// admin buttons, so drop it here even when the body class is missing.
-function hidePublicLangPill() {
-  document.body.classList.add('page-admin');
-  const pill = document.querySelector('.lang-switch');
-  if (pill) pill.remove();
-}
-hidePublicLangPill();
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', hidePublicLangPill);
-} else {
-  setTimeout(hidePublicLangPill, 300);
-}
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[c]));
@@ -866,12 +853,12 @@ function renderGallery() {
       contact,
       g.resume_name ? 'Resume: ' + g.resume_name : '',
       g.template_name ? 'Template: ' + g.template_name : '',
-      g.language === 'bn' ? 'বাংলা' : 'English',
+      g.language === 'bn' ? 'Bangla' : 'English',
       g.has_photo ? 'Photo ✓' : 'No photo',
       'Updated ' + timeAgo(g.updated_at || g.created_at)
     ].filter(Boolean).join(' · ');
     const accountPill = g.is_guest ? pill('guest', 'Guest (no login)') : pill('active', 'Signed in');
-    const langPill = g.language === 'bn' ? pill('bn', 'বাংলা') : '';
+    const langPill = g.language === 'bn' ? pill('bn', 'Bangla') : '';
     const thumb = g.photo_thumb
       ? `<img class="gal-thumb" src="${esc(g.photo_thumb)}" alt="Photo of ${esc(name)}" loading="lazy" />`
       : `<span class="gal-thumb gal-thumb-empty" aria-hidden="true">${g.has_photo ? '👤' : '—'}</span>`;
@@ -1315,7 +1302,7 @@ async function openGalleryItem(id) {
     const kv = personalRows.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
     const infoRows = [
       ['Resume name', item.resume_name], ['Template', item.template_name || item.template_id],
-      ['Template ID', item.template_id], ['Language', item.language === 'bn' ? 'বাংলা (Bangla)' : 'English'],
+      ['Template ID', item.template_id], ['Language', item.language === 'bn' ? 'Bangla' : 'English'],
       ['Account', item.user_id ? 'Signed in (' + (item.email || item.user_id) + ')' : 'Guest (no login)'],
       ['First saved', formatDateTime(item.created_at)], ['Last updated', formatDateTime(item.updated_at)]
     ].filter(([, v]) => String(v || '').trim());
@@ -1919,7 +1906,19 @@ function setTab(tab) {
     $(TAB_IDS[key].btn).setAttribute('aria-selected', String(on));
     $(TAB_IDS[key].panel).hidden = !on;
   });
+  // Keep the open tab in the address bar, so a refresh stays on the same tab.
+  if (location.hash.slice(1) !== tab) {
+    try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+  }
 }
+
+// Open the tab named in the address bar (for example /admin#users).
+function tabFromHash() {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (TAB_IDS[h]) setTab(h);
+}
+tabFromHash();
+window.addEventListener('hashchange', tabFromHash);
 
 $('tabBtnRequests').addEventListener('click', () => setTab('requests'));
 $('tabBtnPremium').addEventListener('click', () => setTab('premium'));
