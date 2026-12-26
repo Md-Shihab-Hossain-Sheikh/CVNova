@@ -38,16 +38,18 @@
 
   var guestLinks = [
     { href: './', label: 'Home', icon: '🏠' },
-    { href: 'templates', label: 'Templates', icon: '🎨' },
+    { href: 'templates', label: 'CV Templates', icon: '🎨' },
     { href: 'letters', label: 'Letters & Applications', icon: '📝' },
     { href: 'builder', label: 'Resume Builder', icon: '✏️' },
+    { href: 'history', label: 'History', icon: '🕘' },
     { href: 'pricing', label: 'Pricing', icon: '💳' }
   ];
   var appLinks = [
     { href: 'dashboard', label: 'Dashboard', icon: '📊' },
-    { href: 'templates', label: 'Templates', icon: '🎨' },
+    { href: 'templates', label: 'CV Templates', icon: '🎨' },
     { href: 'letters', label: 'Letters & Applications', icon: '📝' },
     { href: 'builder', label: 'Resume Builder', icon: '✏️' },
+    { href: 'history', label: 'History', icon: '🕘' },
     { href: 'profile', label: 'Profile', icon: '👤' },
     { href: 'settings', label: 'Settings', icon: '⚙️' }
   ];

@@ -20,6 +20,11 @@
     // ---- Navigation / shell ----
     'Home': 'হোম',
     'Templates': 'টেমপ্লেট',
+    'CV Templates': 'CV টেমপ্লেট',
+    'History': 'হিস্টরি',
+    'Clear history': 'হিস্টরি মুছুন',
+    'No activity yet': 'এখনো কোনো কাজের রেকর্ড নেই',
+    'Which CV template or letter you opened, and when you edited it. Kept in this browser only.': 'কোন CV টেমপ্লেট বা চিঠি খুলেছেন আর কখন এডিট করেছেন, তার রেকর্ড। এটি শুধু এই ব্রাউজারে থাকে।',
     'Letters': 'চিঠি',
     'Pricing': 'মূল্য',
     'Companies': 'কোম্পানি',

@@ -4,12 +4,12 @@
 // wait that a network-first page load leaves on a slow phone.
 // CSS, JS and icons are served from cache and refreshed in the background.
 // Bump CACHE when you deploy, so every phone drops the old pages.
-const CACHE = 'cvnova-v32';
+const CACHE = 'cvnova-v33';
 // Change this when css/phone.css changes: the new file then loads at once,
 // even when the CDN still holds the old copy under the plain URL.
-const PHONE_CSS = 'css/phone.css?v=32';
+const PHONE_CSS = 'css/phone.css?v=33';
 // Same reason for the injected scripts: a versioned URL skips the CDN cache.
-const ASSET_V = '?v=32';
+const ASSET_V = '?v=33';
 const CORE = [
     './',
     'manifest.json',
@@ -72,6 +72,10 @@ async function addSiteFiles(res, url) {
     // The small AI help box (and its "Write with AI" button) on every page.
     if (!html.includes('js/ai-chat.js')) {
         html = html.replace('</body>', '<script type="module" src="js/ai-chat.js"></script></body>');
+    }
+    // History: record which CV template or letter was opened, and the edits.
+    if (!html.includes('js/activity.js')) {
+        html = html.replace('</body>', '<script type="module" src="js/activity.js' + ASSET_V + '"></script></body>');
     }
     // The letter preview always fits its column on phones.
     if (!html.includes('js/letter-fit.js')) {

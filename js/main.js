@@ -59,9 +59,10 @@
             label: 'Workspace',
             links: [
                 { href: 'dashboard', page: 'dashboard', label: 'Dashboard', icon: '📊' },
-                { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
+                { href: 'templates', page: 'templates', label: 'CV Templates', icon: '🎨' },
                 { href: 'letters', page: 'letters', label: 'Letters & Applications', icon: '📝' },
-                { href: 'builder', page: 'builder', label: 'Resume Builder', icon: '✏️' }
+                { href: 'builder', page: 'builder', label: 'Resume Builder', icon: '✏️' },
+                { href: 'history', page: 'history', label: 'History', icon: '🕘' }
             ]
         },
         {
@@ -78,9 +79,10 @@
             label: 'Menu',
             links: [
                 { href: './', page: 'index', label: 'Home', icon: '🏠' },
-                { href: 'templates', page: 'templates', label: 'Templates', icon: '🎨' },
+                { href: 'templates', page: 'templates', label: 'CV Templates', icon: '🎨' },
                 { href: 'letters', page: 'letters', label: 'Letters', icon: '📝' },
                 { href: 'builder', page: 'builder', label: 'Builder', icon: '✏️' },
+                { href: 'history', page: 'history', label: 'History', icon: '🕘' },
                 { href: 'pricing', page: 'pricing', label: 'Pricing', icon: '💳' }
             ]
         }
@@ -577,7 +579,8 @@
                         <h4>Product</h4>
                         <ul>
                             <li><a href="features">Features</a></li>
-                            <li><a href="templates">Templates</a></li>
+                            <li><a href="templates">CV Templates</a></li>
+                            <li><a href="history">History</a></li>
                             <li><a href="letters">Letters &amp; Applications</a></li>
                             <li><a href="companies">Companies</a></li>
                         </ul>

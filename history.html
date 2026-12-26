@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+<title>History — CVNova</title>
+<meta name="description" content="See which CV template or letter you opened, when you opened it, and when you edited it." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+Bengali:wght@400..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/sidebar.css" data-sidebar-css="" />
+<link rel="stylesheet" href="css/access.css" data-access-css="" />
+<link rel="stylesheet" href="css/performance.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='22' width='100' height='100' fill='url(%23g)'/%3E%3Ctext x='50' y='66' text-anchor='middle' font-family='Inter,Arial' font-size='46' font-weight='800' fill='white'%3ECV%3C/text%3E%3C/svg%3E" />
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem('cvnova-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t === 'dark' || ((!t || t === 'system') && dark)) document.documentElement.setAttribute('data-theme', 'dark');
+        else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else if (t === 'system' && !dark) document.documentElement.setAttribute('data-theme', 'light');
+    } catch (e) {}
+})();
+</script>
+<script src="js/human-check.js"></script>
+<style>
+    body.page-history { background: var(--bg-soft); }
+    .hist-wrap { padding: 22px 26px 48px; max-width: 900px; margin: 0 auto; }
+    .hist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .hist-head h1 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+    .hist-head p { color: var(--text-muted); font-size: 0.9rem; margin-top: 3px; }
+    .hist-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hist-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .hist-chips button {
+        border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
+        border-radius: 999px; padding: 7px 13px; font: 600 0.82rem Inter, system-ui, sans-serif; cursor: pointer;
+    }
+    .hist-chips button.on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .hist-day { margin-bottom: 18px; }
+    .hist-day-head {
+        font: 700 0.78rem Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+        color: var(--text-muted); margin: 0 0 8px 4px;
+    }
+    .hist-row {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+        padding: 12px 14px; margin-bottom: 8px;
+    }
+    .hist-ico {
+        flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px;
+        display: grid; place-items: center; font-size: 1.1rem;
+        background: rgba(99, 102, 241, 0.12);
+    }
+    .hist-main { min-width: 0; flex: 1 1 auto; }
+    .hist-title { font: 700 0.94rem Inter, system-ui, sans-serif; color: var(--text-main); overflow-wrap: anywhere; }
+    .hist-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .hist-time { flex: 0 0 auto; text-align: right; font-size: 0.78rem; color: var(--text-muted); }
+    .hist-time b { display: block; font-size: 0.9rem; color: var(--text-main); }
+    .hist-empty {
+        text-align: center; padding: 44px 20px; background: var(--surface);
+        border: 1px dashed var(--border-strong, var(--border)); border-radius: 18px;
+    }
+    .hist-empty .he-ico { font-size: 2rem; margin-bottom: 8px; }
+    .hist-empty h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .hist-empty p { color: var(--text-muted); font-size: 0.88rem; max-width: 420px; margin: 0 auto 14px; }
+    @media (max-width: 640px) {
+        .hist-wrap { padding: 16px 14px 90px; }
+        .hist-row { padding: 11px 12px; }
+        .hist-time { font-size: 0.72rem; }
+    }
+</style>
+</head>
+<body class="page-app page-history">
+
+<main class="hist-wrap">
+    <div class="hist-head">
+        <div>
+            <h1>History</h1>
+            <p>Which CV template or letter you opened, and when you edited it. Kept in this browser only.</p>
+        </div>
+        <div class="hist-tools">
+            <span class="count-pill" id="historyCount">0</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="historyClear" hidden>Clear history</button>
+        </div>
+    </div>
+
+    <div class="hist-chips" id="historyFilters" role="group" aria-label="Filter history">
+        <button type="button" data-filter="all" class="on">All</button>
+        <button type="button" data-filter="cv">CV</button>
+        <button type="button" data-filter="letter">Letters</button>
+    </div>
+
+    <div id="historyList" aria-live="polite"></div>
+</main>
+
+<script src="js/main.js"></script>
+<script>CVNova.init('history');</script>
+<script type="module" src="js/activity.js"></script>
+</body>
+</html>
