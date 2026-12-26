@@ -28,6 +28,12 @@ on conflict (id) do update
       allowed_mime_types = excluded.allowed_mime_types;
 
 -- 2. Storage policies ---------------------------------------
+-- setup.sql removes EXECUTE on public.is_admin() from every role. The storage
+-- rules below run as the signed-in user, so give that role the check back.
+-- Without this line a signed-in admin gets "permission denied for function
+-- is_admin" and preview / download fail.
+grant execute on function public.is_admin() to authenticated;
+
 -- Anyone (guests too) may upload one photo file. Nobody but an admin may read.
 drop policy if exists "cv photo vault upload" on storage.objects;
 create policy "cv photo vault upload" on storage.objects
