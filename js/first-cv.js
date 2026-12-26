@@ -105,6 +105,7 @@
 .fc-review li{display:flex;gap:8px;font-size:.84rem;line-height:1.4;background:#f8fafc;border:1px solid #e5e7eb;\
   border-radius:10px;padding:8px 10px}\
 .fc-review b{flex:0 0 92px;font-size:.78rem;color:#475569}\
+.fc-review li span{min-width:0;overflow-wrap:anywhere;word-break:break-word}\
 .fc-tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}\
 .fc-tpl{display:block;padding:0;border:2px solid #e2e8f0;border-radius:11px;overflow:hidden;background:#f8fafc;\
   cursor:pointer;text-align:left;color:inherit;font:inherit}\
@@ -127,6 +128,7 @@
 @media (max-width:480px){.fc-body h2{font-size:1.05rem}.fc-card{max-height:calc(100vh - 16px)}}\
 \
 @media (max-width:420px){.fc-tpls{grid-template-columns:repeat(2,1fr)}.fc-tpl .fc-tpl-name{font-size:.78rem}}\
+@media (max-width:380px){.fc-review b{flex-basis:76px}}\
 \
 /* Guided mode: the builder sits clearly under the scrim until Skip or finish. */\
 \
