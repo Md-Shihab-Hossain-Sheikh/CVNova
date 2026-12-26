@@ -54,7 +54,7 @@
   /* ---------------- styles ---------------- */
 
   var CSS = '\
-.fc-scrim{position:fixed;inset:0;z-index:100060;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);\
+.fc-scrim{position:fixed;inset:0;z-index:100060;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);\
   display:flex;align-items:center;justify-content:center;padding:14px;font-family:Inter,system-ui,sans-serif}\
 .fc-card{width:min(520px,100%);max-height:calc(100vh - 28px);display:flex;flex-direction:column;overflow:hidden;\
   border-radius:20px;background:var(--surface,#fff);color:var(--text-main,#0f172a);border:1px solid #e2e8f0;\
@@ -115,6 +115,13 @@
 .fc-invite .fc-btn{padding:10px 14px;min-height:42px}\
 .fc-invite .fc-btn.link{margin-left:0;flex:0 0 auto}\
 @media (max-width:480px){.fc-body h2{font-size:1.05rem}.fc-card{max-height:calc(100vh - 16px)}}\
+\
+/* Guided mode: the builder sits clearly under the scrim until Skip or finish. */\
+\
+body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .company-banner{filter:blur(3px) saturate(.7);opacity:.5;pointer-events:none;user-select:none;\
+  transition:filter .2s,opacity .2s}\
+@media (max-width:700px){body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .company-banner{filter:blur(2px) saturate(.75);opacity:.45}}\
+@media print{body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .company-banner{filter:none;opacity:1}}\
 @media print{.fc-scrim,.fc-invite{display:none !important}}\
 ';
 
@@ -450,6 +457,7 @@
         '<button type="button" class="fc-btn link" id="fcSkip">' + t('Skip', 'বাদ দিন') + '</button>' +
         '</div></div>';
       document.body.appendChild(scrim);
+      document.body.classList.add('fc-guided');
       document.body.style.overflow = 'hidden';
       scrim.querySelector('#fcClose').addEventListener('click', close);
       scrim.querySelector('#fcSkip').addEventListener('click', function () {
@@ -556,6 +564,7 @@
     if (!scrim) return;
     scrim.remove();
     scrim = null;
+    document.body.classList.remove('fc-guided');
     document.body.style.overflow = '';
   }
 
