@@ -66,7 +66,7 @@
 .fc-x{border:0;background:transparent;color:#64748b;font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px}\
 .fc-bar{height:5px;margin:0 14px;border-radius:999px;background:#e5e7eb;overflow:hidden}\
 .fc-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#6366f1,#8b5cf6);transition:width .25s}\
-.fc-body{padding:14px;overflow-y:auto;flex:1}\
+.fc-body{padding:14px;overflow-y:auto;flex:1;overscroll-behavior:contain}\
 .fc-body h2{margin:0 0 6px;font-size:1.12rem;line-height:1.25}\
 .fc-body p.fc-lede{margin:0 0 12px;font-size:.88rem;line-height:1.5;color:#334155}\
 .fc-body p.fc-bn{margin:0 0 12px;font-size:.82rem;line-height:1.55;color:#64748b}\
@@ -125,6 +125,8 @@
 .fc-invite .fc-btn{padding:10px 14px;min-height:42px}\
 .fc-invite .fc-btn.link{margin-left:0;flex:0 0 auto}\
 @media (max-width:480px){.fc-body h2{font-size:1.05rem}.fc-card{max-height:calc(100vh - 16px)}}\
+\
+@media (max-width:420px){.fc-tpls{grid-template-columns:repeat(2,1fr)}.fc-tpl .fc-tpl-name{font-size:.78rem}}\
 \
 /* Guided mode: the builder sits clearly under the scrim until Skip or finish. */\
 \
@@ -527,6 +529,7 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
       document.body.appendChild(scrim);
       document.body.classList.add('fc-guided');
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
       scrim.querySelector('#fcClose').addEventListener('click', close);
       scrim.querySelector('#fcSkip').addEventListener('click', function () {
         markDone();
@@ -634,6 +637,7 @@ body.fc-guided .builder-topbar,body.fc-guided .builder-layout,body.fc-guided .co
     scrim = null;
     document.body.classList.remove('fc-guided');
     document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
   }
 
   /* ---------------- after the first download ---------------- */
