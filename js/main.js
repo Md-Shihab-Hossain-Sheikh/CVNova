@@ -585,14 +585,14 @@
                             <li><a href="companies">Companies</a></li>
                         </ul>
                     </div>
-                    <div class="footer-col footer-col-company">
+                    <div class="footer-col">
                         <h4>Company</h4>
                         <ul>
                             <li><a href="about">About</a></li>
                             <li><a href="contact">Contact</a></li>
                         </ul>
                     </div>
-                    <div class="footer-col footer-col-legal">
+                    <div class="footer-col">
                         <h4>Legal</h4>
                         <ul>
                             <li><a href="privacy">Privacy Policy</a></li>

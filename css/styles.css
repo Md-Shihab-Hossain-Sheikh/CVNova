@@ -1669,9 +1669,8 @@ body.sticky-cta-visible .fab-back-to-top { bottom: 88px; }
     .nav-actions > .btn { display: none; }
     .nav-toggle { display: grid; }
     /* Footer: brand on top, Product links in two columns, Company + Legal side by side */
-    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-brand { grid-column: 1 / -1; }
-    .footer-col { min-width: 0; }
     .footer-col-product { grid-column: 1 / -1; }
     .footer-col-product ul {
         display: grid;
@@ -1773,9 +1772,9 @@ body.sticky-cta-visible .fab-back-to-top { bottom: 88px; }
     .cta-band p { font-size: 0.92rem; line-height: 1.55; }
     .cta-band .cta-actions { flex-direction: column; gap: 10px; }
     .cta-band .cta-actions .btn { width: 100%; justify-content: center; }
-    .footer-grid { gap: 24px 20px; }
     .footer-col h4 { margin-bottom: 10px; }
     .footer-col ul { gap: 8px; }
+    .footer-col-product ul { gap: 4px 20px; }
     .footer-col a { display: inline-block; padding: 4px 0; font-size: 0.92rem; }
     .footer-bottom { padding-top: 18px; gap: 10px; font-size: 0.8rem; }
     .fab-back-to-top { width: 40px; height: 40px; }
@@ -1808,7 +1807,6 @@ body.sticky-cta-visible .fab-back-to-top { bottom: 88px; }
     .step { padding: 24px 18px; }
     .feature-card { padding: 24px; }
 
-    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
     .footer-col-product ul { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .drawer-panel { width: 100%; }
 }
