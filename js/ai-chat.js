@@ -493,7 +493,13 @@ const HINT_SPECS = [
 function quickSpecFor(input) {
     const name = fieldName(input);
     const id = String(input.id || '') + ' ' + String(input.name || '');
-    const hay = name + ' ' + id.replace(/[_-]/g, ' ');
+    let hay = name + ' ' + id.replace(/[_-]/g, ' ');
+    // In a key + value row the name sits in the first input, not in the label.
+    const row = input.closest('.sec-item');
+    if (row) {
+        const keyInput = row.querySelector('[data-field="label"]');
+        if (keyInput && keyInput.value) hay += ' ' + keyInput.value;
+    }
     const quick = QUICK_SPECS.find((spec) => spec.test.test(hay));
     if (quick) return { kind: 'pick', title: quick.title, options: quick.options };
     const hint = HINT_SPECS.find((spec) => spec.test.test(hay));
@@ -568,6 +574,8 @@ function mountFieldAI() {
         const type = String(input.getAttribute('type') || 'text').toLowerCase();
         if (skip.includes(type)) return;
         if (input.id === 'resumeName') return;
+        // The key of a "label + value" row is not content, so it gets no button.
+        if (input.dataset.field === 'label') return;
         if (letterForm && !input.dataset.lf) return;
         const spec = input.tagName === 'TEXTAREA' ? null : quickSpecFor(input);
         label.dataset.aiMounted = '1';
