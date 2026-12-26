@@ -198,7 +198,68 @@
     'CONTACT': 'যোগাযোগ',
     'Resume of': 'জীবনবৃত্তান্ত',
     'RESUME': 'জীবনবৃত্তান্ত',
-    'Curriculum Vitae': 'জীবনবৃত্তান্ত'
+    'Curriculum Vitae': 'জীবনবৃত্তান্ত',
+
+    // ---- Page names in the sidebar ----
+    'Letters & Applications': 'চিঠি ও আবেদন',
+    'Resume Builder': 'রিজিউমে বিল্ডার',
+    'My CVs': 'আমার CV',
+    'Create': 'তৈরি করুন',
+
+    // ---- Templates page cards ----
+    'Achievements': 'অর্জন',
+    'Objectives': 'লক্ষ্য',
+    'Fields of Interest': 'আগ্রহের ক্ষেত্র',
+    'Work Experience': 'কাজের অভিজ্ঞতা',
+    'Selected Projects': 'নির্বাচিত প্রকল্প',
+    'Professional Summary': 'পেশাগত সারসংক্ষেপ',
+    'Application Letters': 'আবেদনপত্র',
+    'Appointment Letters': 'অ্যাপয়েন্টমেন্ট লেটার',
+    'Appointment': 'অ্যাপয়েন্টমেন্ট',
+    'Application': 'আবেদন',
+
+    // ---- Pricing page ----
+    'Pricing · bKash payment': 'মূল্য · বিকাশ পেমেন্ট',
+    'price in Taka': 'টাকায় মূল্য',
+    'Simple designs': 'সাধারণ ডিজাইন',
+    'Clean single-column layouts': 'সাদামাটা এক-কলাম লেআউট',
+    'Live preview while you edit': 'এডিট করার সময় লাইভ প্রিভিউ',
+    'Auto-save': 'অটো-সেভ',
+    'Sidebar and banner layouts': 'সাইডবার ও ব্যানার লেআউট',
+    'Company-ready CV content': 'কোম্পানির জন্য তৈরি CV কনটেন্ট',
+    'Style & color editor': 'স্টাইল ও রঙ এডিটর',
+    'Style & Colors': 'স্টাইল ও রঙ',
+    'Quick styles — one-click makeover': 'দ্রুত স্টাইল — এক ক্লিকে রূপ বদল',
+    'Design changes (font, layout, photo) are free': 'ডিজাইন বদল (ফন্ট, লেআউট, ছবি) ফ্রি',
+    'Premium layouts with photo & color accents': 'ছবি ও রঙসহ প্রিমিয়াম লেআউট',
+    'Pay once, download every CV and letter free': 'একবার পেমেন্ট, সব CV ও চিঠি ফ্রি ডাউনলোড',
+    'Free access': 'ফ্রি অ্যাক্সেস',
+    'Every CV template free — clean PDF, no watermark': 'সব CV টেমপ্লেট ফ্রি — ক্লিন পিডিএফ, ওয়াটারমার্ক নেই',
+    'Appointment & application letters free': 'অ্যাপয়েন্টমেন্ট ও আবেদনপত্র ফ্রি',
+    'No bKash payment on each download': 'প্রতিটি ডাউনলোডে বিকাশ পেমেন্ট নেই',
+
+    // ---- Builder ----
+    'Switch template': 'টেমপ্লেট বদলান',
+    'Export': 'এক্সপোর্ট',
+    'Import': 'ইমপোর্ট',
+    'Resume checklist': 'রিজিউমে চেকলিস্ট',
+    'Start from scratch (clear example text)': 'শুরু থেকে শুরু করুন (উদাহরণ লেখা মুছুন)',
+    'Required': 'আবশ্যক',
+    'Auto-fill from my profile': 'প্রোফাইল থেকে অটো-ফিল',
+    'Copies your name, contact, links, key skills and starter summary.': 'আপনার নাম, যোগাযোগ, লিংক, মূল দক্ষতা ও শুরুর সারসংক্ষেপ কপি করে।',
+    'AI help': 'AI সহায়তা',
+    'Ask what to write here. Writing without AI is fine too.': 'এখানে কী লিখবেন জিজ্ঞেস করুন। AI ছাড়াও লেখা যায়।',
+    'Photo': 'ছবি',
+    'Upload photo': 'ছবি আপলোড',
+    'Remove': 'মুছুন',
+    'Experience, education & skills': 'অভিজ্ঞতা, শিক্ষা ও দক্ষতা',
+    'Text on CV (all editable)': 'CV-তে লেখা (সব এডিটযোগ্য)',
+    'Ready to send?': 'পাঠানোর জন্য তৈরি?',
+    'Change style': 'স্টাইল বদলান',
+    'See preview': 'প্রিভিউ দেখুন',
+    'My resumes': 'আমার রিজিউমে',
+    'New': 'নতুন',
+    'No saved resumes yet. Type a name and hit 💾 Save.': 'এখনো সেভ করা রিজিউমে নেই। নাম লিখে 💾 Save চাপুন।'
   };
 
   // Attributes that may hold English UI text.
@@ -225,6 +286,8 @@
     'ATS-Friendly': 'ATS-বান্ধব',
     'Choose a template': 'একটি টেমপ্লেট বাছুন',
     'templates': 'টেমপ্লেট',
+    'all designs': 'সব ডিজাইন',
+    'designs': 'ডিজাইন',
     'all categories': 'সব ক্যাটাগরি',
     'showing': 'দেখানো হচ্ছে',
     'per page': 'প্রতি পেজে'
@@ -262,6 +325,8 @@
     var raw = node.nodeValue;
     if (!raw || !raw.trim()) return;
     var key = raw.trim();
+    // The site name never changes.
+    if (key.indexOf('CVNova') !== -1) return;
     var bn = DICT[key];
     if (bn) {
       if (!originals.has(node)) originals.set(node, raw);
@@ -339,6 +404,12 @@
     document.documentElement.lang = 'bn';
     document.documentElement.classList.add('lang-bn');
     startObserver();
+    // Parts of the page (sidebar, cards, lists) can arrive a moment later.
+    [120, 400, 900, 1600].forEach(function (ms) {
+      setTimeout(function () {
+        if (current === BN && document.body) walk(document.body);
+      }, ms);
+    });
   }
 
   function toEnglish() {
@@ -382,6 +453,86 @@
     apply(lang);
   }
 
+  // ---- Drag and drop: the pill can be moved anywhere on the page ----
+  var POS_KEY = 'cvnova-lang-pos';
+
+  function clamp(n, min, max) {
+    return Math.min(Math.max(n, min), max);
+  }
+
+  function place(x, y) {
+    if (!btn) return;
+    var w = btn.offsetWidth || 96;
+    var h = btn.offsetHeight || 32;
+    var left = clamp(x, 6, Math.max(6, window.innerWidth - w - 6));
+    var top = clamp(y, 6, Math.max(6, window.innerHeight - h - 6));
+    btn.style.left = left + 'px';
+    btn.style.top = top + 'px';
+    btn.style.right = 'auto';
+    btn.style.bottom = 'auto';
+    return { x: left, y: top };
+  }
+
+  function savePos() {
+    if (!btn) return;
+    var r = btn.getBoundingClientRect();
+    try { localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (e) {}
+  }
+
+  function restorePos() {
+    var pos = null;
+    try { pos = JSON.parse(localStorage.getItem(POS_KEY) || 'null'); } catch (e) {}
+    if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') place(pos.x, pos.y);
+  }
+
+  var drag = null;
+  var suppressClick = false;
+
+  function enableDrag() {
+    btn.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      var r = btn.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId };
+    });
+
+    btn.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.sx) < 5 && Math.abs(e.clientY - drag.sy) < 5) return;
+        drag.moved = true;
+        btn.classList.add('dragging');
+        try { btn.setPointerCapture(drag.id); } catch (err) {}
+      }
+      e.preventDefault();
+      place(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+
+    function endDrag() {
+      if (!drag) return;
+      var moved = drag.moved;
+      drag = null;
+      btn.classList.remove('dragging');
+      if (moved) {
+        savePos();
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 80);
+      }
+    }
+
+    btn.addEventListener('pointerup', endDrag);
+    btn.addEventListener('pointercancel', endDrag);
+    btn.addEventListener('click', function (e) {
+      if (!suppressClick) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    window.addEventListener('resize', function () {
+      var r = btn.getBoundingClientRect();
+      place(r.left, r.top);
+    });
+  }
+
   function buildButton() {
     if (document.querySelector('.lang-switch')) return;
     btn = document.createElement('div');
@@ -396,14 +547,18 @@
     btnBn.addEventListener('click', function () { set(BN); });
     document.body.appendChild(btn);
     updateButton();
+    enableDrag();
+    restorePos();
   }
 
   var css = document.createElement('style');
   css.textContent = [
     '.lang-switch{position:fixed;right:12px;bottom:82px;z-index:9998;display:flex;gap:2px;padding:3px;',
-    'border-radius:999px;background:#fff;border:1px solid #dfe5ec;box-shadow:0 6px 18px rgba(15,23,42,.16)}',
+    'border-radius:999px;background:#fff;border:1px solid #dfe5ec;box-shadow:0 6px 18px rgba(15,23,42,.16);',
+    'cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}',
+    '.lang-switch.dragging{cursor:grabbing;box-shadow:0 10px 26px rgba(15,23,42,.26)}',
     '.lang-switch button{border:0;background:transparent;font:700 12px/1 Inter,"Noto Sans Bengali",sans-serif;',
-    'padding:7px 12px;border-radius:999px;cursor:pointer;color:#475569}',
+    'padding:7px 12px;border-radius:999px;cursor:pointer;color:#475569;touch-action:manipulation}',
     '.lang-switch button.on{background:#4f46e5;color:#fff}',
     'html[data-theme="dark"] .lang-switch{background:#0f172a;border-color:#334155}',
     'html[data-theme="dark"] .lang-switch button{color:#cbd5e1}',
