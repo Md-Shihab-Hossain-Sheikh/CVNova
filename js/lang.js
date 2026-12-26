@@ -293,7 +293,9 @@
     'Letters': 'চিঠি',
     'all letters': 'সব চিঠি',
     'Appointment': 'অ্যাপয়েন্টমেন্ট',
+    'appointment': 'অ্যাপয়েন্টমেন্ট',
     'Application': 'আবেদন',
+    'application': 'আবেদন',
     'all categories': 'সব ক্যাটাগরি',
     'showing': 'দেখানো হচ্ছে',
     'per page': 'প্রতি পেজে'
