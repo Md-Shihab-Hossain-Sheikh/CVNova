@@ -254,6 +254,7 @@ function sectionStub(type) {
     memberships: [{ name: '', role: '', organization: '', dates: '' }]
   };
   if (type === 'skills') { base.column = 'sidebar'; base.content = ''; return base; }
+  if (type === 'summary' || type === 'declaration') { base.content = ''; return base; }
   base.items = items[type] || [{ title: '', subtitle: '', dates: '', description: '' }];
   return base;
 }
@@ -264,7 +265,18 @@ function applyCvStart(startId) {
   if (!def) return false;
   let secs = (state.sections || []).slice();
   if (def.drop) secs = secs.filter((s) => !def.drop.includes(s.type));
-  (def.add || []).forEach((type) => {
+  // One section of each standard type only (an older draft may hold a copy).
+  // Custom sections are never merged: a CV can have more than one.
+  const seenTypes = new Set();
+  secs = secs.filter((s) => {
+    const key = s.type || s.id;
+    if (!key || key === 'custom' || !def.order.includes(key)) return true;
+    if (seenTypes.has(key)) return false;
+    seenTypes.add(key);
+    return true;
+  });
+  // Every CV needs these three; add them when an old draft lost them.
+  ['summary', 'education', 'skills'].concat(def.add || []).forEach((type) => {
     if (!secs.some((s) => s.type === type)) {
       const stub = sectionStub(type);
       if (stub) secs.push(stub);
