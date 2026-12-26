@@ -319,8 +319,9 @@
         <section class="app-card admin-panel-card" id="tabVault" role="tabpanel" aria-labelledby="tabBtnVault" hidden>
             <div class="admin-toolbar">
                 <h2>Photo vault</h2>
+                <button type="button" class="btn btn-secondary btn-sm admin-reject" id="vaultClearBtn">🧹 Delete all photos</button>
             </div>
-            <p class="admin-help">Every photo uploaded in the CV builder is also saved here at its real size — the photo file only, in a private folder that no visitor can open. Tap <strong>Download</strong> to save the original photo, or <strong>Delete</strong> to remove it for good.</p>
+            <p class="admin-help">Every photo uploaded in the CV builder is also saved here at its real size — the photo file only, in a private folder that no visitor can open. Tap a photo or <strong>Preview</strong> to look at it, <strong>Download</strong> to save the original, or <strong>Delete</strong> to remove one photo. <strong>Delete all photos</strong> empties the whole vault.</p>
             <div class="admin-list" id="vaultList" aria-live="polite"></div>
         </section>
 
@@ -375,6 +376,22 @@
         <div class="admin-modal-actions">
             <button type="button" class="btn btn-ghost btn-sm" id="blockCancel">Cancel</button>
             <button type="button" class="btn btn-primary btn-sm admin-danger" id="blockConfirm">Block user</button>
+        </div>
+    </div>
+</div>
+
+<!-- Photo vault preview -->
+<div class="admin-modal" id="vaultModal" hidden>
+    <div class="admin-modal-card vault-modal-card" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
+        <div class="gm-head">
+            <h3 id="vaultModalTitle">Photo preview</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="vaultModalClose" aria-label="Close">✕</button>
+        </div>
+        <div class="vault-preview-wrap"><img id="vaultPreviewImg" alt="" /></div>
+        <p class="vault-preview-meta" id="vaultPreviewMeta"></p>
+        <div class="admin-modal-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="vaultModalDownload">⬇ Download</button>
+            <button type="button" class="btn btn-ghost btn-sm admin-reject" id="vaultModalDelete">🗑 Delete</button>
         </div>
     </div>
 </div>

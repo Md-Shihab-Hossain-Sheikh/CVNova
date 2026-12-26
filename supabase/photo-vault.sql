@@ -160,13 +160,42 @@ begin
 end;
 $$;
 
--- 7. Permissions ----------------------------------------------------------
+-- 7. Admin: delete every photo (files + rows) ----------------------------
+-- Cleans the whole vault in one call. It also removes files that have no
+-- table row (orphans), so the bucket starts empty.
+create or replace function public.admin_clear_photo_vault()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth, storage
+as $$
+declare
+  v_files int := 0;
+  v_rows int := 0;
+begin
+  if not public.is_admin() then
+    raise exception 'Admin only' using errcode = '42501';
+  end if;
+
+  delete from storage.objects where bucket_id = 'cv-photos';
+  get diagnostics v_files = row_count;
+
+  delete from public.cv_photo_vault;
+  get diagnostics v_rows = row_count;
+
+  return jsonb_build_object('ok', true, 'files', v_files, 'rows', v_rows);
+end;
+$$;
+
+-- 8. Permissions ----------------------------------------------------------
 revoke all on function public.save_cv_photo_vault(text, text, text, bigint) from public;
 grant execute on function public.save_cv_photo_vault(text, text, text, bigint) to anon, authenticated;
 
 revoke all on function public.admin_list_photo_vault(int) from public, anon;
 revoke all on function public.admin_delete_photo_vault(bigint) from public, anon;
+revoke all on function public.admin_clear_photo_vault() from public, anon;
 grant execute on function public.admin_list_photo_vault(int) to authenticated;
 grant execute on function public.admin_delete_photo_vault(bigint) to authenticated;
+grant execute on function public.admin_clear_photo_vault() to authenticated;
 
 notify pgrst, 'reload schema';

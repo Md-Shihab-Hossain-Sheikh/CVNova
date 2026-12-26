@@ -12,7 +12,7 @@ import {
   adminGrantFreeAccess, adminSetFreeItems,
   adminRevokeRequest, adminDeleteRequest, adminDeleteGalleryItem,
   adminListAdmins, adminAddAdmin, adminRemoveAdmin, adminListLogs,
-  adminDeleteLog, adminClearLogs, adminListPhotoVault, adminDeletePhotoVault,
+  adminDeleteLog, adminClearLogs, adminListPhotoVault, adminDeletePhotoVault, adminClearPhotoVault,
   adminTrafficStats, adminListVisits, adminUserActivity,
   adminSetFreeCredits, adminGrantPremium, adminUpdatePremiumPackage,
   adminListPremiumRequests, adminDecidePremiumRequest, adminListPremiumPackages,
@@ -891,6 +891,11 @@ function renderGallery() {
 
 /* ---------------- Photo vault (private real-size photos) ---------------- */
 
+const VAULT_BUCKET = 'cv-photos';
+const vaultUrlCache = new Map(); // id -> { url, exp }
+let vaultPreviewId = null;
+let vaultThumbIO = null;
+
 function sizeText(bytes) {
   const n = Number(bytes) || 0;
   if (!n) return 'size unknown';
@@ -942,17 +947,104 @@ function renderVault() {
       v.mime_type || 'image',
       'Saved ' + timeAgo(v.created_at)
     ].filter(Boolean).join(' · ');
+    const thumbUrl = (vaultUrlCache.get(String(v.id)) || {}).url || '';
+    const thumb = thumbUrl
+      ? `<img src="${esc(thumbUrl)}" alt="" loading="lazy" decoding="async" />`
+      : '<span aria-hidden="true">🖼️</span>';
     return `<div class="admin-row" data-vault-id="${esc(v.id)}">
+      <button type="button" class="vault-thumb${thumbUrl ? ' ready' : ''}" data-vault-preview="${esc(v.id)}" aria-label="Preview photo #${esc(v.id)}">${thumb}</button>
       <div class="ar-main">
         <div class="ar-title">${esc(v.file_name || 'photo')} <span class="admin-badge muted">#${esc(v.id)}</span></div>
         <div class="ar-meta">${esc(meta)}</div>
       </div>
       <div class="ar-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-vault-preview="${esc(v.id)}">👁 Preview</button>
         <button type="button" class="btn btn-secondary btn-sm" data-vault-download="${esc(v.id)}">⬇ Download</button>
         <button type="button" class="btn btn-ghost btn-sm admin-reject" data-vault-delete="${esc(v.id)}">Delete</button>
       </div>
     </div>`;
   }).join('');
+
+  observeVaultThumbs();
+}
+
+/* Signed links are short-lived, so ask for one only when a photo is shown. */
+async function vaultUrl(item) {
+  const key = String(item.id);
+  const hit = vaultUrlCache.get(key);
+  if (hit && hit.exp > Date.now()) return hit.url;
+  const { data, error } = await supabase.storage.from(VAULT_BUCKET).createSignedUrl(item.storage_path, 3600);
+  if (error) throw error;
+  const url = data && data.signedUrl;
+  if (!url) throw new Error('Could not create a photo link.');
+  vaultUrlCache.set(key, { url, exp: Date.now() + 3300 * 1000 });
+  return url;
+}
+
+async function loadVaultThumb(btn) {
+  const item = vault.find((v) => String(v.id) === btn.dataset.vaultPreview);
+  if (!item || btn.classList.contains('ready')) return;
+  try {
+    const url = await vaultUrl(item);
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    btn.replaceChildren(img);
+    btn.classList.add('ready');
+  } catch {
+    // Keep the placeholder. Preview and Download still report the real error.
+  }
+}
+
+function observeVaultThumbs() {
+  const thumbs = Array.from(document.querySelectorAll('#vaultList .vault-thumb:not(.ready)'));
+  if (!thumbs.length) return;
+  if (!('IntersectionObserver' in window)) {
+    thumbs.forEach((t) => loadVaultThumb(t));
+    return;
+  }
+  if (!vaultThumbIO) {
+    vaultThumbIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        vaultThumbIO.unobserve(en.target);
+        loadVaultThumb(en.target);
+      });
+    }, { rootMargin: '200px' });
+  }
+  thumbs.forEach((t) => vaultThumbIO.observe(t));
+}
+
+function openVaultPreview(id) {
+  const item = vault.find((v) => String(v.id) === String(id));
+  if (!item) return;
+  const modal = $('vaultModal');
+  if (!modal) return;
+  vaultPreviewId = item.id;
+  $('vaultModalTitle').textContent = item.file_name || 'Photo preview';
+  $('vaultPreviewMeta').textContent = [
+    '#' + item.id,
+    sizeText(item.size_bytes),
+    item.mime_type || 'image',
+    'Saved ' + timeAgo(item.created_at)
+  ].filter(Boolean).join(' · ');
+  const img = $('vaultPreviewImg');
+  img.removeAttribute('src');
+  img.alt = 'Photo ' + (item.file_name || '#' + item.id);
+  modal.hidden = false;
+  vaultUrl(item)
+    .then((url) => { img.src = url; })
+    .catch((err) => { toast('Could not show the photo. ' + vaultHint(err), 'error'); });
+}
+
+function closeVaultPreview() {
+  const modal = $('vaultModal');
+  if (modal) modal.hidden = true;
+  const img = $('vaultPreviewImg');
+  if (img) img.removeAttribute('src');
+  vaultPreviewId = null;
 }
 
 function vaultHint(err) {
@@ -962,11 +1054,18 @@ function vaultHint(err) {
   return adminError(err);
 }
 
+function vaultCleanHint(err) {
+  if (isMissingFunction(err)) {
+    return 'Delete all is not set up yet. Run supabase/photo-vault.sql again in Supabase SQL Editor, then refresh this page.';
+  }
+  return adminError(err);
+}
+
 async function downloadVaultPhoto(id) {
   const item = vault.find((v) => String(v.id) === String(id));
   if (!item) return;
   try {
-    const { data, error } = await supabase.storage.from('cv-photos').download(item.storage_path);
+    const { data, error } = await supabase.storage.from(VAULT_BUCKET).download(item.storage_path);
     if (error) throw error;
     const url = URL.createObjectURL(data);
     const a = document.createElement('a');
@@ -987,6 +1086,7 @@ async function deleteVaultPhoto(id) {
   try {
     await adminDeletePhotoVault(id);
     vault = vault.filter((v) => String(v.id) !== String(id));
+    vaultUrlCache.delete(String(id));
     renderVault();
     toast('Photo #' + id + ' deleted.');
   } catch (err) {
@@ -994,11 +1094,51 @@ async function deleteVaultPhoto(id) {
   }
 }
 
+async function clearVault() {
+  if (!vault.length) { toast('There are no photos to delete.'); return; }
+  if (!window.confirm('Delete all ' + vault.length + ' photos from the vault? Every file is removed for good.')) return;
+  const btn = $('vaultClearBtn');
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Deleting…'; }
+  try {
+    await adminClearPhotoVault();
+    vault = [];
+    vaultUrlCache.clear();
+    closeVaultPreview();
+    renderVault();
+    toast('All vault photos deleted.');
+  } catch (err) {
+    toast(vaultCleanHint(err), 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
+}
+
 $('vaultList').addEventListener('click', async (e) => {
+  const pv = e.target.closest('[data-vault-preview]');
+  if (pv) { openVaultPreview(pv.dataset.vaultPreview); return; }
   const dl = e.target.closest('[data-vault-download]');
   if (dl) { await downloadVaultPhoto(dl.dataset.vaultDownload); return; }
   const del = e.target.closest('[data-vault-delete]');
   if (del) { await deleteVaultPhoto(del.dataset.vaultDelete); return; }
+});
+
+$('vaultClearBtn').addEventListener('click', clearVault);
+$('vaultModalClose').addEventListener('click', closeVaultPreview);
+$('vaultModal').addEventListener('click', (e) => {
+  if (e.target === $('vaultModal')) closeVaultPreview();
+});
+$('vaultModalDownload').addEventListener('click', () => {
+  if (vaultPreviewId !== null) downloadVaultPhoto(vaultPreviewId);
+});
+$('vaultModalDelete').addEventListener('click', async () => {
+  if (vaultPreviewId === null) return;
+  const id = vaultPreviewId;
+  await deleteVaultPhoto(id);
+  if (!vault.some((v) => String(v.id) === String(id))) closeVaultPreview();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('vaultModal').hidden) closeVaultPreview();
 });
 
 /* ---------------- Traffic & visitors ---------------- */

@@ -433,6 +433,13 @@ export async function adminDeletePhotoVault(id) {
   return data || { ok: true };
 }
 
+/** Admin: delete every photo from the private vault (files + rows). */
+export async function adminClearPhotoVault() {
+  const { data, error } = await supabase.rpc('admin_clear_photo_vault');
+  if (error) throw error;
+  return data || { ok: true };
+}
+
 /** Admin: traffic summary for the last N days (7 / 15 / 30 / 60 / 365). */
 export async function adminTrafficStats(days = 7) {
   const { data, error } = await supabase.rpc('admin_traffic_stats', { p_days: days });
