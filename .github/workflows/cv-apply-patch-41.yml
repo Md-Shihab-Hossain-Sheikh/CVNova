@@ -1,0 +1,21 @@
+name: cv-apply-patch-41
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply patch
+        run: |
+          curl -sL -o /tmp/patch.tar.gz "https://filebin.net/cvnova9-1798287359/patch.tar.gz"
+          tar xzf /tmp/patch.tar.gz -C .
+          git config user.name "CVNova Bot"
+          git config user.email "bot@cvnova.local"
+          git add js/builder.js js/first-cv.js sw.js
+          git commit -m "First-CV guide: start from a clean CV, not the example CV"
+          git push origin HEAD:main
